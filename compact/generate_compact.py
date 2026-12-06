@@ -335,6 +335,9 @@ def compact_paragraph(lines: list[str]) -> list[str]:
     if not raw:
         return []
 
+    if raw.startswith("Completing the square gives the descent velocity") and r"\eqref{eq:wassflow-pde}" in raw:
+        return [strip_citations(raw), ""]
+
     sentences = split_sentences(raw)
     if sentences and (
         DROP_SENTENCE_START_RE.search(sentences[0])
@@ -929,7 +932,7 @@ def compact_section(path: Path) -> str:
 
 def write_driver() -> None:
     """Write the compact-edition LaTeX driver."""
-    inputs = "\n".join(f"\\input{{sections/{name}}}" for name in SECTION_NAMES)
+    inputs = "\n\\clearpage\n".join(f"\\input{{sections/{name}}}" for name in SECTION_NAMES)
     driver = rf"""\documentclass[10pt,a4paper]{{article}}
 \pdfoutput=1
 \usepackage[T1]{{fontenc}}
@@ -1020,13 +1023,30 @@ def write_driver() -> None:
 \newcommand{{\dims}}{{d}}
 \providecommand{{\mathscr}}{{\mathcal}}
 
+\setcounter{{tocdepth}}{{1}}
+\makeatletter
+\renewcommand*{{\l@section}}[2]{{%
+    \vskip .85em
+    \@dottedtocline{{1}}{{0pt}}{{2.4em}}{{#1}}{{#2}}}}
+\makeatother
+
 \begin{{document}}
+\thispagestyle{{empty}}
+\pdfbookmark[1]{{Title and contents}}{{compact-contents}}
+\vspace*{{19mm}}
 \begin{{center}}
-{{\fontsize{{21}}{{23}}\selectfont\bfseries\color{{compactblue}}Optimal Transport for Machine Learners}}\\[.35em]
-{{\large\itshape Compact teaching notes}}\\[.4em]
-{{\small Gabriel Peyr{{\'e}}\quad\textperiodcentered\quad\today}}
+\begin{{minipage}}{{.79\textwidth}}
+{{\small\scshape\color{{compactparagraph}}Compact teaching notes\par}}
+\vspace{{.8em}}
+{{\fontsize{{30}}{{33}}\selectfont\bfseries\color{{compactblue}}Optimal Transport\\for Machine Learners\par}}
+\vspace{{.9em}}
+{{\large Gabriel Peyr{{\'e}}}}\hfill{{\small\color{{compactgray}}\today}}\par
+\vspace{{6mm}}
+\hypersetup{{linktoc=all,linkcolor=compactblue}}
+\large\tableofcontents
+\end{{minipage}}
 \end{{center}}
-\vspace{{-.3em}}
+\clearpage
 
 {inputs}
 
@@ -1045,7 +1065,8 @@ OT4ML manuscript. It is generated from the current sources in `OT4ML/` with
 muted-blue run-in headings, and compact definition boxes.
 
 The compact version is meant for lecture use: it follows the current chapter
-order of the full book, mapping chapters to article sections, and preserves the
+order of the full book, mapping chapters to article sections that each start on
+a new page, and preserves the
 core mathematical statements, proofs and equations. It removes expansive
 exposition, side remarks and examples, bibliographic citations, figures, tables,
 the bibliography, the index, and the notation table from the full book.
@@ -1068,6 +1089,7 @@ with `python3 -m unittest discover -s compact -p 'test_*.py'`.
 ## Generator Policy
 
 - preserve formal mathematical environments and proofs;
+- start every chapter on a new page;
 - follow the section order of `OT4ML/OT4ML.tex`;
 - strip citations and omit the bibliography, index, figures, tables, remarks,
   and examples;
@@ -1079,6 +1101,17 @@ with `python3 -m unittest discover -s compact -p 'test_*.py'`.
 LaTeX auxiliary files are ignored in this directory. Keep the generator, style
 files, compact section files, generated source, and final
 `CourseOT-compact.pdf` under version control.
+
+## Entropic Chapters: Compact Selection
+
+Chapter 8 omits the closed-form Gibbs coupling, large- and small-temperature
+expansions, marginal-dependent problems, heat kernels and Hopf--Cole transforms,
+other convex regularizers, and complex temperatures. Chapter 9 omits local
+acceleration, Gaussian entropic transport, and the continuous Sinkhorn flow.
+The retained monotone-convergence argument is specialized to ordinary KL
+Sinkhorn, so it does not depend on the removed generalized regularizers.
+Later uses of the integrated Fisher information and Gaussian covariance
+gradient are made self-contained rather than referring to omitted results.
 """
     (OUT / "README.md").write_text(readme, encoding="utf-8")
 
