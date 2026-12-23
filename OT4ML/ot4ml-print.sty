@@ -1,0 +1,74 @@
+\ProvidesPackage{ot4ml-print}[OT4ML Cambridge print styling]
+
+% Each profile is the push-forward of 6s(1-s) ds by an increasing map
+% X_t(s)=(1-t)X_0(s)+tX_1(s). Plot density / X_t' with a common scale.
+\newcommand{\OTdisplacement}{%
+  \begin{tikzpicture}[x=312pt,y=17pt,line join=round]
+    \foreach \otRow in {0,...,24}{%
+      \pgfmathsetmacro{\otTime}{\otRow/24}
+      \pgfmathsetmacro{\otShade}{100*\otTime}
+      \pgfmathsetmacro{\otA}{.79*(1-\otTime)}
+      \pgfmathsetmacro{\otB}{.79*\otTime}
+      \draw[draw=otblue!\otShade!otred,fill=white,line width=.78pt]
+        plot[domain=0:1,samples=101,smooth,variable=\otS]
+          ({.14*\otTime+\otS+\otA*sin(720*\otS)/(4*pi)+\otB*sin(360*\otS)/(2*pi)},
+           {6*(1-\otTime)+4*\otS*(1-\otS)/(1+\otA*cos(720*\otS)+\otB*cos(360*\otS))});
+    }
+  \end{tikzpicture}%
+}
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{42pt}
+    {\fontsize{30}{36}\selectfont\bfseries\color{otblue}\@title\par}
+    \vfill
+    \OTdisplacement\par
+    \vfill
+    {\normalsize\renewcommand{\arraystretch}{1.2}\@author\par}
+    \vspace*{42pt}
+  \end{titlepage}%
+}
+
+% Preserve Cambridge's chapter design and running heads. Reserve the
+% freestanding subheads for front matter, and run in the short topic titles.
+\def\@afterindentfalse{\let\if@afterindent\iffalse}
+\patchcmd{\@makechapterhead}{\normalsize}{\normalsize\color{otblue}}{}{}
+\patchcmd{\@makeschapterhead}{\normalsize}{\normalsize\color{otblue}}{}{}
+\newcommand{\OTtopic}{\@startsection{paragraph}{4}{\z@}
+  {-10pt plus -3pt minus -2pt}{-.55em}{\normalfont\normalsize\bfseries\color{otparagraph}}}
+\apptocmd{\mainmatter}{\let\paragraph\OTtopic}{}{}
+\renewcommand{\l@section}{\@dottedtocline{1}{14pt}{28pt}}
+\clubpenalty=5000
+\displaywidowpenalty=5000
+\newcommand{\OTkeephead}[1]{%
+  \BeforeBeginEnvironment{#1}{\Needspace{4\baselineskip}}}
+\forcsvlist{\OTkeephead}{thm,prop,proposition,lem,cor,rem,example}
+\BeforeBeginEnvironment{defn}{\Needspace{5.5\baselineskip}}
+\colorlet{definitiongray}{otblue!6}
+\colorlet{remarkbluebar}{otblue!76}
+\colorlet{examplegoldbar}{otred!86}
+\renewcommand{\ottcbwavyframe}[1]{%
+  \draw[#1,line width=1.6pt] ([xshift=.8pt]frame.north west)
+    -- ([xshift=.8pt]frame.south west);}
+
+% Set the caption once, with a slightly narrower measure than the figure.
+\long\def\make@figure@caption#1#2{%
+  \par\vskip 7pt
+  \centerline{\begin{minipage}{.94\linewidth}
+    \smallish\noindent{\bfseries\color{otblue}#1}\enskip #2\par
+  \end{minipage}}}
+
+% Small multiples: group each label with its own image on the narrower page.
+\newcommand{\OTpanel}[3][.435]{%
+  \begin{minipage}[b]{#1\linewidth}
+    \centering\includegraphics[width=\linewidth]{#2}\par
+    \vspace{2pt}\smallish #3\par
+  \end{minipage}}
+\newcommand{\OTnextrow}{\par\vspace{8pt}\noindent}
+
+% Split a composite vector figure in the white gutter between panels.
+% Arguments: file, widths of the two rows, right and left trims in bp.
+\newcommand{\OTsplitgraphic}[5]{%
+  \includegraphics[width=#2\linewidth,trim=0 0 #4bp 0,clip]{#1}%
+  \OTnextrow
+  \includegraphics[width=#3\linewidth,trim=#5bp 0 0 0,clip]{#1}}

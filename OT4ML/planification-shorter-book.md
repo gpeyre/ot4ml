@@ -4,9 +4,19 @@ From the repository root, run `make -C OT4ML print` for `OT4ML-print.pdf`, `make
 
 Both **Remove absolutely** and **Remove if needed** have been applied to print only. Numbers below refer to the full book; LaTeX renumbers the print edition. The notation table and index are retained. For new edits, use `\ifOTfull ... \else ... \fi` for blocks or `\OTedition{full}{print}` for short alternatives.
 
-**Current print build:** 403 pages and 73 numbered sections, compared with 498 pages and 91 sections online. The print edition is 95 pages shorter.
+### Cambridge print layout
 
-## Checks after both rounds of cuts
+For the print build, place the publisher's `cambridge10by7.cls` in `OT4ML/` and run `make -C OT4ML print`. The Makefile installs an unmodified local copy as `cspmA.cls`, the name declared by the class. Both filenames are ignored by Git. The class is supplied separately by Cambridge; the online edition does not require it.
+
+The class specifies a 384 by 582 TeX point text area (about 135 by 205 mm), with 10 pt body text on a 13 pt baseline. Its default sheet is A4. The print build centers the same text area on the intended 7 by 10 inch trim, without scaling. Long displays and figure grids reflow at the narrower width.
+
+**Current print build:** 521 pages, 73 numbered sections and 120 figures. The same selection occupied 403 pages in the former A4 layout. The full online edition retains 498 A4 pages and 91 numbered sections. The 118-page increase in the print estimate is due to the layout change, not restored material.
+
+**Print styling:** `ot4ml-print.sty` supplies the vector title illustration, run-in topic headings, definition and example styling, caption typography and panel layouts. Thirteen figures have print-specific arrangements. When regenerating the composite plots in Chapters 9, 10, 13 and 16, check that the panel crops still fall in the white gutters.
+
+**Cambridge checks:** All 1,160 labels retained their numbers and matched their destination pages. All 6,005 internal links resolved, including 38 reading-guide links and 3,264 index links. MakeIndex accepted all 3,975 markers without warnings. All fonts are embedded. The rendered pages were checked for margin overflow and fragmented definition boxes. No overfull boxes, missing glyphs, unresolved references or undefined citations. The full edition reproduced the same text and line breaks in a separate build.
+
+## Earlier checks after both rounds of cuts (A4)
 
 - **Mathematical dependencies.** Checked the shortened statements and their later uses across all 16 chapters. The entries below record the local replacements, qualifications and redirected references. The personal review list at the end remains separate.
 - **Navigation.** Verified all 5,678 internal PDF links, 1,160 labels and the contents destinations. Checked the 38 reading-guide links against the actual PDF links, and the 232 notation-table references against their destination pages. Checked the printed numbers of 1,121 labelled statements, headings, figures and equations against the text of the corresponding pages.

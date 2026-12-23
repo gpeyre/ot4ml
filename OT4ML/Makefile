@@ -4,6 +4,15 @@
 all: full print
 full: job = OT4ML
 print: job = OT4ML-print
+print: cspmA.cls
+
+# The publisher's local class declares itself as cspmA. Do not redistribute it.
+cspmA.cls:
+	@test -f cambridge10by7.cls || { \
+	  echo "Place Cambridge's cambridge10by7.cls in OT4ML/ for make print, or run make full." >&2; \
+	  exit 1; \
+	}
+	cp cambridge10by7.cls $@
 
 full print:
 	@set -e; \

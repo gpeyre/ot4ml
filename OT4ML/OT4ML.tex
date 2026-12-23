@@ -1,5 +1,3 @@
-\documentclass[10pt,a4paper,twoside,openany]{book}
-
 % Be sure to use PDF Latex
 \pdfoutput=1
 
@@ -14,12 +12,36 @@
   \newcommand{\OTedition}[2]{#1}
 \fi
 
+\ifOTfull
+  \documentclass[10pt,a4paper,twoside,openany]{book}
+\else
+  % Cambridge supplies this class as cambridge10by7.cls; it declares cspmA.
+  \documentclass[twoside,openany]{cspmA}
+  % The class places its 7 by 10 inch design on A4 proof paper. Center the
+  % same type area on the trim sheet, preserving the class's head and foot.
+  \setlength{\paperwidth}{7in}
+  \setlength{\paperheight}{10in}
+  \setlength{\oddsidemargin}{\dimexpr(\paperwidth-\textwidth)/2-1in\relax}
+  \setlength{\evensidemargin}{\oddsidemargin}
+  \setlength{\topmargin}{\dimexpr(\paperheight-\textheight)/2-1in-\headheight-\headsep\relax}
+  \setlength{\emergencystretch}{2em}
+  \AtBeginDocument{\typeout{Cambridge print area: \the\textwidth\space x \the\textheight;
+    baseline: \the\baselineskip}}
+\fi
+% Long displays that fit on A4 can use two lines at the Cambridge measure.
+\newcommand{\OTdisplaypair}[3]{%
+  \ifOTfull#1#2#3\else\begin{gathered}#1\\#3\end{gathered}\fi}
+\newcommand{\OTwideformula}[2][]{\ifOTfull\(#2\)#1\else\[#2#1\]\fi}
 \usepackage[T1]{fontenc}
-\usepackage[a4paper,inner=28mm,outer=24mm,top=26mm,bottom=28mm,headheight=14pt,headsep=8mm]{geometry}
+\ifOTfull
+  \usepackage[a4paper,inner=28mm,outer=24mm,top=26mm,bottom=28mm,headheight=14pt,headsep=8mm]{geometry}
+\fi
 \usepackage{newpxtext}
 \usepackage{microtype}
-\usepackage{fancyhdr}
-\usepackage[explicit]{titlesec}
+\ifOTfull
+  \usepackage{fancyhdr}
+  \usepackage[explicit]{titlesec}
+\fi
 \usepackage{makeidx}
 \usepackage{multicol}
 \usepackage{longtable}
@@ -27,6 +49,9 @@
 \usepackage[latin1]{inputenc}
 \usepackage{mystyle}
 \ifOTfull\else
+  % The class wraps figures in a minipage, incompatible with float's [H].
+  \let\OTcupfigure\figure
+  \renewcommand{\figure}[1][htbp]{\OTcupfigure[htbp]\setlength{\tabcolsep}{4.5pt}}
   % Discard the whole pseudocode block, including its caption and label.
   \RenewDocumentEnvironment{alg}{+b}{}{}
   \RenewDocumentEnvironment{algH}{+b}{}{}
@@ -48,6 +73,7 @@
 \definecolor{otgray}{HTML}{5F6670}
 \definecolor{otparagraph}{HTML}{315F83}
 
+\ifOTfull
 \titleformat{\chapter}[display]
 	{\normalfont\bfseries\color{otblue}}
 	{\filleft\MakeUppercase{\chaptertitlename}\ \thechapter}
@@ -101,6 +127,7 @@
 \makeatother
 \renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\fi
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{2}
 
@@ -117,6 +144,15 @@
 	pdfsubject={Optimal transport methods for machine learning},
 	pdfkeywords={optimal transport, machine learning, Wasserstein distance, Sinkhorn algorithm, gradient flows, generative models}
 ]{hyperref}
+\ifOTfull\else
+  \hypersetup{hidelinks}
+  \makeatletter
+  % The Cambridge class has its own entries for unnumbered chapters and appendices.
+  \def\toclevel@schapter{0}
+  \pdfstringdefDisableCommands{\def\AJW@numberline#1{Appendix #1: }}
+  \apptocmd{\l@chapter}{\nobreak}{}{}
+  \makeatother
+\fi
 \renewcommand{\a}{\VectMode{a}}
 \renewcommand{\b}{\VectMode{b}}
 \renewcommand{\c}{c}
@@ -146,14 +182,15 @@
 	\noindent{\large\bfseries\color{otblue}#1}\par\nobreak
 	\vspace{.08\baselineskip}\nobreak}
 \renewenvironment{theindex}
-	{\chapter{\indexname}%
+	{\ifOTfull\chapter{\indexname}\else\chapter*{\indexname}\fi
+	 \ifOTfull\else\setlength{\columnsep}{18pt}\fi
 	 \begin{multicols}{2}%
 	 \raggedcolumns
-	 \linespread{0.95}\small
+	 \ifOTfull\linespread{0.95}\small\else\smallish\raggedright\fi
 	 \parindent\z@
 	 \parskip\z@ \@plus .3\p@\relax
 	 \columnseprule\z@
-	 \columnsep 28\p@
+	 \ifOTfull\columnsep 28\p@\fi
 	 % Letter headings supply their own vertical space.
 	 \let\indexspace\par
 	 \renewcommand{\subitem}{\@idxitem\hspace*{1.2em}}
@@ -169,7 +206,7 @@
 
 \author{%
 \begin{tabular}{c}
-	Gabriel Peyr{\'e} \\ CNRS and ENS, PSL Universit\'e \\
+	\OTedition{Gabriel Peyr{\'e} \\}{\LARGE Gabriel Peyr{\'e} \\[4pt]} CNRS and ENS, PSL Universit\'e \\
 	 \href{mailto:gabriel.peyre@ens.fr}{\texttt{gabriel.peyre@ens.fr}}
 \end{tabular}
 }
@@ -177,6 +214,7 @@
 
 \date{\today}
 
+\ifOTfull
 \makeatletter
 \renewcommand{\maketitle}{%
 \begin{titlepage}
@@ -194,6 +232,9 @@
 \end{titlepage}
 }
 \makeatother
+\else
+\usepackage{ot4ml-print}
+\fi
 
 %%
 
@@ -213,12 +254,13 @@ Modern machine learning repeatedly manipulates probability measures: empirical d
 
 This book uses optimal transport as a meeting point between probability, PDEs, optimization and statistics, with modern machine learning as the organizing pressure. In current learning systems, probability distributions are no longer peripheral objects: datasets are empirical laws, generators define push-forward laws, samplers solve evolution equations, and large models move information through populations of particles, parameters and tokens. Comparing and evolving such distributions has become a central mathematical problem, with particular urgency in generative AI\@. The resulting tensions are both conceptual and computational: empirical measures are singular, dimensions are large, parametrizations are non-convex, and numerical approximations cannot be separated from statistical error. The goal is to expose the OT tools that organize these tensions, while keeping their connection to the training and deployment of large models in view.
 
+\ifOTfull\else\Needspace{20\baselineskip}\fi
 Several books already cover optimal transport from complementary viewpoints. The two-volume monograph of Rachev and R\"uschendorf~\cite{rachev1998mass,rachev1998mass2} gives a broad probabilistic treatment of mass transportation and its applications. Villani's books~\cite{Villani03,Villani09} are the standard references for the modern mathematical theory, from Kantorovich duality to curvature, concentration and geometric analysis. Santambrogio's text~\cite{SantambrogioBook} offers a concise applied-mathematics route through the same foundations, with a strong emphasis on PDEs and variational arguments, and Ambrosio, Gigli and Savar\'e~\cite{ambrosio2006gradient} develop the metric-space theory of gradient flows that underlies the dynamical part of the subject. On the computational side, Peyr\'e and Cuturi~\cite{peyre2019computational} provide the reference account of numerical OT, entropic regularization and applications in data sciences; Galichon's book~\cite{galichon2016optimal} explains the economic and matching-theoretic viewpoint; and the statistical theory of OT is developed in the recent lecture notes of Chewi, Niles-Weed and Rigollet~\cite{weed2025statistical}. Recent surveys complement these books by emphasizing scalable algorithms and machine-learning applications~\cite{khamis2024scalable,montesuma2023recent}, as well as the role of OT in imaging and graphics~\cite{bonneel2023survey}. These references remain the natural places to find exhaustive proofs, historical details and specialized variants.
 
 All material for this book, including the code used to reproduce the figures, is available at \href{https://github.com/gpeyre/ot4ml}{\texttt{gpeyre/ot4ml}}. Most computational figures were produced with the Python Optimal Transport (POT) library~\cite{flamary2021pot}. The author warmly thanks the POT team and contributors for their important and sustained effort in making reliable optimal-transport algorithms available to the community.
 
 \begingroup
-\titlespacing*{\chapter}{0pt}{-8pt}{9pt}
+\ifOTfull\titlespacing*{\chapter}{0pt}{-8pt}{9pt}\fi
 \chapter*{Reading Guide for Machine Learners}
 \addcontentsline{toc}{chapter}{Reading Guide for Machine Learners}
 \noindent The following examples suggest a few starting points for readers interested in the connections between optimal transport and machine learning. The page references lead from each application to the underlying theory and algorithms.
@@ -325,7 +367,7 @@ Finally, my deepest and most personal thanks go to my three children, Mael, Cami
 \input{sections/transportation-models}
 
 \chapter*{Conclusion}
-\addcontentsline{toc}{chapter}{Conclusion}
+\ifOTfull\addcontentsline{toc}{chapter}{Conclusion}\fi
 
 Optimal transport is useful because it keeps several viewpoints active at once. It is a linear program over couplings, a duality theory for potentials, a geometry on probability measures, a source of PDEs and gradient flows, and a computational toolbox built around linear programming, Sinkhorn scaling and low-dimensional projections. These viewpoints reinforce each other: Brenier maps explain geodesics, geodesic convexity explains convergence of flows, entropic regularization turns transport into scalable differentiable losses, and dual norms or sliced variants reveal what is gained and lost when OT is simplified.
 
