@@ -4,12 +4,10 @@
 \index{generative model}% strictindex
 \label{sec-generative-models-transportation}
 
-To construct generative models, we now prescribe measure evolutions that need not be gradient flows of a fixed energy. This gives additional freedom to choose paths that are easy to learn and sample. We study flow matching and diffusion, one-step generators, moment measures, token evolution and Gaussian models.
+To construct generative models, we now prescribe measure evolutions that need not be gradient flows of a fixed energy. This gives additional freedom to choose paths that are easy to learn and sample. We study flow matching and diffusion, one-step generators, \OTedition{moment measures, }{}token evolution and Gaussian models.
 
 The sampling task is to transport a simple reference law $\alpha=\alpha_0$ (typically Gaussian) to a data law $\beta=\alpha_1$. For a nonatomic reference on a standard Borel space, a measurable map $T$ with $T_\sharp\alpha=\beta$ exists, but this does not supply a tractable sampler. Instead, a well-posed velocity field and continuity equation as in Section~\ref{sec-measure-evolutions} give $(T_t)_\sharp\alpha_0=\alpha_t$; when the flow reaches the endpoint, $X_1=T_1(X_0)$ samples $\beta$ from $X_0\sim\alpha$. The endpoint and numerical qualifications are detailed in~\eqref{eq-flow-matching-sampling-map} below. For a general transport perspective on diffusion models, see~\cite{Peyre2026OptimalDiffusionTransports}.
-\index{Wasserstein!gradient}% strictindex
-\index{gradient!flow}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{Wasserstein!gradient flow!generative models}% strictindex
 \index{token measure}% strictindex
 \index{one-step generative model}% strictindex
 
@@ -19,7 +17,7 @@ The sampling task is to transport a simple reference law $\alpha=\alpha_0$ (typi
 \index{generative model}% strictindex
 
 Flow matching constructs a generative map by learning an Eulerian velocity field for a prescribed interpolation. The key computational insight is that an unconstrained regression produces one field satisfying the continuity equation. It need not be the minimum-kinetic-energy Wasserstein tangent of that same measure curve.
-\index{velocity field}% strictindex
+\index{velocity!field}% strictindex
 \index{continuity equation}% strictindex
 
 After constructing an interpolation $\alpha_t$, the weighted-Poisson problem~\eqref{eq:least-square-field-explicit}, whenever its finite-action assumptions hold, selects its minimum-\(L^2(\alpha_t)\)-norm tangent in the closure of gradient fields. A parametric push-forward provides another admissible field directly: the conditional expectation of the latent path velocities. It is learned by an unconstrained least-squares regression and therefore avoids a Poisson solve. The two representatives differ in general by a field \(w_t\) satisfying \(\diverg(\alpha_t w_t)=0\); they coincide when the conditional-expectation field is itself in the closed Wasserstein tangent-gradient space, as in the Gaussian-endpoint example below.
@@ -27,12 +25,13 @@ After constructing an interpolation $\alpha_t$, the weighted-Poisson problem~\eq
 \index{push-forward}% strictindex
 
 \paragraph{Deterministic interpolants.}
-\index{deterministic interpolant}% strictindex
+\index{flow matching!deterministic interpolant}% strictindex
 \index{temporal noise}% strictindex
-\index{stochastic!interpolant}% strictindex
+\index{flow matching!stochastic interpolant}% strictindex
 
 An interpolant specifies sample paths whose positions and velocities are easy to evaluate. Sampling these pairs turns the reconstruction of an Eulerian field into regression (Proposition~\ref{prop-flow-matching-vector-field}). The pathwise velocity need not equal the Eulerian velocity when paths cross: regression averages velocities at the current position.
 \begin{defn}[Deterministic interpolant]\label{def-deterministic-interpolant}
+\index{flow matching!deterministic interpolant}% strictindex
 Let $\pi\in\Pp(\RR^{d'})$ be a latent law. A deterministic interpolant between $\alpha_0$ and $\alpha_1$ is a jointly measurable family $I_t:\RR^{d'}\to\RR^d$ such that $t\mapsto I_t(u)$ is absolutely continuous for $\pi$-almost every $u$, its derivative is jointly measurable, and $\int_0^1\int\norm{\partial_tI_t(u)}\d\pi(u)\d t<\infty$. It satisfies $(I_0)_\sharp\pi=\alpha_0$, $(I_1)_\sharp\pi=\alpha_1$ and induces
 \begin{equation}\label{eq:interp-coupling}
  \alpha_t=(I_t)_\sharp\pi,\qquad t\in[0,1].
@@ -43,23 +42,22 @@ Once the latent sample is fixed, its path has no further temporal randomness. An
 \begin{example}[Linear two-endpoint deterministic interpolants]
 	Set $d'=2d$, write $(x,y)\in\RR^d\times\RR^d$, and choose the straight path $I_t(x,y)=(1-t)x+ty$. If $\pi$ has marginals $(\alpha_0,\alpha_1)$, then $\alpha_t=(I_t)_\sharp\pi$ interpolates between the two endpoint laws. For independent endpoints only, $\pi=\alpha_0\otimes\alpha_1$, this is the rescaled convolution $\alpha_t=(D_{1-t})_\sharp\alpha_0*(D_t)_\sharp\alpha_1$, where $D_s(x)=sx$; see Definition~\ref{def-measure-convolution}. This identity does not hold for a general dependent coupling.
 	With this linear path and an arbitrary coupling $\pi$, the regression below is the common core of flow matching and rectified flow: Lipman et al.\ emphasize conditional probability paths and simulation-free training of continuous normalizing flows, while rectified flow emphasizes straight couplings, reflow, and the possibility of reducing transport costs and discretization error~\cite{Lipman2022FlowMatching,Liu2023RectifiedFlow}.
-\index{flow!rectified}% strictindex
+\index{flow matching!rectified flow}% strictindex
 \index{flow matching}% strictindex
 
 	More complex constructions are possible when sampling from $\pi$ remains simple. Static auxiliary randomness is still handled by enlarging the latent variable, while Brownian noise leads to the diffusion correction described below; this is the broader stochastic-interpolant viewpoint connecting deterministic flows, probability-flow ODEs and diffusion SDEs~\cite{Albergo2025StochasticInterpolants}.
 \index{flow!probability ODE}% strictindex
 \end{example}
-\index{flow!continuous normalizing}% strictindex
-\index{reflow}% strictindex
+\index{normalizing flow}% strictindex
+\index{flow matching!reflow}% strictindex
 \index{discretization error}% strictindex
 \index{latent!variable}% strictindex
 \index{conditional!probability}% strictindex
-\index{flow!normalizing}% strictindex
 \index{probability path}% strictindex
 \index{flow matching}% strictindex
-\index{flow!rectified}% strictindex
+\index{flow matching!rectified flow}% strictindex
 \index{flow!probability ODE}% strictindex
-\index{trivial coupling}% strictindex
+\index{coupling!independent}% strictindex
 
 \begin{rem}[Independent and optimal-transport couplings]
 The two most common constructions use either independent endpoint samples or an optimal-transport coupling. For $\pi=\alpha_0\otimes\alpha_1$, if $\alpha_0=n^{-1}\sum_i\delta_{x_i}$ and $\alpha_1=m^{-1}\sum_j\delta_{y_j}$, then $\alpha_t=(nm)^{-1}\sum_{i,j}\delta_{I_t(x_i,y_j)}$ has at most $nm$ atoms, since some locations can coincide. At the opposite geometric extreme, if $T$ is the quadratic-optimal Brenier map from $\alpha_0$ to $\alpha_1$, the coupling $\pi=(\Id,T)_\sharp\alpha_0$ with the straight interpolant gives $\alpha_t=((1-t)\Id+tT)_\sharp\alpha_0$, namely the McCann displacement interpolation. Figure~\ref{fig:generative-flow-matching-interpolants} separates these two choices of endpoint coupling from the separate choice of path joining each pair.
@@ -84,10 +82,12 @@ The two most common constructions use either independent endpoint samples or an 
 
 This interpolation is not directly useful for sampling from $\beta$, but it can be used to define a flow field $v_t$ so that the Eulerian advection equation~\eqref{eq:eulerian-advection} holds.
 %
-This flow field is computed by an unconstrained least-squares problem: it averages the path velocities conditional on the current position. The conditional-law interpretation uses disintegration, as in Definition~\ref{def-conditional-ot}, rather than selecting a single latent sample for each position.
+This flow field is computed by an unconstrained least-squares problem: it averages the path velocities conditional on the current position. The conditional-law interpretation uses disintegration, \OTedition{as in Definition~\ref{def-conditional-ot}}{as in the proof of Lemma~\ref{lem-gluing-general}}, rather than selecting a single latent sample for each position.
 \index{conditional!expectation}% strictindex
 
 \begin{prop}[Flow matching vector field]\label{prop-flow-matching-vector-field}
+\index{continuity equation!flow matching}% strictindex
+\index{flow matching!conditional velocity}% strictindex
 	Assume that $t\mapsto I_t(u)$ is absolutely continuous for $\pi$-almost every $u$, that its derivative $(t,u)\mapsto\partial_t I_t(u)$ is jointly measurable, and that \(\int_0^1\!\int_{\RR^{d'}}\norm{\partial_t I_t(u)}^2\d\pi(u)\d t<+\infty\).
 	Let \(U\sim\pi\) and \(X_t=I_t(U)\), so that \(X_t\sim\alpha_t\).
 	For almost every $t$, consider the flow-matching problem over \(v_t\in L^2(\alpha_t;\RR^d)\)
@@ -153,6 +153,7 @@ Numerically, $(x,t) \mapsto v_t(x)$ can be parameterized by a neural network, fo
 %
 
 \paragraph{Sampling algorithm.}
+\index{sampling!flow matching}% strictindex
 Once the field $v_t$ has been estimated by the tractable regression~\eqref{eq:flow-matching}, generation amounts to integrating its characteristics. For a sufficiently regular version of the exact population field, let $T_t$ denote the flow map solving
 \begin{equation}\label{eq-flow-matching-sampling-map}
 	\partial_tT_t(x)=v_t(T_t(x)),
@@ -165,6 +166,7 @@ Assume that this ODE generates a unique measurable flow on every compact subinte
 This inference stage can be expensive because every generated sample requires many neural-field evaluations along an ODE trajectory. Section~\ref{sec-one-step-generative-models} presents the opposite tradeoff: repeated flow estimation or distillation makes training more expensive, but the final sampler is a single network evaluation.
 
 \paragraph{Connection with diffusion models.}\label{par-diffusion-model-connection}
+\index{diffusion model!score function}% strictindex
 \index{diffusion model}% strictindex
 
 Diffusion models build on score matching~\cite{Hyvarinen2005ScoreMatching}, denoising score matching~\cite{Vincent2011DenoisingScoreMatching}, noising chains~\cite{SohlDickstein2015DeepUnsupervised,Ho2020DDPM}, and score-based generative modeling~\cite{Song2019ScoreMatchingGenerative,Song2021ScoreSDE}. With an independent isotropic Gaussian endpoint, the convolution construction above produces their smoothed marginal paths; the associated probability-flow ODE is trained through a score or velocity regression.
@@ -179,8 +181,7 @@ Figure~\ref{fig:generative-diffusion-2d-forward-backward} illustrates at this po
 \small linear bridge, $a_t=1-t$, $b_t=t$ \\[-.15em]
 \includegraphics[width=.72\linewidth]{figures/generative-diffusion-2d-forward-backward/forward-density-linear.pdf} \\[.15em]
 \small OU/variance-preserving bridge, $a_t=\cos(\pi t/2)$, $b_t=\sin(\pi t/2)$ \\[-.15em]
-\index{bridge!OU}% strictindex
-\index{bridge!variance-preserving}% strictindex
+\index{bridge!Ornstein-Uhlenbeck@Ornstein--Uhlenbeck (variance-preserving)}% strictindex
 \includegraphics[width=.72\linewidth]{figures/generative-diffusion-2d-forward-backward/forward-density-ou.pdf}
 \end{tabular}
 \caption{\emph{Two-dimensional noising paths from three Dirac masses to a single Gaussian.} The top row shows the linear interpolation $X_t=(1-t)X_0+tZ$, whose component centers move linearly toward the origin and whose covariance grows like $(t\sigma)^2\Id$. The bottom row uses the variance-preserving Ornstein--Uhlenbeck coefficients $a_\tau=e^{-\tau}$ and $b_\tau=\sqrt{1-e^{-2\tau}}$, reparametrized by $\tau=-\log\cos(\pi t/2)$ so that $a_t=\cos(\pi t/2)$ and $b_t=\sin(\pi t/2)$. It has the same endpoints but a different speed of contraction and noising.}
@@ -197,6 +198,8 @@ To prove this, we rely on Tweedie's formula~\cite{Efron2011Tweedie}, which expre
 \index{Tweedie identity}% strictindex
 
 \begin{proposition}[Tweedie identity]\label{prop:Tweedie}
+\index{Gaussian!convolution}% strictindex
+\index{Tweedie identity}% strictindex
 Let $W$ be a random vector in $\RR^{d}$ with law $\beta\in\Pp_1(\RR^d)$.
 For $\sigma>0$, let $Z\sim\Gaussian(0,\Id)$ be independent of $W$ and observe
 \[
@@ -276,18 +279,20 @@ Figure~\ref{fig:generative-diffusion-1d-forward-backward} shows both directions 
 \end{figure}
 
 The same probability-flow intuition is explicit in two dimensions. For a discrete data law, or more generally for a Gaussian mixture, the noising density is a Gaussian mixture whose score can be evaluated in closed form. If $\beta=\sum_jw_j\Gaussian(c_j,\Sigma_j)$ and the independent noise is $Z\sim\Gaussian(0,\sigma^2\Id)$, the schedule $X_t=a_tX_0+b_tZ$ has component means $a_tc_j$ and covariances $a_t^2\Sigma_j+b_t^2\sigma^2\Id$. In particular, for discrete data ($\Sigma_j=0$) and the linear bridge, $\beta_t=\sum_jw_j\Gaussian((1-t)c_j,(t\sigma)^2\Id)$. If $\rho_t$ denotes its density and $s_t=\nabla\log\rho_t$ its score, the scaled version of Proposition~\ref{prop:flow} gives $v_t(x)=-(x+t\sigma^2s_t(x))/(1-t)$.
-\index{noising schedule}% strictindex
+\index{noising!schedule}% strictindex
 \index{score function}% strictindex
 
 \paragraph{When is the induced map optimal?}
 
-Integrating the learned velocity gives a deterministic map from $\alpha_0$ to $\alpha_1$, but this map is not automatically the Brenier optimal map. It is optimal only in special cases where the accumulated flow remains the gradient of a convex potential. The Gaussian product-coupling case already shows the precise obstruction: the interpolated covariances are simple, the velocity is affine, but the terminal map can contain a hidden rotational part. This phenomenon, and its extensions to rectified flows and mixtures, is analyzed in depth in~\cite{HertrichChambolleDelon2025RectifiedOT}.
+When the exact velocity generates a flow and the continuity equation is well posed, the terminal map sends $\alpha_0$ to $\alpha_1$. An approximate learned field need not do so. Even exact transport need not minimize the quadratic cost. For an absolutely continuous source and finite second moments, the transport is optimal if and only if the \emph{terminal} map agrees $\alpha_0$-almost everywhere with the gradient of a convex function (Theorem~\ref{thm-brenier}). The Gaussian product-coupling case already shows the precise obstruction: the interpolated covariances are simple, the velocity is affine, but the terminal map can contain a hidden rotational part. This phenomenon, and its extensions to rectified flows and mixtures, is analyzed in depth in~\cite{HertrichChambolleDelon2025RectifiedOT}.
 \index{convex!potential}% strictindex
-\index{product!coupling}% strictindex
-\index{flow!rectified}% strictindex
+\index{coupling!product}% strictindex
+\index{flow matching!rectified flow}% strictindex
 Quadratic optimal transport between Gaussian measures is developed in Section~\ref{sec-gaussian-bures}; in particular, Proposition~\ref{prop-gaussian-w2-bures} and~\eqref{eq-bures-map} prove the formula for $T^{\rm OT}$ used below.
 
 \begin{prop}[Gaussian flow matching and optimality]\label{prop-gaussian-flow-matching-optimality}
+\index{Brenier!map}% strictindex
+\index{flow matching!Gaussian endpoints}% strictindex
 \index{Gaussian!flow matching}% strictindex
 	Let $\Sigma_0,\Sigma_1\succ0$ and let $X_0\sim\Gaussian(0,\Sigma_0)$ and $X_1\sim\Gaussian(0,\Sigma_1)$ be independent. Consider the linear flow-matching interpolation
 \index{flow matching}% strictindex
@@ -368,8 +373,8 @@ The proposition gives a compact warning about a common overinterpretation of flo
 \index{covariance!commuting}% strictindex
 
 \paragraph{Variations on the interpolant.}
-\index{noising path}% strictindex
-\index{bridge!OU}% strictindex
+\index{noising!path}% strictindex
+\index{bridge!Ornstein-Uhlenbeck@Ornstein--Uhlenbeck (variance-preserving)}% strictindex
 \index{bridge!overshooting}% strictindex
 \index{interpolant}% strictindex
 \index{bridge!speed}% strictindex
@@ -384,10 +389,10 @@ The geometry of the generated trajectories depends on the chosen interpolant, no
 \]
 It therefore leaves the spatial integral curves unchanged. A diffusion model instead prescribes a forward stochastic noising process, learns its score or reverse drift, and samples by integrating the reverse SDE or the associated probability-flow ODE~\cite{Song2021ScoreSDE}. Although its path law is genuinely stochastic, its one-time marginals can coincide with those of a static Gaussian interpolant.
 \index{diffusion model}% strictindex
-\index{noising path}% strictindex
+\index{noising!path}% strictindex
 
 \begin{prop}[Static Gaussian interpolants and Ornstein--Uhlenbeck noising]\label{prop-static-ou-equivalence}
-	Let $\beta\in\Pp_2(\RR^d)$ and $\sigma>0$. Let $X_0\sim\beta$ and $Z\sim\Gaussian(0,\sigma^2\Id)$ be independent, and set $X_t=a_tX_0+b_tZ$ on an open time interval where the differentiable scalar functions satisfy $a_t>0$ and $b_t>0$. If $\rho_t$ is the density of $X_t$, then its flow-matching velocity is
+	Let $\beta\in\Pp_2(\RR^d)$ and $\sigma>0$. Let $X_0\sim\beta$ and $Z\sim\Gaussian(0,\sigma^2\Id)$ be independent, and set $X_t=a_tX_0+b_tZ$ on an open time interval where the differentiable scalar functions satisfy $a_t\neq0$ and $b_t>0$. If $\rho_t$ is the density of $X_t$, then its flow-matching velocity is
 	\begin{equation}\label{eq-scalar-gaussian-interpolant-velocity}
 		v_t(x)=\frac{\dot a_t}{a_t}x+
 		\left(\frac{\dot a_t b_t^2}{a_t}-\dot b_t b_t\right)\sigma^2\nabla\log \rho_t(x).
@@ -397,20 +402,20 @@ It therefore leaves the spatial integral curves unchanged. A diffusion model ins
 		\d X_\tau^{\rm OU}=-X_\tau^{\rm OU}\d\tau+\sqrt{2}\,\sigma\d B_\tau,
 		\qquad X_0^{\rm OU}\sim\beta,
 	\end{equation}
-	and~\eqref{eq-scalar-gaussian-interpolant-velocity} reduces to $v_\tau(x)=-x-\sigma^2\nabla\log \rho_\tau(x)$. Moreover, the finite-time coefficients $a_t=\cos(\pi t/2)$ and $b_t=\sin(\pi t/2)$ describe the same marginal curve after the time change $\tau=-\log\cos(\pi t/2)$.
+	and~\eqref{eq-scalar-gaussian-interpolant-velocity} reduces to $v_\tau(x)=-x-\sigma^2\nabla\log \rho_\tau(x)$. Moreover, the finite-time coefficients $a_t=\cos(\pi t/2)$ and $b_t=\sin(\pi t/2)$ for $0<t<1$ describe the same marginal curve after the time change $\tau=-\log\cos(\pi t/2)$.
 \end{prop}
 
 \begin{proof}
-	Tweedie's identity gives $\EE[X_0\mid X_t=x]=a_t^{-1}(x+b_t^2\sigma^2\nabla\log \rho_t(x))$ and $\EE[Z\mid X_t=x]=-b_t\sigma^2\nabla\log \rho_t(x)$. Substitution in $v_t(x)=\dot a_t\EE[X_0\mid X_t=x]+\dot b_t\EE[Z\mid X_t=x]$ proves~\eqref{eq-scalar-gaussian-interpolant-velocity}. The explicit solution of~\eqref{eq-ou-forward-diffusion} is $X_\tau^{\rm OU}=e^{-\tau}X_0^{\rm OU}+\sqrt{2}\,\sigma\int_0^\tau e^{-(\tau-s)}\d B_s$. The stochastic integral is independent of $X_0^{\rm OU}$ and Gaussian with covariance $\sigma^2(1-e^{-2\tau})\Id$, proving equality of the one-time marginals. Substituting the OU coefficients in~\eqref{eq-scalar-gaussian-interpolant-velocity} gives the stated velocity, and the trigonometric parametrization follows from $e^{-\tau}=\cos(\pi t/2)$.
+	Tweedie's identity gives $\EE[X_0\mid X_t=x]=a_t^{-1}(x+b_t^2\sigma^2\nabla\log \rho_t(x))$ and $\EE[Z\mid X_t=x]=-b_t\sigma^2\nabla\log \rho_t(x)$. Substitution in $v_t(x)=\dot a_t\EE[X_0\mid X_t=x]+\dot b_t\EE[Z\mid X_t=x]$ proves~\eqref{eq-scalar-gaussian-interpolant-velocity}. The explicit solution of~\eqref{eq-ou-forward-diffusion} is $X_\tau^{\rm OU}=e^{-\tau}X_0^{\rm OU}+\sqrt{2}\,\sigma\int_0^\tau e^{-(\tau-s)}\d B_s$. The entire noise term, including its prefactor, is independent of $X_0^{\rm OU}$ and Gaussian with covariance $\sigma^2(1-e^{-2\tau})\Id$, proving equality of the one-time marginals. Substituting the OU coefficients in~\eqref{eq-scalar-gaussian-interpolant-velocity} gives the stated velocity, and the trigonometric parametrization follows from $e^{-\tau}=\cos(\pi t/2)$.
 \end{proof}
 \index{Tweedie identity}% strictindex
 \index{Ornstein-Uhlenbeck@Ornstein--Uhlenbeck!process}% strictindex
-\index{bridge!variance-preserving}% strictindex
+\index{bridge!Ornstein-Uhlenbeck@Ornstein--Uhlenbeck (variance-preserving)}% strictindex
 \index{Fokker-Planck@Fokker--Planck!equation}% strictindex
 
-For the linear bridge, $a_t=1-t$ and $b_t=t$, Proposition~\ref{prop-static-ou-equivalence} recovers Proposition~\ref{prop:flow}. For Ornstein--Uhlenbeck (OU) noising, sampling integrates the probability-flow ODE backward in $\tau$; the same law evolves forward according to the OU Fokker--Planck equation. Numerically, integration is stopped at a small positive noising time before a singular data endpoint. A genuinely different scalar bridge uses $a_t=(1-t)(1-2t)$ and $b_t=t$. Its data coefficient changes sign before vanishing, so the intermediate mixture reflects through the origin and produces visibly different reverse trajectories.
+For the linear bridge, $a_t=1-t$ and $b_t=t$, Proposition~\ref{prop-static-ou-equivalence} recovers Proposition~\ref{prop:flow}. For Ornstein--Uhlenbeck (OU) noising, sampling integrates the probability-flow ODE backward in $\tau$; the same law evolves forward according to the OU Fokker--Planck equation. Numerically, integration is stopped at a small positive noising time before a singular data endpoint. A genuinely different scalar bridge uses $a_t=(1-t)(1-2t)$ and $b_t=t$. At $t=1/2$ one cannot divide by $a_t$. Since $X_t=b_tZ$ there, independence gives $v_t(x)=\dot a_t\EE X_0+(\dot b_t/b_t)x=2x-\EE X_0$. The coefficient $a_t$ changes sign at $1/2$, reflecting the data component through the origin.
 \index{scalar bridge}% strictindex
-\index{time change}% strictindex
+\index{time reparametrization}% strictindex
 \index{bridge!overshooting}% strictindex
 
 Figure~\ref{fig:generative-diffusion-schedule-comparison} places the quadratic-OT rays and three reverse-flow schedules side by side.
@@ -427,8 +432,7 @@ Figure~\ref{fig:generative-diffusion-schedule-comparison} places the quadratic-O
 \end{tabular}}
 \caption{\emph{Quadratic-OT rays and exact reverse-flow trajectories for three interpolants.} All four panels use the same three-Dirac target and centered Gaussian source. From left to right: straight displacement rays selected by quadratic OT; the linear bridge $a_t=1-t$, $b_t=t$; the variance-preserving OU bridge $a_\tau=e^{-\tau}$, $b_\tau=\sqrt{1-e^{-2\tau}}$; and the overshooting bridge $a_t=(1-t)(1-2t)$, $b_t=t$. The last bridge is not a time reparametrization of the preceding two and bends the trajectories more strongly.}
 \index{Gaussian!mixture}% strictindex
-\index{bridge!OU}% strictindex
-\index{bridge!variance-preserving}% strictindex
+\index{bridge!Ornstein-Uhlenbeck@Ornstein--Uhlenbeck (variance-preserving)}% strictindex
 \index{flow!probability ODE}% strictindex
 \index{score function}% strictindex
 \index{flow!reverse}% strictindex
@@ -436,11 +440,12 @@ Figure~\ref{fig:generative-diffusion-schedule-comparison} places the quadratic-O
 \end{figure}
 
 \paragraph{Stochastic interpolants.}
-\index{stochastic!interpolant}% strictindex
+\index{flow matching!stochastic interpolant}% strictindex
 \index{latent!variable}% strictindex
 \index{flow!probability ODE}% strictindex
 The deterministic construction of Definition~\ref{def-deterministic-interpolant} can be enriched by a static Gaussian perturbation whose amplitude varies along the interpolation. In the construction of Albergo, Boffi and Vanden-Eijnden~\cite{Albergo2025StochasticInterpolants}, one auxiliary Gaussian variable is shared by the entire path.
 \begin{defn}[Stochastic interpolant]\label{def-stochastic-interpolant}
+\index{flow matching!stochastic interpolant}% strictindex
 Let $(X_0,X_1)\sim\pi\in\Couplings(\alpha_0,\alpha_1)$, let $Z\sim\Gaussian(0,\Id)$ be independent of $(X_0,X_1)$, and let $I_t$ be a deterministic interpolant for this coupling. Given an absolutely continuous noise schedule $\gamma:[0,1]\to\RR$ satisfying $\gamma(0)=\gamma(1)=0$, the stochastic interpolant is
 \begin{equation}\label{eq-static-noise-stochastic-interpolant}
 	X_t=I_t(X_0,X_1)+\gamma(t)Z,
@@ -455,7 +460,9 @@ The same draw of $Z$ is used for every $t$: conditionally on $(X_0,X_1,Z)$, the 
 and Proposition~\ref{prop-flow-matching-vector-field} gives the associated continuity equation. When regularity permits their construction, the associated SDEs are alternative dynamics with the same one-time marginals; they are not obtained by replacing $Z$ with independent noise at every time.
 
 \begin{rem}[Brownian realizations of interpolant marginals]\label{rem-noisy-stochastic-interpolants}
-\index{stochastic!interpolant}% strictindex
+\index{bridge!Brownian}% strictindex
+\index{flow matching!Brownian paths}% strictindex
+\index{flow matching!stochastic interpolant}% strictindex
 \index{Fokker-Planck@Fokker--Planck!equation}% strictindex
 \index{flow!probability ODE}% strictindex
 One can instead realize an interpolating marginal curve by Brownian-in-time dynamics. This gives a different path law from Definition~\ref{def-stochastic-interpolant}, although the one-time marginals can coincide, as in Proposition~\ref{prop-static-ou-equivalence}. The static-noise paths are absolutely continuous, whereas nondegenerate diffusion paths have nonzero quadratic variation. Let
@@ -497,8 +504,9 @@ One-step generative models try to keep the geometric training principle of flows
 \index{generative model}% strictindex
 
 \paragraph{Non-parametric sampling via gradient flow.}
-\index{Wasserstein!gradient flow}% strictindex
-\index{particle!gradient flow}% strictindex
+\index{one-step generative model!particle descent}% strictindex
+\index{Wasserstein!gradient flow!generative models}% strictindex
+\index{gradient flow!particles}% strictindex
 \index{sliced Wasserstein!flow}% strictindex
 Let $\beta$ be the target law and let $\mathcal D$ be a discrepancy that vanishes only on the diagonal. Define
 \begin{equation}\label{eq-one-step-discrepancy-energy}
@@ -511,7 +519,7 @@ A direct sampling strategy follows the formal $\Wass_2$ gradient flow
 	v_t=-\Wgrad\mathcal E_\beta(\alpha_t)
 	=-\nabla\delta_\alpha\mathcal E_\beta(\alpha_t).
 \end{equation}
-If this flow is globally well posed and converges to a global minimizer of $\mathcal E_\beta$, then its limit is $\beta$. These are substantial assumptions, not automatic consequences of the definition of a discrepancy. If $\alpha_0=n^{-1}\sum_{i=1}^n\delta_{X_i(0)}$ and the dynamics preserves empirical measures, then~\eqref{eq-nonparametric-discrepancy-flow} becomes the particle system
+If this flow is globally well posed and converges to a global minimizer of $\mathcal E_\beta$, then its limit is $\beta$. These substantial assumptions must be checked for each discrepancy. If $\alpha_0=n^{-1}\sum_{i=1}^n\delta_{X_i(0)}$ and the dynamics preserves empirical measures, then~\eqref{eq-nonparametric-discrepancy-flow} becomes the particle system
 \begin{equation}\label{eq-nonparametric-particle-flow}
 	\dot X_i(t)=v_t(X_i(t))
 	=-\Wgrad\mathcal E_\beta(\alpha_t)(X_i(t)),
@@ -560,10 +568,11 @@ Figure~\ref{fig:generative-w2-vs-sliced-flow-shapes} contrasts the empirical flo
 \index{kernel!density estimate}% strictindex
 
 \paragraph{One-step models via parameter-domain discrepancy flows.}
+\index{generative model}% strictindex
 \index{one-step generative model}% strictindex
 \index{flow!parameter-domain}% strictindex
 \index{discrepancy minimization}% strictindex
-\index{minibatch bias}% strictindex
+\index{bias!minibatch}% strictindex
 \index{parameter space}% strictindex
 \index{minibatch}% strictindex
 \index{Wasserstein!GAN}% strictindex
@@ -591,13 +600,14 @@ This parameter flow induces a flow of generated measures, but this induced flow 
 	Z\sim\zeta.
 \]
 \begin{prop}[Velocity induced by a parameter path]\label{prop-parameter-path-continuity}
-	Assume that $\Xx=\RR^d$, that $t\mapsto\theta_t$ is continuously differentiable on $[0,T]$, and that, for $\zeta$-almost every $z$, the map $\theta\mapsto f_\theta(z)$ is continuously differentiable. Assume also that $(t,z)\mapsto\partial_\theta f_{\theta_t}(z)$ is jointly measurable and that
+\index{one-step generative model!parameter velocity}% strictindex
+	Assume that $\Xx=\RR^d$, that the latent space $\Zz$ is standard Borel, that $t\mapsto\theta_t$ is continuously differentiable on $[0,T]$, and that, for $\zeta$-almost every $z$, the map $\theta\mapsto f_\theta(z)$ is continuously differentiable. Assume also that $(t,z)\mapsto f_{\theta_t}(z)$ and $(t,z)\mapsto\partial_\theta f_{\theta_t}(z)$ are jointly measurable and that
 	\[
 		\int_0^T\!\int_\Zz
 		\norm{\partial_\theta f_{\theta_t}(z)\dot\theta_t}
 		\,\d\zeta(z)\d t<+\infty.
 	\]
-	Let $\eta_{t,x}$ be a jointly measurable disintegration of $\d t\,\zeta(\d z)$ under $(t,z)\mapsto(t,f_{\theta_t}(z))$. Then the Eulerian velocity
+	Let $\eta_{t,x}$ denote the conditional law of $Z$ given $X_t=x$, chosen jointly measurably by disintegrating $\d t\,\zeta(\d z)$ under $(t,z)\mapsto(t,f_{\theta_t}(z))$. Then the Eulerian velocity
 	\begin{equation}\label{eq-one-step-induced-velocity}
 		v_t(x)=\int \partial_\theta f_{\theta_t}(z)\dot\theta_t\,\d\eta_{t,x}(z)
 	\end{equation}
@@ -632,17 +642,17 @@ A practical difficulty is computing the gradient of $H_\beta$ from samples. One 
 	\neq
 	\nabla_\theta H_\beta(\theta).
 \]
-The expectation is over the data minibatch. This bias is a finite-sample effect of inserting the empirical measure inside a nonlinear transport or adversarial optimization before differentiating; it is distinct from the optimization noise of stochastic gradient descent. MMD losses admit unbiased $U$-statistic variants, but OT and entropic OT objectives generally exhibit the bias--variance phenomena discussed in Section~\ref{sec-bias-variance-ot}.
+The expectation is over the data minibatch. This bias is a finite-sample effect of inserting the empirical measure inside a nonlinear transport or adversarial optimization before differentiating; it is distinct from the optimization noise of stochastic gradient descent. MMD losses admit unbiased $U$-statistic variants, but OT and entropic OT objectives generally exhibit \OTedition{the bias--variance phenomena discussed in Section~\ref{sec-bias-variance-ot}}{finite-sample bias}.
 \index{stochastic!gradient}% strictindex
-\index{finite-sample bias}% strictindex
+\index{bias!finite sample}% strictindex
 \index{empirical!measure}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 
 \paragraph{One-step models from Wasserstein flows.}
-\index{Wasserstein!flow of discrepancy}% strictindex
+\index{Wasserstein!gradient flow!discrepancies}% strictindex
 \index{natural gradient}% strictindex
 \index{flow!one-step}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{Wasserstein!gradient flow!generative models}% strictindex
 
 This construction keeps the same discrepancy but changes the geometry of descent. Instead of following its Euclidean gradient in parameter space, one approximates the intrinsic flow~\eqref{eq-nonparametric-discrepancy-flow} and fits each distribution-space update by a generator. This natural-gradient-type dynamics is less tied to a particular parametrization, although its convergence still depends on the geometry of $\mathcal E_\beta$.
 
@@ -674,22 +684,26 @@ This is an ideal function-space update. If the residuals were stored as a growin
 
 
 After many training updates, the fixed-architecture or distilled generator is evaluated once at test time. W-Flow follows this principle with the Sinkhorn divergence as a tractable global discrepancy~\cite{Han2026WFlow}. Related entropic constructions use Sinkhorn-type discrepancies to define the distribution-space flow~\cite{He2026SinkhornDrifting}. The drifting models discussed below retain the fit-and-distill mechanism but prescribe a cheaper field that need not be an exact Wasserstein gradient.
-\index{Wasserstein!gradient}% strictindex
-\index{gradient!flow}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{Wasserstein!gradient!one-step models}% strictindex
+\index{Wasserstein!gradient flow!generative models}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 \index{drifting!model}% strictindex
 
 \paragraph{Stein variational gradient descent.}\label{sec-svgd-generative-flow}
-\index{Stein variational gradient descent@Stein variational gradient descent (SVGD)}% strictindex
-\index{gradient!kernelized flow}% strictindex
-\index{Stein force}% strictindex
+\index{Stein!variational gradient descent (SVGD)}% strictindex
+\index{gradient flow!kernelized}% strictindex
+\index{Stein!force}% strictindex
 \index{Benamou-Brenier@Benamou--Brenier!kernelized}% strictindex
-\index{Stein operator}% strictindex
-\index{kernelized Stein discrepancy}% strictindex
-SVGD is not the ordinary $\Wass_2$ gradient flow of $\KL(\alpha|\beta)$. It replaces the $L^2(\alpha)$ tangent geometry by a kernel-smoothed Stein geometry whose admissible velocities lie in a vector-valued RKHS; this is closely related to the kernelized Benamou--Brenier geometry of Section~\ref{sec-kernelized-bb-distance}. Its original motivation is Bayesian sampling: the target $\beta=\rho_\beta\,\d x$ is known through its score $\nabla\log\rho_\beta$, but not necessarily through its normalizing constant, and one seeks to transport particles without estimating the score of their empirical law~\cite{LiuWang2016SVGD}.
+\index{Stein!operator}% strictindex
+\index{kernelized!Stein discrepancy}% strictindex
+SVGD is not the ordinary $\Wass_2$ gradient flow of $\KL(\alpha|\beta)$. It replaces the $L^2(\alpha)$ tangent geometry by a kernel-smoothed Stein geometry whose admissible velocities lie in a vector-valued RKHS; this is closely related to the kernelized Benamou--Brenier geometry \OTedition{of Section~\ref{sec-kernelized-bb-distance}}{of Remark~\ref{rem-print-generalized-action}}. Its original motivation is Bayesian sampling: the target $\beta=\rho_\beta\,\d x$ is known through its score $\nabla\log\rho_\beta$, but not necessarily through its normalizing constant, and one seeks to transport particles without estimating the score of their empirical law~\cite{LiuWang2016SVGD}.
+\ifOTfull\else
+For a scalar RKHS $\RKHS_k$ (Section~\ref{sec-rkhs-mmd}), write $\RKHS_k^d$ for the space of fields $v=(v_1,\ldots,v_d)$ with $v_j\in\RKHS_k$ and $\norm{v}_{\RKHS_k^d}^2=\sum_j\norm{v_j}_{\RKHS_k}^2$.
+\fi
 
 \begin{defn}[SVGD vector field]\label{def-svgd-vector-field}
+\index{RKHS@reproducing kernel Hilbert space (RKHS)!vector field}% strictindex
+\index{Stein!variational gradient descent (SVGD)}% strictindex
 Let $\beta=\rho_\beta\d x$, where $\rho_\beta$ is positive and continuously differentiable. Let $k$ be a continuously differentiable positive-definite kernel with scalar RKHS $\RKHS_k$, and assume that its first-derivative evaluations are bounded on $\RKHS_k$. If the $\RKHS_k^d$-valued map $y\mapsto k(y,\cdot)\nabla\log\rho_\beta(y)+\nabla_yk(y,\cdot)$ is Bochner integrable under $\alpha$, the SVGD field is the unique minimizer
 \begin{equation}\label{eq-svgd-local-problem}
 	v_\alpha^{\mathrm{SVGD}}
@@ -737,15 +751,16 @@ Figure~\ref{fig:generative-w2-vs-svgd-entropy-flow} contrasts this RKHS flow wit
 \caption{\emph{Particle trajectories for two deterministic descents of relative entropy.} Both descents target the same three-Gaussian density, shown by gray contours. The left panel approximates the \(\Wass_2\) gradient flow of \(\KL(\alpha|\beta)\) by the KDE velocity \(\nabla\log\rho_\beta-\nabla\log\rho_{\alpha,h}\). The right panel uses the RBF-kernel SVGD velocity~\eqref{eq-svgd-velocity}, where target-score attraction is coupled with RKHS repulsion. Both panels use the same initial particles and color trajectory time from red to blue.}
 \label{fig:generative-w2-vs-svgd-entropy-flow}
 \end{figure}
-\index{Stein variational gradient descent@Stein variational gradient descent (SVGD)}% strictindex
-\index{Fokker--Planck particle closure}% strictindex
+\index{Stein!variational gradient descent (SVGD)}% strictindex
+\index{Fokker-Planck@Fokker--Planck!particle closure}% strictindex
 
 \paragraph{Drifting flows.}
+\index{mean shift}% strictindex
 \index{drifting!field}% strictindex
 
 Computing the exact velocity in~\eqref{eq-one-step-wgf} can be costly. Drifting methods instead prescribe a cheaper distribution-correcting field, typically combining attraction toward the data with a self-normalization term, and regress it in $L^2(\al_t)$ as in~\eqref{eq-one-step-l2-fit}~\cite{Deng2026Drifting,Gretton2026DriftingWGF}. Such a field need not be the Wasserstein gradient of a fixed discrepancy. A simple continuous construction uses a strictly positive kernel $K_\epsilon(x,y)$ for which the following integrals are finite and defines, for every probability measure $\nu$,
-\index{Wasserstein!gradient}% strictindex
-\index{kernel!positive}% strictindex
+\index{drifting!field}% strictindex
+\index{kernel!strictly positive}% strictindex
 \begin{equation}\label{eq-normalized-kernel-drift}
 	B_\epsilon[\nu](x)
 	\eqdef
@@ -791,14 +806,15 @@ Figure~\ref{fig:generative-drifting-model-trajectories} gives a schematic compar
 \label{fig:generative-drifting-model-trajectories}
 \end{figure}
 
+\ifOTfull
 \section{Moment Measures}
 \label{sec-moment-measures}
 \index{moment measure}% strictindex
 \index{convex!potential}% strictindex
 
 Moment measures give another way to make a whole distribution from one convex potential. Instead of first fixing a simple source law and then learning a transport map, one asks for a convex function whose own log-concave density is pushed forward by its gradient. This couples sampling and mapping in a rigid way: the same potential defines both the source density and the Brenier map. The reward is a hidden convex structure: after a suitable optimal-transport reformulation, a nonlinear equation on convex functions becomes a convex minimization problem for probability densities. This is one of the cleanest places where optimal transport, Pr\'ekopa-type inequalities and convex geometry meet.
-\index{log-concave!density}% strictindex
-\index{displacement convexity}% strictindex
+\index{log-concavity!density}% strictindex
+\index{displacement!convexity}% strictindex
 
 \begin{defn}[Moment measure of a convex function]\label{def-moment-measure}
 \index{convex!function}% strictindex
@@ -822,7 +838,7 @@ The normalization removes additive constants in $u$. Translations of the argumen
 Thus moment measures are necessarily centered. The nonsmooth theory uses essentially continuous convex functions: these are lower-semicontinuous convex functions whose set of discontinuity points has zero $\mathcal H^{d-1}$ measure. Since a convex function is continuous in the interior of its effective domain, this condition controls only its boundary behavior.
 \index{moment measure}% strictindex
 \index{essential continuity}% strictindex
-\index{barycenter}% strictindex
+\index{moment measure!centering}% strictindex
 
 Figure~\ref{fig:moment-measure-forward-map} shows the forward construction in one dimension. The map $u'$ is implicit in the push-forward, but the display focuses on the two visible measures: the log-concave source $\eta_u=Z_u^{-1}e^{-u}\d x$ and the resulting moment measure $\mathfrak M(u)$.
 
@@ -848,7 +864,7 @@ Figure~\ref{fig:moment-measure-forward-map} shows the forward construction in on
 
 \begin{thm}[Cordero--Erausquin--Klartag]\label{thm-moment-measure-characterization}
 \index{moment measure}% strictindex
-\index{barycenter}% strictindex
+\index{moment measure!centering}% strictindex
 	Let $\al\in\Pp_1(\RR^d)$ be a probability measure. There exists an essentially continuous convex function $u$ such that $\al=\mathfrak M(u)$ if and only if
 	\[
 		\int y\,\d\al(y)=0
@@ -860,7 +876,7 @@ Figure~\ref{fig:moment-measure-forward-map} shows the forward construction in on
 
 This theorem is due to Cordero--Erausquin and Klartag~\cite{CorderoErausquinKlartag2015MomentMeasures}. It is a functional analogue of a Minkowski-type problem: the target measure prescribes how the gradient image of a log-concave density should be distributed. The hyperplane condition is the natural non-degeneracy assumption; otherwise the prescribed gradient image lives in a lower-dimensional affine direction and no coercive full-dimensional convex potential can be recovered.
 \index{Minkowski problem}% strictindex
-\index{log-concave!measure}% strictindex
+\index{log-concavity!measure}% strictindex
 
 \begin{example}[Quadratic potentials]\label{ex-moment-measure-gaussian}
 \index{Gaussian!measure}% strictindex
@@ -913,12 +929,13 @@ where $\mathcal H$ is the relative entropy with respect to Lebesgue measure, in 
 The centering of $\al$ makes this functional invariant under translations of $\eta$, since translating $\eta$ by a vector $a$ changes $\int x\cdot y\,\d\pi$ by $a\cdot\int y\,\d\al(y)=0$.
 \index{Kantorovich!duality}% strictindex
 \index{Legendre transform}% strictindex
-\index{Wasserstein!distance}% strictindex
+\index{moment measure!variational formulation}% strictindex
 
 \begin{prop}[Variational characterization of moment measures]\label{prop-moment-hidden-convexity}
+\index{relative entropy}% strictindex
 \index{moment measure}% strictindex
 \index{hidden convexity}% strictindex
-\index{displacement convexity}% strictindex
+\index{displacement!convexity}% strictindex
 	Let $\al\in\Pp_1(\RR^d)$ be centered and not supported on a hyperplane. Then the minimization problem~\eqref{eq-moment-measure-variational} admits a solution, unique up to translations. Every minimizer is a probability measure with log-concave density $\eta=Z_u^{-1}e^{-u}\,\d x$, where $u$ is convex, essentially continuous, and satisfies the moment-measure equation $\al=(\nabla u)_\sharp \eta$.
 	Conversely, any essentially continuous convex $u$ satisfying this equation yields a global minimizer. If $\al\in\Pp_2(\RR^d)$, the objective $\eta\mapsto\mathcal H(\eta)+\mathsf{MC}_\al(\eta)$ is displacement convex along $\Wass_2$ geodesics of absolutely continuous measures in $\Pp_2(\RR^d)$ whenever the terms are finite. When merely $\al\in\Pp_1(\RR^d)$, the maximal-correlation term remains convex along such finite-second-moment geodesics by approximation; existence and uniqueness on the full $\Pp_1$ domain follow from the lower-semicontinuity argument of Santambrogio.
 \end{prop}
@@ -926,12 +943,9 @@ The centering of $\al$ makes this functional invariant under translations of $\e
 \begin{proof}
 	The existence proof has two ingredients. First, since $\al$ is centered, translating $\eta$ does not change either $\mathcal H(\eta)$ or $\mathsf{MC}_\al(\eta)$, so one can center a minimizing sequence. Second, the assumption that $\al$ is not supported on a hyperplane gives a coercive lower bound of the form $\mathsf{MC}_\al(\eta)\geq c_\al\int\norm{x}\,\d\eta(x)$ for centered absolutely continuous $\eta$, with $c_\al>0$. Together with the lower-semicontinuity estimates for entropy and maximal correlation, this yields a minimizer~\cite{Santambrogio2015MomentMeasures}.
 
-	Let $\eta=r\,\d x$ be a minimizer and let $u$ be a convex optimizer in the dual formula~\eqref{eq-moment-max-correlation-dual}. Keeping $u$ fixed and varying $\eta$ in~\eqref{eq-moment-measure-variational} gives the Euler equation
-	\[
-		\log r(x)+1+u(x)=\mathrm{constant}
-		\qquad\text{on }\{r>0\},
-	\]
-	so $\eta=Z_u^{-1}e^{-u}\d x$. The optimality condition for the scalar-product transport problem says that an optimal coupling is supported on $\{(x,y):y\in\partial u(x)\}$. Since $\eta$ is absolutely continuous and $u$ is convex, $\partial u(x)=\{\nabla u(x)\}$ for $\eta$-almost every $x$, hence $\al=(\nabla u)_\sharp\eta$.
+Let $\eta=r\,\d x$ be a minimizer and $u$ a convex optimizer in~\eqref{eq-moment-max-correlation-dual}. Keeping $u$ fixed gives an upper bound on the objective, exact at $\eta$. Hence $\eta$ minimizes $\mathcal H(\nu)+\int u\,\d\nu$. On a ball $B_R$ with $Z_R=\int_{B_R}e^{-u}\d x>0$, the competitor $Z_R^{-1}e^{-u}\mathbf 1_{B_R}\d x$ has value $-\log Z_R$. Thus $Z_u=\lim_R Z_R<\infty$, since the minimum is finite. Adding $\log Z_u$ to the objective gives $\KL(\nu|Z_u^{-1}e^{-u}\d x)$, whose infimum is zero by these same competitors. Consequently $\eta=Z_u^{-1}e^{-u}\d x$. Essential continuity of $u$ is a separate boundary result~\cite[Theorems~4.1--4.2]{Santambrogio2015MomentMeasures}. Optimality for the scalar-product transport problem gives $y\in\partial u(x)$ almost surely. Since $\eta$ has a density, $u$ is differentiable $\eta$-almost everywhere, hence $\al=(\nabla u)_\sharp\eta$.
+
+	Before proving the converse, we establish the required displacement convexity. The entropy term is displacement convex by McCann's theorem, recalled in Theorem~\ref{thm-mccann-internal-energy}. If $\al$ has finite second moment, identity~\eqref{eq-moment-correlation-w2} writes $\mathsf{MC}_\al$, up to the constant $\frac12\int\norm{y}^2\d\al(y)$, as the sum of the $1$-convex moment term $\eta\mapsto\frac12\int\norm{x}^2\,\d\eta$ and the $(-1)$-convex term $\eta\mapsto-\frac12\Wass_2^2(\eta,\al)$ (Remark~\ref{rem-target-discrepancies-semiconcave}), hence $\mathsf{MC}_\al$ is displacement convex. For a target with only a finite first moment, Santambrogio obtains the same convexity along $\Pp_2$ geodesics by approximation and proves the full variational characterization by lower semicontinuity.
 
 	Conversely, add a constant to \(u\) so that \(\eta=e^{-u}\d x\), and first let \(\nu\in\Pp_2(\RR^d)\) be compactly supported. Write \(T=\nabla v\) for the Brenier map from \(\eta\) to \(\nu\), and \(\eta_t=((1-t)\Id+tT)_\sharp\eta\). Denote the lower right derivative of the objective along this geodesic by
 	\[
@@ -967,12 +981,11 @@ The centering of $\al$ makes this functional invariant under translations of $\e
 	\]
 	Here boundedness of \(\nabla v\), integrability of \(\nabla(e^{-u})\), and the decay of the nondegenerate log-concave density make the cutoff boundary term vanish. Thus every such one-sided derivative is nonnegative. Displacement convexity gives global minimality against compactly supported competitors, and the approximation theorem in~\cite{Santambrogio2015MomentMeasures} extends it to the full \(\Pp_1\) domain. The equality case in the displacement-convexity argument yields uniqueness modulo translations; this is precisely the unavoidable invariance because translating \(\eta\) does not change \(\mathsf{MC}_\al\) when \(\al\) is centered.
 
-	It remains to justify the convexity assertion. The entropy term is displacement convex by McCann's theorem, recalled in Theorem~\ref{thm-mccann-internal-energy}. If $\al$ has finite second moment, identity~\eqref{eq-moment-correlation-w2} writes $\mathsf{MC}_\al$ as the sum of the $1$-convex moment term $\eta\mapsto\frac12\int\norm{x}^2\,\d\eta$ and the $(-1)$-convex term $\eta\mapsto-\frac12\Wass_2^2(\eta,\al)$, hence $\mathsf{MC}_\al$ is displacement convex. For a target with only a finite first moment, Santambrogio obtains the same convexity along $\Pp_2$ geodesics by approximation and proves the full variational characterization by lower semicontinuity.
 \end{proof}
 
 \begin{rem}[Where the convexity is hidden]\label{rem-moment-hidden-convexity}
 \index{Toland duality}% strictindex
-\index{Prekopa@Pr\'ekopa!inequality}% strictindex
+\index{Prekopa inequality@Pr\'ekopa inequality}% strictindex
 	If one eliminates $\eta$ first, the problem becomes the convex-potential functional
 	\[
 		u\mapsto
@@ -992,10 +1005,10 @@ The centering of $\al$ makes this functional invariant under translations of $\e
 \end{rem}
 
 \paragraph{Conjugate moment measures for generation.}
-\index{log-concave generator}% strictindex
+\index{log-concavity!generator}% strictindex
 \index{convex!potential generator}% strictindex
 \index{generative model}% strictindex
-\index{input-convex neural network}% strictindex
+\index{neural network!input-convex}% strictindex
 \index{conjugate moment measure}% strictindex
 \index{moment measure}% strictindex
 The moment-measure factorization suggests a generative recipe: sample $X$ from the log-concave law $Z_u^{-1}e^{-u}$ and output $\nabla u(X)$. This ties sampling and mapping through the same convex potential. Vesseron, B\'ethune and Cuturi~\cite{VesseronBethuneCuturi2025ConjugateMomentMeasures} argue that this direct factorization can be poorly adapted to practical generative modeling. Their existence theorem assumes that the target \(\beta\) is absolutely continuous and supported on a compact convex set; under these hypotheses they propose the conjugate factorization
@@ -1010,6 +1023,7 @@ Here $\nabla w^*$ is the Brenier map from the learned absolutely continuous log-
 \index{one-step generative model}% strictindex
 \index{convex!conjugate}% strictindex
 
+\fi
 \section{Evolution in Depth of Transformers}
 \label{sec-transformer-depth-evolution}
 \index{transformer}% strictindex
@@ -1019,10 +1033,18 @@ Deep residual architectures can be read as time discretizations of ODEs or PDEs.
 \index{attention}% strictindex
 \index{token measure}% strictindex
 
-Discrete self-attention, its permutation equivariance and its mean-field extension were introduced in the paragraph ``Mean-field attention'' of Section~\ref{sec-measure-to-measure-maps}; see Definition~\ref{def-mean-field-attention-map}. Here the number of tokens is fixed in the discrete model and the limit concerns depth: the number \(T\) of residual attention layers grows while each layer makes an update of size \(1/T\), as in continuous-depth neural networks~\cite{Chen2018NeuralODE}. This is distinct from the many-token limit discussed around Definition~\ref{def-mean-field-attention-map}. Since the attention weights are normalized using the whole current token law, the resulting velocity is nonlinear and context dependent. Related continuous-depth and Sinkhorn-normalized dynamics are studied in~\cite{Sander2022Sinkformers,Castin2025DynamicsTransformers}.
-\index{continuous-depth neural network}% strictindex
+\ifOTfull\else
+For tokens $x_1,\ldots,x_n\in\RR^d$, a self-attention head with parameters $\theta=(Q,K,V)$ forms queries $q_i=Qx_i$, keys $k_i=Kx_i$ and values $v_i=Vx_i$. Here $Q,K\in\RR^{r\times d}$ and $V\in\RR^{d\times d}$. With the score scale absorbed into $Q$, non-causal self-attention computes a weighted average~\cite{Vaswani2017Attention}:
+\begin{equation}\label{eq-discrete-self-attention}
+  \operatorname{Att}^{(n)}_\theta(x_1,\ldots,x_n)_i
+  \eqdef\frac{\sum_{j=1}^n e^{\dotp{q_i}{k_j}}v_j}{\sum_{j=1}^n e^{\dotp{q_i}{k_j}}}.
+\end{equation}
+\index{attention!self-attention}
+\fi
+\OTedition{Discrete self-attention, its permutation equivariance and its mean-field extension were introduced in the paragraph ``Mean-field attention'' of Section~\ref{sec-measure-to-measure-maps}; see Definition~\ref{def-mean-field-attention-map}. }{}Here the number of tokens is fixed in the discrete model and the limit concerns depth: the number \(T\) of residual attention layers grows while each layer makes an update of size \(1/T\), as in continuous-depth neural networks~\cite{Chen2018NeuralODE}. \OTedition{This is distinct from the many-token limit discussed around Definition~\ref{def-mean-field-attention-map}.}{In particular, we do not need to send the number of tokens to infinity.} Since the attention weights are normalized using the whole current token law, the resulting velocity is nonlinear and context dependent. Related continuous-depth and Sinkhorn-normalized dynamics are studied in~\cite{Sander2022Sinkformers,Castin2025DynamicsTransformers}.
+\index{neural network!continuous depth}% strictindex
 \index{empirical!context}% strictindex
-\index{attention!operator}% strictindex
+\index{attention!mean-field map}% strictindex
 \index{infinite-depth limit}% strictindex
 \index{token limit}% strictindex
 \index{transformer}% strictindex
@@ -1033,14 +1055,30 @@ We focus on the non-causal single-head mechanism of~\eqref{eq-discrete-self-atte
 \index{attention!single-head}% strictindex
 \index{layer normalization}% strictindex
 \index{causality}% strictindex
-\index{masking}% strictindex
+\index{attention!masking}% strictindex
 \index{transformer}% strictindex
 
 \paragraph{Attention as a context-dependent velocity.}
 \index{attention}% strictindex
-\index{velocity field}% strictindex
+\index{velocity!field}% strictindex
 
-We retain the notation \(\theta=(Q,K,V)\) and \(\Gamma_\theta\) of Definition~\ref{def-mean-field-attention-map}. Whereas~\eqref{eq-discrete-self-attention} replaces a token by its attention output, a residual block adds this output through a skip connection. With residual scale \(1/T\), it acts as
+\ifOTfull\else
+Permuting the tokens permutes the outputs of~\eqref{eq-discrete-self-attention}: the permutation simply reorders the two sums. This allows us to express the interaction in terms of the token distribution.
+\begin{defn}[Mean-field attention map]\label{def-mean-field-attention-map}
+\index{transformer!self-attention}% strictindex
+\index{attention!mean-field map}% strictindex
+  For $\theta=(Q,K,V)$ as in~\eqref{eq-discrete-self-attention} and a probability law $\al$ on $\RR^d$, define, wherever the integrals are absolutely convergent,
+  \[
+    \Gamma_\theta[\al](x)\eqdef
+    \frac{\int e^{\dotp{Qx}{Kz}}Vz\,\d\al(z)}
+         {\int e^{\dotp{Qx}{Kz}}\,\d\al(z)}.
+  \]
+  If the field is defined $\al$-almost everywhere, the output law is $\operatorname{Att}_\theta(\al)\eqdef(\Gamma_\theta[\al])_\sharp\al$.
+  Compactly supported laws and Gaussian laws satisfy the integrability condition for every $x$.
+\end{defn}
+For $\al=n^{-1}\sum_j\de_{x_j}$, the field $\Gamma_\theta[\al](x_i)$ is exactly the output of token $i$.
+\fi
+\OTedition{We retain the notation \(\theta=(Q,K,V)\) and \(\Gamma_\theta\) of Definition~\ref{def-mean-field-attention-map}. }{}Whereas~\eqref{eq-discrete-self-attention} replaces a token by its attention output, a residual block adds this output through a skip connection. With residual scale \(1/T\), it acts as
 \begin{equation}\label{eq-transformer-residual-attention-step}
 	x_i
 	\longmapsto
@@ -1053,10 +1091,11 @@ We retain the notation \(\theta=(Q,K,V)\) and \(\Gamma_\theta\) of Definition~\r
 \end{equation}
 The attention output is therefore interpreted as a context-dependent velocity, and the skip connection performs one explicit Euler step along this field.
 \index{skip connection}% strictindex
-\index{explicit Euler scheme}% strictindex
+\index{Euler scheme!explicit}% strictindex
 
 \paragraph{Token measure evolution.}
-\index{residual attention}% strictindex
+\index{transformer!token dynamics}% strictindex
+\index{attention!residual}% strictindex
 \index{in-context map}% strictindex
 \index{token measure}% strictindex
 
@@ -1086,8 +1125,8 @@ Set \(t_\ell=\ell/T\) and suppose that \(\theta^{(\ell)}\) samples a sufficientl
 
 
 \paragraph{$L^2$ attention and mean shift.}
-\index{L2 self-attention@$L^2$ self-attention}% strictindex
-\index{mean-shift PDE}% strictindex
+\index{attention!L2 self-attention@$L^2$ self-attention}% strictindex
+\index{mean shift!PDE}% strictindex
 \index{kernel!regression}% strictindex
 \index{attention!Gaussian kernel}% strictindex
 \index{mean shift}% strictindex
@@ -1104,8 +1143,8 @@ A particularly geometric variant replaces the dot-product score \(\dotp{Qx}{Ky}\
 	     {\rho_\epsilon[\alpha](x)}.
 \]
 The map $x\mapsto m_\epsilon[\alpha](x)$ is exactly Gaussian-kernel attention, i.e.\ normalized kernel regression over tokens; such $L^2$ or Gaussian-kernel scores are used explicitly in transformer variants motivated by Lipschitz control and projection-free attention~\cite{KimPapamakariosMnih2020L2SelfAttention,KunduGhoshGhoshHonavar2026GaussianKernelAttention}. Classical mean shift, however, uses the displacement from the current point to this local barycenter. This gives
-\index{L2 attention@$L^2$ attention}% strictindex
-\index{projection-free attention}% strictindex
+\index{attention!L2 self-attention@$L^2$ self-attention}% strictindex
+\index{attention!projection-free}% strictindex
 \begin{equation}\label{eq-l2-attention-mean-shift}
 	M_\epsilon[\alpha](x)
 	\eqdef
@@ -1132,10 +1171,12 @@ which is an explicit Euler step of the continuous-time mean-shift equation
 	\partial_t\alpha_t+\diverg\bigl(\alpha_tM_\epsilon[\alpha_t]\bigr)=0.
 \]
 For $\tau=1$ this is discrete blurring mean shift; for small $\tau$ it approximates a transport PDE that moves each token uphill along the log of the smoothed token density. This distinction between the raw barycentric attention output $m_\epsilon$ and the velocity $M_\epsilon=m_\epsilon-\Id$ is important: adding $m_\epsilon$ directly as a residual would produce a different drift. The mean-shift form isolates a purely metric attention mechanism from the learned bilinear geometry of $\dotp{Qx}{Ky}$.
-\index{mean shift!iteration}% strictindex
-\index{barycentric!attention}% strictindex
+\index{mean shift!blurring}% strictindex
+\index{attention!barycentric}% strictindex
 
 \begin{rem}[Consensus for blurring mean shift]\label{rem-mean-shift-consensus}
+\index{Dobrushin coefficient}% strictindex
+\index{mean shift!consensus}% strictindex
 \index{opinion dynamics}% strictindex
 \index{consensus}% strictindex
 \index{clustering}% strictindex
@@ -1164,12 +1205,12 @@ Figure~\ref{fig:generative-mean-shift-pde} visualizes the long transient before 
 \end{figure}
 \index{kernel!Gaussian}% strictindex
 \index{kernel!regression}% strictindex
-\index{transport!PDE}% strictindex
+\index{transport!equation}% strictindex
 
 \paragraph{Gradient structure and convergence.}
 \index{gradient!structure}% strictindex
 
-When the token space has dimension $d$ and the query/key space has dimension $r$, take $Q,K\in\RR^{r\times d}$ and $V\in\RR^{d\times d}$. If $V=Q^\top K$, the field $\Gamma_\theta[\alpha]$ is a gradient vector field in the token variable. Indeed, define the log-partition potential
+When the token space has dimension $d$ and the query/key space has dimension $r$, take $Q,K\in\RR^{r\times d}$ and $V\in\RR^{d\times d}$. \OTedition{If $V=Q^\top K$}{If $\alpha$ has finite exponential moments in every direction and $V=Q^\top K$}, the field $\Gamma_\theta[\alpha]$ is a gradient vector field in the token variable. Indeed, define the log-partition potential
 \[
 	\Phi_\alpha(x)
 	=
@@ -1203,9 +1244,7 @@ up to an additive constant. The second term is the response of every query norma
 \index{controlled transport}% strictindex
 \index{first variation}% strictindex
 \index{layer normalization}% strictindex
-\index{Wasserstein!gradient}% strictindex
-\index{gradient!flow}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{attention!gradient structure}% strictindex
 \index{attention}% strictindex
 
 Long-depth behavior depends on the weights and normalization. Fixed-weight Euclidean dynamics exhibit different cluster geometries after suitable rescaling~\cite{Geshkovski2023EmergenceClusters}. On the unit sphere, the projected model with $Q=K=\epsilon^{-1/2}\Id$, $V=\Id$ and $\epsilon>0$ reads
@@ -1217,6 +1256,7 @@ Long-depth behavior depends on the weights and normalization. Fixed-weight Eucli
 For $d\geq2$, finitely many initial tokens lying in an open hemisphere converge exponentially to one common point~\cite[cone-collapse lemma]{Geshkovski2023MathematicalPerspective}. Two antipodal tokens can instead be stationary. At low temperature, separated clusters can persist for times exponentially large in $1/\epsilon$~\cite{GeshkovskiKoubbiPolyanskiyRigollet2024Metastability}; related mean-field clustering and geometric variants are studied in~\cite{Bruno2024MetastableClustering,Castin2025DynamicsTransformers}. Eventual consensus is therefore distinct from observable metastable clustering, and neither conclusion applies to arbitrary learned weights and architectures.
 
 \paragraph{From token evolution to parameter training.}
+\index{transformer!parameter training}% strictindex
 A token law describes a forward computation; a law of head parameters describes optimization. Barboni et al.~\cite{BarboniDeHoopFuruyaPeyre2026TrainingTransformers} train an infinite-depth, many-head model with biased attention by a conditional Wasserstein flow. Their Theorem~4 gives local exponential convergence to zero risk under positive initial conditioning of the value-parameter part of the tangent kernel, an initial risk sufficiently small relative to that bound, and the stated regularity and moment hypotheses. This is neither an arbitrary-initialization result nor a theorem for the bias-free single-head model above.
 
 Other analyses cover overparameterized shallow encoders~\cite{WuLiuChrysosCevher2023ShallowTransformers}, regularized deep mean-field models~\cite{Gao2024TrainingTransformers}, and coupled token/parameter limits with shallow regularized or deep local convergence results~\cite{HertyLiu2026MeanFieldTransformers}. Keeping training time distinct from depth links these models to the conditional ResNet geometry of Section~\ref{sec-conditional-wasserstein-resnets}, while preserving the distinction between the two evolving laws.
@@ -1228,20 +1268,17 @@ Other analyses cover overparameterized shallow encoders~\cite{WuLiuChrysosCevher
 Gaussian measures provide a useful testing ground for the preceding dynamics. They are not invariant under a general Wasserstein gradient flow: a nonlinear velocity usually creates non-Gaussian densities immediately. The useful substitute is to either identify affine velocities, which exactly preserve Gaussianity, or to project the dynamics onto the Gaussian manifold. In both cases the measure PDE reduces to matrix ODEs for the mean and covariance. This viewpoint is emphasized in the survey~\cite{Peyre2026OptimalDiffusionTransports} and is useful for comparing diffusion paths, Wasserstein gradient flows, drifting fields and transformer-type dynamics.
 \index{affine!closure}% strictindex
 \index{drifting!field}% strictindex
-\index{Wasserstein!gradient}% strictindex
-\index{gradient!flow}% strictindex
+\index{Wasserstein!gradient flow!Gaussian closure}% strictindex
 \index{transformer}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
 \index{Gaussian!manifold}% strictindex
 \index{Gaussian!measure}% strictindex
 
-For constrained gradient flows on this family, the covariance equation is the finite-dimensional Bures--Wasserstein gradient flow on positive definite matrices. Thus Gaussian closure is not just a computational shortcut: it is the restriction of Wasserstein geometry to the Gaussian submanifold, where affine gradient fields encode tangent vectors. Figure~\ref{fig:gradflow-gaussian-closure} first compares three illustrative Gaussian paths from a source \(\alpha_0\) to a target \(\gamma\); the exact ambient equations admitting Gaussian solutions for specified energies \(f(\alpha)\) are catalogued afterwards in Proposition~\ref{prop-centered-gaussian-covariance-catalogue}.
-\index{Gaussian!submanifold}% strictindex
+For constrained gradient flows on this family, the covariance equation is the finite-dimensional Bures--Wasserstein gradient flow on positive definite matrices. Geometrically, Gaussian closure corresponds to restricting Wasserstein geometry to the Gaussian submanifold, where affine gradient fields encode tangent vectors. Figure~\ref{fig:gradflow-gaussian-closure} first compares three illustrative Gaussian paths from a source \(\alpha_0\) to a target \(\gamma\); the exact ambient equations admitting Gaussian solutions for specified energies \(f(\alpha)\) are catalogued afterwards in Proposition~\ref{prop-centered-gaussian-covariance-catalogue}.
+\index{Gaussian!manifold}% strictindex
 \index{affine!gradient}% strictindex
-\index{Bures!Wasserstein geometry}% strictindex
-\index{Wasserstein!gradient}% strictindex
+\index{Bures!Gaussian gradient flow}% strictindex
+\index{Wasserstein!gradient flow!Gaussian closure}% strictindex
 \index{Gaussian!closure}% strictindex
-\index{gradient!flow}% strictindex
 
 \begin{figure}[ht]
 \centering
@@ -1252,20 +1289,21 @@ For constrained gradient flows on this family, the covariance equation is the fi
 \includegraphics[width=.30\linewidth]{figures/gradflow-gaussian-closure/drifting-ellipses.pdf}
 \end{tabular}
 \caption{\emph{Three Gaussian paths from a red source $\alpha_0$ to a blue target $\gamma=\Gaussian(\bar m,\bar\Sigma)$.} The left panel is the constant-speed $\Wass_2$ geodesic, equivalently the displacement interpolation minimizing the Benamou--Brenier action between $\alpha_0$ and $\gamma$. The middle panel is only a schematic isotropic covariance inflation of that geodesic, obtained by adding a multiple of \(t(1-t)\Id\); it is not identified with a Sinkhorn geodesic or a Schr\"odinger bridge. The right panel is a prescribed non-variational drifting flow with an affine Gaussian-preserving velocity, chosen so that the mean follows a curved path while the covariance reaches the same endpoint $\gamma$.}
-\index{moment matching}% strictindex
+\index{moment!matching}% strictindex
 \index{Gaussian!closure}% strictindex
-\index{velocity field}% strictindex
+\index{velocity!field}% strictindex
 \label{fig:gradflow-gaussian-closure}
 \end{figure}
 
 \paragraph{Gaussianity preservation.}
-\index{Gaussian!preservation}% strictindex
+\index{Gaussian!closure}% strictindex
 
 The first question is invariance: one wants a simple criterion ensuring that the continuity equation does not leave the finite-dimensional Gaussian family.
 \index{continuity equation}% strictindex
 
 
 \begin{prop}[Affine velocities preserve Gaussianity]\label{prop-gaussian-affine-closure}
+\index{affine!map}% strictindex
 \index{affine!closure}% strictindex
 	Let $\alpha_0=\Gaussian(m_0,\Sigma_0)$, with $\Sigma_0\succ0$. Let $b_t\in\RR^d$ and $A_t\in\RR^{d\times d}$ be locally integrable on a time interval, and let $(m_t,\Sigma_t)$ solve
 	\[
@@ -1313,7 +1351,7 @@ The first question is invariance: one wants a simple criterion ensuring that the
 	\]
 	Consequently, under the same smoothness assumptions, if the Wasserstein gradient flow of a functional preserves the Gaussian family for all non-degenerate Gaussian initial data, then \(\Wgrad f(\Gaussian(m,\Sigma))\) is affine on each Gaussian. Without the Wasserstein gradient representative, this converse is false because one may add velocity fields with zero \(\Gaussian(m,\Sigma)\)-weighted divergence.
 \index{affine!closure}% strictindex
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!affine fields}% strictindex
 \index{Gaussian!manifold}% strictindex
 \index{divergence-free field}% strictindex
 
@@ -1342,7 +1380,7 @@ The first question is invariance: one wants a simple criterion ensuring that the
 		A_t\Sigma_t+\Sigma_t A_t^\top.
 	\]
 	This proves Gaussian preservation and the moment ODE\@. The Wasserstein gradient-flow statement follows by inserting the descent velocity $v_t=-\Wgrad f(\alpha_t)$.
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!affine fields}% strictindex
 
 	For the converse, fix $\alpha=\Gaussian(m,\Sigma)$ and denote its density by $\rho$. Tangency to the Gaussian manifold means that the density variation $-\diverg(\rho V)$ is generated by some moment variation $(\dot m,\dot\Sigma)$, with $\dot\Sigma$ symmetric. Set $b=\dot m$, and let $A=A^\top$ be the unique solution of
 	\(A\Sigma+\Sigma A=\dot\Sigma\).
@@ -1357,14 +1395,15 @@ The first question is invariance: one wants a simple criterion ensuring that the
 \end{proof}
 
 \paragraph{Gaussian-preserving gradient flows.}
-\index{Gaussian!preservation}% strictindex
-\index{gradient!flow}% strictindex
+\index{Gaussian!closure}% strictindex
+\index{Wasserstein!gradient flow!Gaussian closure}% strictindex
 
 We now instantiate the affine-gradient viewpoint by tracking functionals whose full Wasserstein gradient is affine on Gaussian inputs. The catalogue below gives exact Gaussian solutions of the ambient Wasserstein equations, not projected or constrained flows. Whenever the ambient equation is unique in the solution class under consideration, this solution is the selected Wasserstein gradient flow and proves invariance of the Gaussian family; without such a uniqueness theorem, it still proves existence of a Gaussian distributional solution, but not invariance of every weak solution.
-\index{Wasserstein!gradient}% strictindex
-\index{moment functional}% strictindex
+\index{Wasserstein!gradient!affine fields}% strictindex
+\index{moment!functional}% strictindex
 
 \begin{prop}[Gaussian closure catalogue]\label{prop-centered-gaussian-covariance-catalogue}
+\index{Gaussian!closure}% strictindex
 \index{Gaussian!covariance}% strictindex
 \index{Gaussian!mean}% strictindex
 \index{Gaussian!manifold}% strictindex
@@ -1384,7 +1423,7 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 		\eqdef
 		\Sigma^{-1/2}\bigl(\Sigma^{1/2}\bar\Sigma\Sigma^{1/2}\bigr)^{1/2}\Sigma^{-1/2}.
 	\]
-	With the normalizations displayed in the first column, the mean vector field \(h\) and covariance vector field \(H\) are listed in the following table. If that PDE is unique in the selected solution class, this Gaussian solution is the Wasserstein flow from \(\alpha_0\). Gradients with respect to \(\Sigma\) are symmetric Frobenius gradients on the cone of covariance matrices.
+	With the normalizations displayed in the first column, the mean vector field \(h\) and covariance vector field \(H\) are listed in the following table. If that PDE is unique in the selected solution class, this Gaussian solution is the Wasserstein flow from \(\alpha_0\). Gradients with respect to \(\Sigma\) are symmetric Frobenius gradients on the cone of covariance matrices. The coefficient key immediately following the table defines \(R\), \(G_\epsilon\), and \(G_{\mathrm{sw}}\); the last two are covariance gradients for the Sinkhorn and sliced losses.
 	\index{maximum mean discrepancy}% strictindex
 		\begin{center}
 		\begingroup
@@ -1522,7 +1561,7 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 		\nabla_m g+2\nabla_\Sigma g\,(x-m_\alpha).
 	\]
 	Consequently the full Wasserstein descent velocity is affine, and Proposition~\ref{prop-gaussian-affine-closure} gives the displayed moment equations.
-\index{moment functional}% strictindex
+\index{moment!functional}% strictindex
 \index{first variation}% strictindex
 
 	For the quadratic potential row, the ambient first variation is
@@ -1569,11 +1608,11 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 	\]
 	and the ambient first variation is \(2x^\top R x\), whose descent velocity is \(-4Rx\). This gives \(h(m,\Sigma)=-4R m\) and \(H(m,\Sigma)=-4(\Sigma R+R\Sigma)\).
 \index{Brenier!map}% strictindex
-\index{Bures!Wasserstein geometry}% strictindex
+\index{Bures!Gaussian gradient flow}% strictindex
 \index{maximum mean discrepancy}% strictindex
-\index{second moment}% strictindex
+\index{moment!second}% strictindex
 
-	For the Sinkhorn row, Corollary~\ref{cor-gaussian-sinkhorn-divergence} gives the closed Gaussian formula as a squared mean displacement plus the smoothed Bures term \(\Bb_\epsilon^2\). This is not only a formula on the Gaussian submanifold. The first variation of the entropic value with respect to the first marginal is a Sinkhorn dual potential, and for Gaussian marginals the cross and self dual potentials are quadratic. Their debiased combination is therefore quadratic, so its spatial gradient is affine. This proves existence of the displayed Gaussian ambient solution; identifying it with every weak solution requires uniqueness in the chosen class. Since the restriction of the functional to Gaussians is
+	For the Sinkhorn row, Corollary~\ref{cor-gaussian-sinkhorn-divergence} gives the closed Gaussian formula as a squared mean displacement plus the smoothed Bures term \(\Bb_\epsilon^2\). We can verify the corresponding evolution in the ambient space as well. The first variation of the entropic value with respect to the first marginal is a Sinkhorn dual potential, and for Gaussian marginals the cross and self dual potentials are quadratic. Their debiased combination is therefore quadratic, so its spatial gradient is affine. This proves existence of the displayed Gaussian ambient solution; identifying it with every weak solution requires uniqueness in the chosen class. Since the restriction of the functional to Gaussians is
 	\[
 		(m,\Sigma)\mapsto \norm{m-\bar m}^2+\Bb_\epsilon(\Sigma,\bar\Sigma)^2,
 	\]
@@ -1625,7 +1664,7 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 \index{flow!cross-covariance}% strictindex
 \index{cross-covariance}% strictindex
 	Consider the two-layer mean-field model of Section~\ref{sec-wasserstein-flows-mlp}, and take the linear activation $\sigma(s)=s$, so that $\psi((u,v),z)=v\,\dotp{u}{z}$.
-\index{two-layer neural network}% strictindex
+\index{neural network!two-layer}% strictindex
 	We restrict this example to centered neuron laws, $\int (u,v)\d\alpha(u,v)=0$, and write their covariance in blocks as
 	\[
 		\Sigma_\alpha=
@@ -1638,8 +1677,8 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 	\[
 		\Sigma_{v,u}(\alpha)=\int v u^\top\d\alpha(u,v)\in\RR^{d'\times d}.
 	\]
-	The predictor is therefore the linear map $G_{\alpha_t}(z)=\Sigma_{v,u}(\alpha_t)z$. For the squared Euclidean loss, set $S=\int zz^\top\d\rho(z,y)$ and $R=\int y z^\top\d\rho(z,y)$.
-\index{second moment}% strictindex
+	The predictor is therefore the linear map $G_{\alpha_t}(z)=\Sigma_{v,u}(\alpha_t)z$. For squared loss with data law $\zeta$, set $S=\int zz^\top\d\zeta(z,y)$ and $R=\int y z^\top\d\zeta(z,y)$.
+\index{moment!second}% strictindex
 \index{neuron law}% strictindex
 	The learning energy of~\eqref{eq-mlp-square-loss-quadratic-linear} is then the covariance functional
 	\[
@@ -1649,7 +1688,7 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 		=
 		\frac12\tr\!\big(\Sigma_{v,u}S\Sigma_{u,v}\big)
 		-\tr\!\big(R\Sigma_{u,v}\big)
-		+\frac12\int\norm{y}^2\d\rho(z,y).
+		+\frac12\int\norm{y}^2\d\zeta(z,y).
 	\]
 	This puts the model exactly in the centered moment-functional row of Proposition~\ref{prop-centered-gaussian-covariance-catalogue}. To see that it recovers the usual particle equation, write $E_\alpha\eqdef \Sigma_{v,u}(\alpha)S-R$. The first variation is $\delta f(\alpha)(u,v)=\dotp{E_\alpha}{v u^\top}=v^\top E_\alpha u$.
 \index{first variation}% strictindex
@@ -1687,6 +1726,7 @@ We now instantiate the affine-gradient viewpoint by tracking functionals whose f
 \end{example}
 
 \paragraph{One-dimensional case.}
+\index{relative Fisher information}% strictindex
 \index{Gaussian!one-dimensional}% strictindex
 \index{Gaussian!closure}% strictindex
 
@@ -1739,7 +1779,7 @@ The four restrictions used in Figure~\ref{fig:gradflow-gaussian-1d-energy-landsc
 \end{center}
 The Sinkhorn formula is the one-dimensional specialization of Corollary~\ref{cor-gaussian-sinkhorn-divergence}; since $\psi_\epsilon(r)\to-2r$ as $\epsilon\downarrow0$, it recovers the squared-Wasserstein row. Figure~\ref{fig:gradflow-gaussian-1d-energy-landscapes} compares the four landscapes and their Euclidean gradient-flow trajectories. By Proposition~\ref{prop-centered-gaussian-covariance-catalogue}, these curves give exact Gaussian solutions of the ambient Wasserstein equations rather than the constrained Gaussian approximations introduced next; uniqueness of the ambient solution is a separate analytic issue.
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
-\index{Fisher information!relative}% strictindex
+\index{relative Fisher information}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 \index{Wasserstein!Gaussian geometry}% strictindex
 
@@ -1762,8 +1802,8 @@ Let
 	\mathcal G=\{\Gaussian(m,\Sigma):m\in\RR^d,\ \Sigma\succ0\}
 \]
 be the Gaussian submanifold of $\Pp_2(\RR^d)$. The Wasserstein gradient of a functional constrained to a smooth submanifold $\mathcal M\subset\Pp_2$ is defined as the Riesz representative of the differential restricted to tangent velocities of $\mathcal M$. Its descent flow is formally the small-step limit of the constrained JKO scheme, whenever these minimizers exist and converge to a smooth curve:
-\index{Gaussian!submanifold}% strictindex
-\index{Wasserstein!gradient}% strictindex
+\index{Gaussian!manifold}% strictindex
+\index{Wasserstein!gradient!Gaussian manifold}% strictindex
 \index{JKO scheme}% strictindex
 \[
 	\alpha^{(\ell+1)}\in
@@ -1772,16 +1812,17 @@ be the Gaussian submanifold of $\Pp_2(\RR^d)$. The Wasserstein gradient of a fun
 \]
 For $\mathcal M=\mathcal G$, tangent velocities are affine gradient fields $v(x)=b+A(x-m)$ with $A=A^\top$. The constrained gradient is therefore the $L^2(\Gaussian(m,\Sigma))$ projection of the ambient Wasserstein gradient onto this finite-dimensional affine space, whenever the ambient gradient exists.
 \index{affine!gradient}% strictindex
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!Gaussian manifold}% strictindex
 
 \begin{prop}[Gaussian-constrained Wasserstein gradients]\label{prop-gaussian-gradient-bullet-list}
+\index{Gaussian!constrained gradient}% strictindex
 	Let $f$ be a smooth functional and assume that its restriction to nondegenerate Gaussian measures can be written as
 \index{Gaussian!measure}% strictindex
 	\[
 		f(\Gaussian(m,\Sigma))=F(m,\Sigma).
 	\]
 	Then the Wasserstein gradient constrained to the Gaussian family is the affine vector field
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!Gaussian manifold}% strictindex
 	\[
 		v_F(x)
 		=
@@ -1791,7 +1832,7 @@ For $\mathcal M=\mathcal G$, tangent velocities are affine gradient fields $v(x)
 	\]
 	where $\nabla_\Sigma F$ denotes the symmetric matrix derivative. Equivalently, $v_F$ is the $L^2(\Gaussian(m,\Sigma))$ projection of the ambient Wasserstein gradient onto affine gradient fields, whenever the ambient gradient exists. Hence the gradient descent flow constrained to Gaussian measures satisfies
 \index{affine!gradient}% strictindex
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!Gaussian manifold}% strictindex
 \index{Gaussian!measure}% strictindex
 	\begin{equation}\label{eq-gaussian-wgf-closure}
 		\dot m_t=-\nabla_m F(m_t,\Sigma_t),
@@ -1826,7 +1867,7 @@ For $\mathcal M=\mathcal G$, tangent velocities are affine gradient fields $v(x)
 		\int \dotp{v_F(x)}{v(x)}\d\Gaussian(m,\Sigma)(x)
 	\]
 	for all affine gradient fields $v$. This identifies the constrained Wasserstein gradient in the induced $L^2(\alpha)$ metric, or equivalently the projection of the ambient gradient when it exists. Substituting the descent velocity $-v_F$ in Proposition~\ref{prop-gaussian-affine-closure} gives~\eqref{eq-gaussian-wgf-closure}.
-\index{Wasserstein!gradient}% strictindex
+\index{Wasserstein!gradient!Gaussian manifold}% strictindex
 \index{affine!closure}% strictindex
 \end{proof}
 
@@ -1836,17 +1877,17 @@ This proposition is the organizing rule for constrained Gaussian closures: once 
 
 
 \paragraph{Non-variational Gaussian-preserving flows.}
-\index{Gaussian!preservation}% strictindex
-\index{Gaussian!preserving flow}% strictindex
+\index{Gaussian!closure}% strictindex
 
 The last examples are not ordinary gradient flows of a fixed scalar energy on the full Wasserstein space. They preserve Gaussianity because the prescribed velocity field is affine when evaluated on Gaussian measures.
-\index{velocity field}% strictindex
+\index{velocity!field}% strictindex
 \index{Wasserstein!space}% strictindex
 \index{Gaussian!measure}% strictindex
-\index{gradient!flow}% strictindex
+\index{Gaussian!non-variational flows}% strictindex
 
 \begin{example}[Flow matching and diffusion paths between Gaussians]
-	Consider a prescribed Gaussian interpolation $\alpha_t=\Gaussian(m_t,\Sigma_t)$. Proposition~\ref{prop-gaussian-affine-closure} shows that an exact flow-matching velocity can be taken affine:
+\index{diffusion model!Gaussian noising}% strictindex
+Consider a smooth path $\alpha_t=\Gaussian(m_t,\Sigma_t)$ with $\Sigma_t\succ0$. Proposition~\ref{prop-gaussian-affine-closure} gives an affine velocity realizing these marginals. Choosing the unique symmetric solution $A_t$ gives the gradient velocity:
 \index{affine!closure}% strictindex
 \index{flow matching}% strictindex
 	\[
@@ -1854,12 +1895,13 @@ The last examples are not ordinary gradient flows of a fixed scalar energy on th
 		\qquad
 		A_t\Sigma_t+\Sigma_t A_t=\dot\Sigma_t.
 	\]
-	In the isotropic case $\Sigma_t=s_t^2\Id$, this reduces to the transparent formula $v_t(x)=\dot m_t+\frac{\dot s_t}{s_t}(x-m_t)$. For instance, the diffusion noising path $X_t=a_tX_0+\sigma_t Z$, where $Z\sim\Gaussian(0,\Id)$ is independent of $X_0$,
+	The conditional velocity for a particular latent interpolation need not be this gradient field; the marginals alone do not determine it. In the isotropic case $\Sigma_t=s_t^2\Id$, this reduces to the transparent formula $v_t(x)=\dot m_t+\frac{\dot s_t}{s_t}(x-m_t)$. For instance, the diffusion noising path $X_t=a_tX_0+\sigma_t Z$, where $Z\sim\Gaussian(0,\Id)$ is independent of $X_0$,
 	has $m_t=a_tm_0$ and $\Sigma_t=a_t^2\Sigma_0+\sigma_t^2\Id$. Thus, in the Gaussian case, diffusion paths and flow-matching paths reduce to the same mean-covariance bookkeeping, although the corresponding training objectives are different.
 \index{flow matching}% strictindex
 \end{example}
 
 \begin{example}[Gaussian kernel drifting]
+\index{mean shift!vector}% strictindex
 \index{kernel!Gaussian}% strictindex
 \index{Gaussian!kernel drifting}% strictindex
 	Let the target be $\gamma=\Gaussian(\bar m,\bar\Sigma)$ and assume $\al_t=\Gaussian(m_t,\Sigma_t)$. For the Gaussian kernel
@@ -1882,9 +1924,10 @@ The last examples are not ordinary gradient flows of a fixed scalar energy on th
 \end{example}
 
 \begin{example}[Gaussian closure of attention dynamics]
+\index{attention!Gaussian closure}% strictindex
 \index{Gaussian!closure}% strictindex
 \index{attention}% strictindex
-	For the transformer PDE~\eqref{eq-transformer-mean-field-pde}, assume $\alpha=\Gaussian(m,\Sigma)$. Exponential tilting gives directly
+	For the transformer PDE~\eqref{eq-transformer-mean-field-pde}, assume $\alpha=\Gaussian(m,\Sigma)$. \OTedition{Exponential tilting gives directly}{The Gaussian moment generating function is finite at $K^\top Qx$ for every $x$. Tilting by this vector shifts the mean to $m+\Sigma K^\top Qx$, so}
 \index{transformer}% strictindex
 	$\Gamma_\theta[\alpha](x)=Vm+V\Sigma K^\top Qx$, which is affine. The Gaussian token law is preserved and satisfies
 	\[
@@ -1902,59 +1945,23 @@ The last examples are not ordinary gradient flows of a fixed scalar energy on th
 
 \paragraph{Contractive Gaussian projection.}
 \index{Gaussian!projection}% strictindex
-\index{contractive Gaussian projection}% strictindex
 
-The preceding examples show when Gaussianity is preserved or imposed by projection. Gelbrich's inequality~\cite{gelbrich1990formula} gives a useful variational explanation: replacing a measure by the Gaussian with the same first two moments cannot increase its Wasserstein distance to another similarly projected measure.
+The preceding examples show when Gaussianity is preserved or imposed by projection. Gelbrich's inequality (Theorem~\ref{thm-gelbrich-projection}, with the projection defined in Definition~\ref{def-gaussian-projection}) gives a useful variational explanation: replacing a measure by the Gaussian with the same first two moments cannot increase its Wasserstein distance to another similarly projected measure.
 \index{Gelbrich inequality}% strictindex
-\index{Wasserstein!distance}% strictindex
-
-\begin{defn}[Gaussian projection]\label{def-gaussian-projection}
-For \(\alpha\in\Pp_2(\RR^d)\), its Gaussian projection is
-\[
-	\GaussProj(\alpha)
-	\eqdef
-	\Gaussian(m_\alpha,\Sigma_\alpha),
-\]
-the Gaussian with the same mean and covariance as \(\alpha\).
-\end{defn}
-
-\begin{thm}[Gelbrich theorem]\label{thm-gelbrich-projection}
-\index{Gelbrich theorem}% strictindex
-	For every $\al,\be\in\Pp_2(\RR^d)$,
-	\[
-		\Wass_2^2\bigl(\GaussProj(\al),\GaussProj(\be)\bigr)
-		=
-		\norm{m_\al-m_\be}^2+\Bb^2(\Sigma_\al,\Sigma_\be)
-		\leq
-		\Wass_2^2(\al,\be).
-	\]
-\end{thm}
-
-\begin{proof}
-	Take any coupling $(X,Y)$ of $\al$ and $\be$, center the variables, and write $C=\EE[(X-m_\al)(Y-m_\be)^\top]$. In the positive definite case, positivity of the block covariance matrix implies the factorization $C=\Sigma_\al^{1/2}K\Sigma_\be^{1/2}$ with $\norm{K}_{\mathrm{op}}\leq1$, and therefore, by operator/nuclear norm duality, $\tr C\leq \tr\bigl((\Sigma_\al^{1/2}\Sigma_\be\Sigma_\al^{1/2})^{1/2}\bigr)$.
-\index{covariance!matrix}% strictindex
-	The semidefinite case follows by adding $\eta\Id$ to both covariance matrices and letting $\eta\downarrow0$.
-	Expanding $\EE\norm{X-Y}^2$ gives the lower bound
-	\[
-		\EE\norm{X-Y}^2
-		\geq
-		\norm{m_\al-m_\be}^2+\Bb^2(\Sigma_\al,\Sigma_\be).
-	\]
-	Taking the infimum over couplings proves the inequality, while equality for Gaussian laws is Proposition~\ref{prop-gaussian-w2-bures}.
-\end{proof}
+\index{Gaussian!projection}% strictindex
 
 Proposition~\ref{prop-gaussian-barycenter} is an earlier application of this contraction: because every Gaussian input is fixed by $\GaussProj$, projecting any competitor cannot increase the quadratic Wasserstein barycenter objective.
+\index{Gaussian!barycenter}% strictindex
 
 The following preservation criterion is a direct consequence of Gelbrich's theorem and was explained to us by Hugo Lavenant. It says that a functional which does not increase under moment-matched Gaussian projection admits Gaussian minimizing movements from Gaussian initial data.
 \index{Gelbrich inequality}% strictindex
-\index{moment matching}% strictindex
+\index{moment!matching}% strictindex
 \index{Lavenant criterion}% strictindex
 \index{Gaussian!projection}% strictindex
-\index{minimizing movement}% strictindex
-\index{Gelbrich theorem}% strictindex
+\index{JKO scheme}% strictindex
 
 \begin{thm}[Hugo Lavenant Gaussian-preservation criterion]\label{thm-lavenant-gaussian-preserving-jko}
-\index{Gaussian!preservation}% strictindex
+\index{Gaussian!closure}% strictindex
 	Let $f:\Pp_2(\RR^d)\to(-\infty,+\infty]$ satisfy
 	\[
 		f\bigl(\GaussProj(\al)\bigr)\leq f(\al)
@@ -1966,9 +1973,7 @@ The following preservation criterion is a direct consequence of Gelbrich's theor
 		\eta\mapsto f(\eta)+\frac1{2\tau}\Wass_2^2(\gamma,\eta),
 	\]
 	then $\GaussProj(\alpha^\star)$ is also a minimizer. If this JKO minimizer is unique, it is Gaussian. Consequently, if every step from Gaussian data has a unique minimizer and the resulting minimizing movements converge in $\Wass_2$, each discrete iterate is Gaussian and every limit curve is Gaussian as well, possibly with a singular limiting covariance.
-\index{Wasserstein!gradient}% strictindex
-\index{gradient!flow}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{Gaussian!projection}% strictindex
 \index{JKO scheme}% strictindex
 \end{thm}
 
@@ -1983,7 +1988,7 @@ The following preservation criterion is a direct consequence of Gelbrich's theor
 \end{proof}
 
 \paragraph{Moment closure beyond Gaussianity.}
-\index{moment closure}% strictindex
+\index{moment!closure}% strictindex
 \index{eikonal equation}% strictindex
 
 Gaussian preservation concerns the full law, whereas moment closure asks only whether selected statistics obey an autonomous system. The first row of Proposition~\ref{prop-centered-gaussian-covariance-catalogue} in fact gives a distribution-free closure. If $f(\alpha)=g(m_\alpha,\Sigma_\alpha)$ and $G=\nabla_\Sigma g(m_\alpha,\Sigma_\alpha)$ denotes the symmetric Frobenius gradient, then the Wasserstein descent velocity is
@@ -2002,6 +2007,8 @@ For Gaussian initial data, this affine velocity also preserves Gaussianity; for 
 This suggests asking which linear statistics $\alpha\mapsto\int\varphi\,\d\alpha$ admit an exact closure. For scalar statistics, the answer is completely characterized by an eikonal equation.
 
 \begin{prop}[Scalar moment closure and eikonal characterization]\label{prop-scalar-moment-closure}
+\index{eikonal equation}% strictindex
+\index{moment!closure!eikonal equation}% strictindex
 	Let $\Omega\subset\RR^d$ be connected and open, let $\varphi\in C^2(\Omega)$, and set
 	\(m_\varphi(\alpha)\eqdef\int_\Omega\varphi(x)\d\alpha(x)\)
 	for probability measures such that $\varphi$ and $\norm{\nabla\varphi}^2$ are integrable. For every smooth $g:\RR\to\RR$, the Wasserstein gradient flow of $f_g(\alpha)=g(m_\varphi(\alpha))$ satisfies, whenever the differentiation is justified,
@@ -2023,7 +2030,7 @@ This suggests asking which linear statistics $\alpha\mapsto\int\varphi\,\d\alpha
 		\qquad
 		\varphi=c+\kappa r+\frac{\lambda}{2}r^2.
 	\end{equation}
-	Under~\eqref{eq-scalar-moment-affine-carre}, one may take $\lambda=b/2$.
+For fixed $a,b$, the constants must satisfy $2\lambda=b$ and $\kappa^2-2\lambda c=a$ on each such set.
 \end{prop}
 
 \begin{proof}
@@ -2044,6 +2051,7 @@ This suggests asking which linear statistics $\alpha\mapsto\int\varphi\,\d\alpha
 \end{proof}
 
 \begin{example}[A closed signed-distance moment]
+\index{moment!closure!signed distance}% strictindex
 	Let $\mathcal S$ be a $C^2$ hypersurface and let $r_{\mathcal S}$ be its signed distance on a sufficiently small tubular neighborhood $U$, where $\norm{\nabla r_{\mathcal S}}=1$. For
 	$\varphi(x)=r_{\mathcal S}(x)+\lambda r_{\mathcal S}(x)^2/2$, one has $\norm{\nabla\varphi}^2=1+2\lambda\varphi$. Consequently, for any solution whose support remains in $U$, the scalar moment obeys $\dot m_t=-(1+2\lambda m_t)g'(m_t)$ under the objective $f_g(\alpha)=g(\int\varphi\,\d\alpha)$.
 	For $\lambda=0$ and a genuinely curved $\mathcal S$, the observable is generally non-polynomial and the descent velocity is proportional to the non-affine normal field $\nabla r_{\mathcal S}$. This closure therefore does not arise from the mean--covariance mechanism above.

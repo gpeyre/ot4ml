@@ -3,22 +3,20 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter[Semi-discrete and W1]{Semi-discrete and $\Wass_1$}
+\chapter{Semi-Dual}
 \index{semi-discrete!OT}% strictindex
-\label{sec-semidiscr-w1}
+\label{chap-semi-dual}
 
-This chapter develops three computational consequences of duality. Eliminating one potential gives the semi-dual; for discrete measures, this viewpoint leads to auction algorithms, while a continuous source and discrete target lead to Laguerre-cell geometry. The final part specializes duality to $\Wass_1$, where Lipschitz functions and flow fields replace convex potentials. The material connects auction and network-flow methods~\cite{bertsekas1992auction,bertsekas1988dual}, computational geometry~\cite{AurenhammerHA98,Merigot11,merigot2013comparison}, and the Kantorovich--Rubinstein and Beckmann formulations~\cite{kantorovich1958space,Beckmann52}.
-\index{Beckmann!formulation}% strictindex
-\index{Lipschitz!function}% strictindex
-\index{convex!potential}% strictindex
+Can we solve the dual problem with just one potential for a general cost? The $c$-transform of Section~\ref{sec-c-transfo} gives the other potential explicitly. The resulting \emph{semi-dual} is particularly useful when the target is discrete: there is just one variable per target atom, even if the source has a density. For an assignment problem these variables determine the bids in the auction algorithm~\cite{bertsekas1992auction}. For a continuous source and quadratic cost they determine the boundaries of Laguerre cells~\cite{AurenhammerHA98,Merigot11,merigot2013comparison}. Finally, allowing the target sites themselves to move leads to optimal quantization.
+\index{semi-dual}% strictindex
 \index{dual!problem}% strictindex
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Semi-dual}\label{sec-semi-dual}
+\section{Eliminating One Potential}\label{sec-semi-dual}
 \index{semi-dual}% strictindex
 
-The semi-dual eliminates one potential by an exact $c$-transform. It preserves concavity while removing the explicit pointwise inequality constraint.
-\index{c-transform}% strictindex
+In Section~\ref{sec-W1}, a distance cost reduced the dual to a maximization over $1$-Lipschitz functions. For a general cost, we can instead let the target potential vary freely and enforce feasibility through the choice of the source potential.
+\index{c-transform@$c$-transform}% strictindex
 
 \paragraph{General measure semi-dual.}
 For arbitrary measures, partial maximization converts the constrained two-potential dual into an unconstrained optimization over one function.
@@ -94,6 +92,7 @@ with
 The function $\Ee_0$ is concave and piecewise affine. It is invariant under $\gD\mapsto\gD+s\ones_m$, because the two marginals have equal mass. If a tie-breaking rule selects $\sigma_\gD(i)\in\argmin_j(\C_{i,j}-\gD_j)$, the induced target masses determine a supergradient explicitly.
 
 \begin{prop}[Supergradients of the discrete semi-dual]\label{prop-discrete-semidual-supergradient}
+\index{semi-dual!supergradients}% strictindex
 	For any selection $\sigma_\gD(i)\in\argmin_j(\C_{i,j}-\gD_j)$, define $\widehat\b_j(\gD)\eqdef\sum_{i:\,\sigma_\gD(i)=j}\a_i$. Then $\b-\widehat\b(\gD)$ is a supergradient of $\Ee_0$ at $\gD$. If every row has a unique minimizer, $\Ee_0$ is differentiable at $\gD$ and $\nabla\Ee_0(\gD)=\b-\widehat\b(\gD)$.
 \end{prop}
 \begin{proof}
@@ -117,14 +116,17 @@ Thus the semi-dual supergradient is exactly the mismatch between prescribed targ
 \label{sec-auction-dual-ascent}
 
 The auction algorithm is derived from coordinate maximization of the semi-dual of the linear assignment problem. Its practical form uses bidder-specific dual-weight updates that cross the selected row's next indifference threshold by $\epsilon$; this controlled relaxation prevents jamming at nonsmooth ties. We follow the particularly transparent account of M\'erigot and Thibert~\cite[Sec.~3.2]{merigot2020optimaltransportalgorithms}, itself based on Bertsekas' auction algorithm and its $\epsilon$-scaling refinement~\cite{bertsekas1981new,bertsekas1988dual,bertsekas1992auction}. Throughout this section, $\C\in\RR^{n\times n}$ and $n\geq2$; the case $n=1$ is immediate. A permutation matrix $\P\in\mathcal P_n^{\mathrm{perm}}$, as defined in Definition~\ref{def-permutation-matrices}, represents the probability coupling $\P/n$.
-\index{primal-dual!method}% strictindex
+\index{primal-dual method}% strictindex
 \index{assignment problem}% strictindex
 
 \paragraph{Coordinate ascent and discrete Laguerre cells.}
+\index{dual!ascent}% strictindex
+\index{Laguerre cell}% strictindex
+\index{semi-dual!discrete}% strictindex
 \index{auction algorithm!coordinate ascent}% strictindex
 \index{coordinate ascent}% strictindex
 \index{Laguerre cell!discrete}% strictindex
-Auction dual weights give the discrete semi-dual a geometric partition whose cell cardinalities are its coordinate derivatives.
+\OTedition{Auction dual weights give the discrete semi-dual a geometric partition whose cell cardinalities are its coordinate derivatives.}{Away from ties, the sizes of the discrete Laguerre cells determine the derivatives of the semi-dual.}
 
 Write $\gD_j$ for the target Kantorovich potential. Specializing~\eqref{eq-discrete-semi-dual} to uniform weights gives
 \eql{\label{eq-auction-semidual}
@@ -175,7 +177,7 @@ When $\Laguerre_j^{\rm D}(\gD)$ is nonempty, the largest maximizing decrement al
 
 \paragraph{Bids and relaxed contacts.}
 Exact coordinate maximization can stall at a nonsmooth tie, so auction deliberately moves a bidder $\epsilon$ beyond its next indifference point.
-Suppose row $i$ is currently unassigned. Let $j_0$ and $j_1$ be its best and second-best targets for the current dual weights,
+\OTedition{Suppose row $i$ is currently unassigned.}{Fix $\epsilon>0$ and initialize $\gD$ (for instance at zero). Start with no assignments and repeat the following bid until all rows are assigned. Choose any unassigned row $i$.} Let $j_0$ and $j_1$ be its best and second-best targets for the current dual weights,
 \eql{\label{eq-auction-reduced-costs}
 	j_0\in\argmin_j(\C_{i,j}-\gD_j),
 	\qquad
@@ -198,6 +200,8 @@ with fixed deterministic tie-breaking. The bid decreases only the winning dual w
 Unlike exact coordinate maximization, this update uses the bid of the selected row rather than the maximum bid over the whole cell. Since $\Delta_i\geq\epsilon$, every selected weight decreases by at least $\epsilon$. After the update, the reduced cost of $j_0$ for row $i$ is exactly $\epsilon$ above that of the unchanged alternative $j_1$. The row nevertheless takes $j_0$; if that target already has an owner, the former owner becomes unassigned. Because of this overshoot, a bid need not increase the nonsmooth semi-dual. Coordinate ascent motivates the update, but $\epsilon$-complementary slackness, rather than monotonicity of the objective, is the invariant that drives the convergence proof.
 
 \begin{defn}[$\epsilon$-complementary slackness]\label{def-auction-eps-cs}
+\index{complementary slackness}% strictindex
+\index{auction algorithm!complementary slackness}% strictindex
 \index{complementary slackness!epsilon-approximate@$\epsilon$-approximate}% strictindex
 	A partial permutation matrix $\P\in\{0,1\}^{n\times n}$ has at most one nonzero entry in each row and column. Such a matrix and target potential $\gD$ satisfy $\epsilon$-complementary slackness if
 	\eql{\label{eq-auction-epsilon-cs}
@@ -238,7 +242,7 @@ The bid~\eqref{eq-auction-dual-update} gives the newly assigned row this propert
 \textbf{Return} $\P$ and $\gD$.
 \end{alg}
 
-Figure~\ref{fig:dual-auction-progression} shows actual iterates of Algorithm~\ref{alg:auction-bidding} on the planar point clouds of Figure~\ref{fig:matching-2d-cost-exponent}. To expose the dual mechanism geometrically, define the auction reduced costs
+Figure~\ref{fig:dual-auction-progression} shows actual iterates of \OTedition{Algorithm~\ref{alg:auction-bidding}}{the auction method} on the planar point clouds of Figure~\ref{fig:matching-2d-cost-exponent}. To expose the dual mechanism geometrically, define the auction reduced costs
 \[
 \mathrm{r}_{i,j}(\gD)
 \eqdef
@@ -280,12 +284,14 @@ for the current ownership matching. Exact zeros of $\mathrm{r}_{i,j}$ are the di
 For a prescribed tolerance, the relaxed contact condition gives both an optimality certificate and a finite bound on the number of bids.
 
 \begin{prop}[Fixed-$\epsilon$ auction convergence and complexity]\label{prop-auction-termination}
+\index{dual!certificate}% strictindex
+\index{auction algorithm!complexity}% strictindex
 \index{auction algorithm}% strictindex
 	Let
 	\[
 		R_\C\eqdef\max_{i,j}\C_{i,j}-\min_{i,j}\C_{i,j}.
 	\]
-	Started from $\gD=0$, Algorithm~\ref{alg:auction-bidding} terminates after at most
+	Started from $\gD=0$, \OTedition{Algorithm~\ref{alg:auction-bidding}}{the auction method} terminates after at most
 	\(
 		n\bigl(\lfloor R_\C/\epsilon\rfloor+1\bigr)
 	\)
@@ -331,7 +337,7 @@ For a prescribed tolerance, the relaxed contact condition gives both an optimali
 The cold-start estimate in Proposition~\ref{prop-auction-termination} exposes the limitation of using a single tolerance. A large $\epsilon$ terminates quickly but gives only a coarse certificate, whereas the small $\epsilon$ needed for high accuracy can produce a bid count proportional to $R_\C/\epsilon$. The remedy is continuation: first learn the rough dual-potential landscape with a coarse auction, then decrease the tolerance while retaining that potential.
 \index{epsilon-scaling@$\epsilon$-scaling}% strictindex
 
-Algorithm~\ref{alg:auction-epsilon-scaling} starts at the cost scale $\max\{R_\C,\eta\}$ and halves the tolerance until it reaches the requested value $\eta$. Each phase rebuilds the ownership matrix but warm-starts $\gD$ with the preceding phase. Intuitively, the previous complete assignment already certifies approximate contact for this potential; the next phase only needs to refine that contact rather than rediscover the dual landscape from $\gD=0$.
+\OTedition{Algorithm~\ref{alg:auction-epsilon-scaling}}{The scaling scheme} \OTedition{starts at the cost scale $\max\{R_\C,\eta\}$ and halves the tolerance until it reaches the requested value $\eta$.}{starts with $\gD=0$ and $\epsilon=\max\{R_\C,\eta\}$. After each phase with $\epsilon>\eta$, replace $\epsilon$ by $\max\{\epsilon/2,\eta\}$ and run the next phase. For $R_\C=0$, simply return any permutation.} Each phase rebuilds the ownership matrix but warm-starts $\gD$ with the preceding phase. Intuitively, the previous complete assignment already certifies approximate contact for this potential; the next phase only needs to refine that contact rather than rediscover the dual landscape from $\gD=0$.
 
 \begin{algH}[Auction with $\epsilon$-scaling]\label{alg:auction-epsilon-scaling}
 \textbf{Input:} Cost matrix $\C\in\RR^{n\times n}$, final tolerance $\eta>0$.
@@ -360,8 +366,9 @@ Algorithm~\ref{alg:auction-epsilon-scaling} starts at the cost scale $\max\{R_\C
 \end{algH}
 
 \begin{prop}[Complexity of $\epsilon$-scaling]\label{prop-auction-epsilon-scaling}
+\index{auction algorithm!epsilon-scaling@$\epsilon$-scaling}% strictindex
 \index{epsilon-scaling@$\epsilon$-scaling}% strictindex
-	For a final tolerance $\eta>0$, Algorithm~\ref{alg:auction-epsilon-scaling} returns a permutation matrix satisfying $\eta$-complementary slackness and~\eqref{eq-auction-cost-certificate} with $\epsilon$ replaced by $\eta$. If $R_\C>0$, it uses at most
+	For a final tolerance $\eta>0$, \OTedition{Algorithm~\ref{alg:auction-epsilon-scaling}}{the scaling scheme} returns a permutation matrix satisfying $\eta$-complementary slackness and~\eqref{eq-auction-cost-certificate} with $\epsilon$ replaced by $\eta$. If $R_\C>0$, it uses at most
 	$1+\lceil\log_2^+(R_\C/\eta)\rceil$ auction phases, where
 	$\log_2^+(s)\eqdef\max\{0,\log_2 s\}$. Its dense worst-case complexity is
 	\[
@@ -369,14 +376,14 @@ Algorithm~\ref{alg:auction-epsilon-scaling} starts at the cost scale $\max\{R_\C
 		\qquad
 		\log_+(s)\eqdef\max\{0,\log s\}.
 	\]
-	When $R_\C=0$, the algorithm terminates immediately. If $\C$ has integer entries and $\eta<1/n$, the returned assignment is exactly optimal.
+	When $R_\C=0$, scanning the matrix costs $O(n^2)$ operations and no bids are needed. If $\C$ has integer entries and $\eta<1/n$, the returned assignment is exactly optimal.
 \end{prop}
 \begin{proof}
-	Assume $R_\C>0$. The first tolerance is $\epsilon_0=\max\{R_\C,\eta\}$. If $\epsilon_0=\eta$, Proposition~\ref{prop-auction-termination} directly gives the claim with one phase. Otherwise, the first phase starts from the zero potential and costs $O(n^2)$ operations because $R_\C/\epsilon_0=1$.
+	A constant matrix makes every assignment optimal with zero slack for $\gD=0$ and $\fD=\gD^{\bar\C}$. Assume now $R_\C>0$. The first tolerance is $\epsilon_0=\max\{R_\C,\eta\}$. If $\epsilon_0=\eta$, Proposition~\ref{prop-auction-termination} directly gives the claim with one phase. Otherwise, the first phase starts from the zero potential and costs $O(n^2)$ operations because $R_\C/\epsilon_0=1$.
 
 	Consider a later phase with tolerance $\epsilon$, initialized from a target potential produced at tolerance $\lambda$. The preceding complete assignment satisfies $\lambda$-complementary slackness for this potential. Expressed in the present dual-potential convention, the warm-start estimate of~\cite[Lem.~25]{merigot2020optimaltransportalgorithms} shows that the new phase decreases each component of $\gD$ by at most $n(\lambda+\epsilon)$. Since every bid decreases one component by at least $\epsilon$, the phase performs at most
 	\(n^2\left(1+\frac{\lambda}{\epsilon}\right)\)
-	bids. Consecutive tolerances in Algorithm~\ref{alg:auction-epsilon-scaling} satisfy $\lambda/\epsilon\leq2$, so a warm-started phase uses $O(n^2)$ bids and $O(n^3)$ dense operations.
+	bids. Consecutive tolerances in \OTedition{Algorithm~\ref{alg:auction-epsilon-scaling}}{the scaling scheme} satisfy $\lambda/\epsilon\leq2$, so a warm-started phase uses $O(n^2)$ bids and $O(n^3)$ dense operations.
 
 	Halving from $R_\C$ to $\eta$ gives the announced phase count. The final phase enforces $\eta$-complementary slackness, and Proposition~\ref{prop-auction-termination} gives the $\eta$-optimality certificate. Its integer-cost conclusion also applies with $\epsilon=\eta$.
 \end{proof}
@@ -392,7 +399,7 @@ Compared with a single $\eta$-auction started from zero, whose dense bound grows
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Semi-discrete}
+\section{Semi-discrete}\label{sec-semi-discrete}
 \index{semi-discrete!OT}% strictindex
 
 
@@ -410,7 +417,7 @@ A case of particular interest is when
 has distinct atoms and positive weights. Zero-weight atoms can simply be removed. The same construction applies when $\al$ is discrete by exchanging the roles of $\al$ and $\be$.
 %
 One can adapt Definition~\ref{def-c-transform} of the $\bar c$-transform to this setting by restricting the minimization to the finite support $\{y_j\}_{j=1}^m$ of $\be$. Equivalently, one applies the same definition with the discrete target space $\Y=\{y_j\}_{j=1}^m$ and identifies a vector $\gD\in\RR^m$ with the function $g:\Y\to\RR$ defined by $g(y_j)=\gD_j$:
-\index{c-transform}% strictindex
+\index{c-transform@$c$-transform}% strictindex
 \eql{\label{eq-disc-c-transfo}
 	\foralls \gD \in \RR^m, \;
 	\foralls x \in \Xx, \quad
@@ -466,8 +473,7 @@ Figure~\ref{fig:semidiscrete-laguerre-cells} follows this adjustment from unweig
 \end{figure}
 
 \paragraph{One-dimensional semi-discrete OT.}
-\index{semi-discrete!one-dimensional formula}% strictindex
-\index{quantile!semi-discrete OT}% strictindex
+\index{semi-discrete!one-dimensional OT}% strictindex
 
 In one dimension, the Laguerre geometry of Definition~\ref{def-laguerre-power-cells} becomes explicit. Consider the quadratic cost $c(x,y)=\abs{x-y}^2$, assume that $\al$ has a density and that $y_1<\cdots<y_m$, and set $B_0=0$ and $B_j=\sum_{k=1}^j\b_k$. For $j<k$, the difference between the weighted costs $c(x,y_j)-\gD_j$ and $c(x,y_k)-\gD_k$ is affine and increasing in $x$. The active site index is therefore nondecreasing, so the nonempty Laguerre cells are intervals ordered like the sites. If $\gD^\star$ maximizes the semi-dual problem~\eqref{eq-semi-dual-discr}, its induced map pushes $\al$ to $\be$. Consequently, the optimal cells agree, up to $\al$-null sets, with the quantile intervals:
 \eql{\label{eq-semidiscrete-1d-laguerre-cells}
@@ -478,10 +484,13 @@ In one dimension, the Laguerre geometry of Definition~\ref{def-laguerre-power-ce
 		\left(\cumul{\al}^{-1}(B_{j-1}),\cumul{\al}^{-1}(B_j)\right]
 	\right)=0.
 }
-Here the harmless endpoint conventions are $\cumul{\al}^{-1}(0)=-\infty$ and $\cumul{\al}^{-1}(1)=+\infty$. Thus, after tie-breaking on the null boundaries, the optimal semi-discrete map sends the $j$-th quantile interval to $y_j$; this is the Laguerre-cell realization of the monotone rearrangement in Theorem~\ref{prop-1d-quantile-map}. For equal target weights, $B_j=j/m$, and the same interval partition yields a closed-form quadratic cost through the integrated quantile.
+\OTedition{Here the harmless endpoint conventions are}{Here $\triangle$ denotes symmetric difference and we use the endpoint conventions} $\cumul{\al}^{-1}(0)=-\infty$ and $\cumul{\al}^{-1}(1)=+\infty$. Thus, after tie-breaking on the null boundaries, the optimal semi-discrete map sends the $j$-th quantile interval to $y_j$; this is the Laguerre-cell realization of the monotone rearrangement in Theorem~\ref{prop-1d-quantile-map}. For equal target weights, $B_j=j/m$, and the same interval partition yields a closed-form quadratic cost through the integrated quantile.
 
 \begin{prop}[Closed-form one-dimensional semi-discrete transport]\label{prop-semidiscrete-1d-quantile}
-\index{semi-discrete!closed form}% strictindex
+\index{quantile!formula}% strictindex
+\index{monotone!rearrangement}% strictindex
+\index{Laguerre cell!one-dimensional}% strictindex
+\index{semi-discrete!one-dimensional OT}% strictindex
 	Let \(\al=\rho_\al\,\d x\in\Pp_2(\RR)\), and define its integrated quantile by
 	\(
 		M_\al(r) \eqdef \int_0^r \cumul{\al}^{-1}(s)\d s.
@@ -516,6 +525,7 @@ Returning to arbitrary dimension and target weights, one has \(\gD^{\bar\c}(x)=c
 The following proposition provides a formula for the gradient of this concave function.
 
 \begin{prop}[Gradient of the semi-discrete dual]\label{prop-semidiscrete-dual-gradient}
+\index{dual!gradient}% strictindex
 \index{semi-discrete!dual}% strictindex
 If the minimizing index in~\eqref{eq-disc-c-transfo} is unique for $\al$-almost every $x$, then $\Ee_0$ is differentiable at $\gD$ and
 \index{zero mass}% strictindex
@@ -526,7 +536,7 @@ If the minimizing index in~\eqref{eq-disc-c-transfo} is unique for $\al$-almost 
 }
 \end{prop}
 \begin{proof}
-	For $\al$-almost every $x$, the minimizing index in $\min_j c(x,y_j)-\gD_j$ is unique. If this index is $j(x)$, then the directional derivative in a direction $h\in\RR^m$ is
+	For $\al$-almost every $x$, the minimizing index in $\min_j\{c(x,y_j)-\gD_j\}$ is unique. If this index is $j(x)$, then the directional derivative in a direction $h\in\RR^m$ is
 	\[
 		\left.\frac{\d}{\d t}\right|_{t=0}
 		\min_j \bigl(c(x,y_j)-(\gD_j+t h_j)\bigr)
@@ -540,7 +550,7 @@ If the minimizing index in~\eqref{eq-disc-c-transfo} is unique for $\al$-almost 
 		-\sum_j h_j\int_{\Laguerre_j(\gD)}\d\al
 		+\sum_j h_j\b_j,
 	\]
-	which is the announced gradient formula.
+	which is linear in $h$. In fact, the minimizing index at each point of uniqueness stays fixed for all sufficiently small perturbations there. The pointwise linearization error divided by $\norm{h}_\infty$ thus tends to zero and is bounded by two. Dominated convergence gives differentiability, not just directional derivatives.
 \end{proof}
 
 Because the gradient components sum to zero, gradient ascent preserves the chosen gauge. At a differentiable maximizer, first-order optimality gives
@@ -552,7 +562,7 @@ for every $j$. Conversely, if these identities hold, the piecewise-constant map 
 \gD^{\bar c}(x)+\gD_j=c(x,y_j),
 \)
 so complementary slackness, Proposition~\ref{prop-continuous-complementary-slackness}, proves that $T$ and $\gD$ are optimal. For the quadratic cost, uniqueness of the map follows from Brenier's theorem when $\al$ has a density.
-\index{optimality!first-order}% strictindex
+\index{first-order optimality}% strictindex
 \index{Brenier!theorem}% strictindex
 \index{quadratic!cost}% strictindex
 \index{semi-discrete!OT}% strictindex
@@ -612,7 +622,7 @@ Figure~\ref{fig:semidiscrete-weight-gradient-cells} makes the sign of this gradi
 \textbf{Return} $\gD^{(L)}$ and these selected cells.
 \end{alg}
 
-The deterministic selector makes the returned cells a disjoint partition, so their masses sum to one, and $\b-m^{(\ell)}$ is a selected supergradient of the concave semi-dual objective. For an atomic source, exact prescribed masses may nevertheless require splitting atoms tied between several cells and need not be realizable by a deterministic map.
+\OTedition{The deterministic selector makes the returned cells a disjoint partition, so their masses sum to one, and $\b-m^{(\ell)}$ is a selected supergradient of the concave semi-dual objective.}{At step $\ell$, assign each $x$ to the smallest index minimizing $c(x,y_j)-\gD_j^{(\ell)}$ and let $m_j^{(\ell)}$ be the resulting cell mass. The cells partition the source, so $\sum_j m_j^{(\ell)}=1$. The supergradient step with step size $\tau^{(\ell)}>0$ is $\gD^{(\ell+1)}=\gD^{(\ell)}+\tau^{(\ell)}(\b-m^{(\ell)})$.} For an atomic source, exact prescribed masses may nevertheless require splitting atoms tied between several cells and need not be realizable by a deterministic map.
 
 The quadratic power diagrams of Definition~\ref{def-laguerre-power-cells} have polyhedral cells and can be computed efficiently using computational-geometry algorithms~\cite{aurenhammer1987power,AurenhammerHA98,Merigot11}. Expanding the squared distance shows that the active cell at $x$ minimizes the affine function
 \(
@@ -642,7 +652,7 @@ Here $X\sim\al$. Away from cell boundaries, the stochastic gradient of the integ
 	=
 	\left(\b_j-\ones_{\Laguerre_j(\gD)}(x)\right)_{j=1}^m,
 \]
-which is an unbiased estimator of $\nabla\Ee_0(\gD)$ when cell boundaries have $\al$-measure zero. One can therefore maximize~\eqref{eq-semi-disc-energy} without first discretizing $\al$: the measure is used as a black box from which independent samples are drawn, a natural setup in high-dimensional statistics and machine learning.
+which is an unbiased estimator of $\nabla\Ee_0(\gD)$ when the minimizing index is unique $\al$-almost everywhere. One can therefore maximize~\eqref{eq-semi-disc-energy} without first discretizing $\al$: the measure is used as a black box from which independent samples are drawn, a natural setup in high-dimensional statistics and machine learning.
 
 Starting from $\gD^{(0)}=0$, stochastic gradient ascent draws $x^{(\ell)}\sim\al$ and performs
 \index{stochastic!gradient}% strictindex
@@ -670,11 +680,13 @@ The stochastic supergradient has zero coordinate sum, so the iterates preserve t
 	\sum_{\ell=0}^{+\infty}(\tau^{(\ell)})^2<+\infty,
 }
 for instance $\tau^{(\ell)}=\tau^{(0)}(1+\ell/\ell_0)^{-q}$ with $1/2<q\leq1$. A finite-horizon $O(L^{-1/2})$ guarantee instead uses averaging and a horizon-dependent step, as made precise next.
-\index{rate!sublinear}% strictindex
+\index{sublinear convergence}% strictindex
 
 The following estimate is the classical averaged stochastic-supergradient bound for concave optimization, instantiated for the semi-dual objective; see Nemirovski, Juditsky, Lan and Shapiro~\cite{nemirovski2009robust} and its OT specialization by Genevay et al.~\cite{genevay2016stochastic}.
 \begin{prop}[Averaged stochastic semi-dual rate]\label{prop-semidiscrete-sgd-rate}
-	Let $\gD^\star$ maximize $\Ee_0$, set $R=\norm{\gD^{(0)}-\gD^\star}_2$, and suppose the stochastic supergradients are conditionally unbiased and satisfy $\norm{\nabla_\gD E(\gD,x)}_2\leq G$. For a horizon $L\geq1$, use the constant step $\tau=R/(G\sqrt L)$ and the average $\bar\gD_L=L^{-1}\sum_{\ell=0}^{L-1}\gD^{(\ell)}$. If $R=0$, the conclusion is immediate; otherwise,
+\index{stochastic!gradient descent}% strictindex
+\index{semi-dual!stochastic optimization}% strictindex
+	Let $\gD^\star$ maximize $\Ee_0$, set $R=\norm{\gD^{(0)}-\gD^\star}_2$, and suppose the stochastic supergradients are conditionally unbiased and satisfy $\norm{\nabla_\gD E(\gD,x)}_2\leq G$ for some $G>0$. For a horizon $L\geq1$, use the constant step $\tau=R/(G\sqrt L)$ and the average $\bar\gD_L=L^{-1}\sum_{\ell=0}^{L-1}\gD^{(\ell)}$. Then
 	\[
 		\Ee_0(\gD^\star)-\EE\bigl[\Ee_0(\bar\gD_L)\bigr]
 		\leq
@@ -682,7 +694,7 @@ The following estimate is the classical averaged stochastic-supergradient bound 
 	\]
 \end{prop}
 \begin{proof}
-	Conditionally on $\gD^{(\ell)}$, the stochastic supergradient is unbiased. Concavity and the squared-distance recursion give
+	If $R=0$, all iterates are optimal. Otherwise $\tau>0$. Conditional unbiasedness, concavity and the squared-distance recursion give
 	\[
 		2\tau\,\EE\!\left[\Ee_0(\gD^\star)-\Ee_0(\gD^{(\ell)})\right]
 		\leq
@@ -698,10 +710,10 @@ The following estimate is the classical averaged stochastic-supergradient bound 
 		\leq
 		\frac{R^2}{2\tau L}+\frac{\tau G^2}{2}.
 	\]
-	The stated choice of $\tau$ gives the result.
+	Substituting $\tau=R/(G\sqrt L)$ gives the result.
 \end{proof}
 
-Here one may take $G\leq2$ because each sample supergradient is $\b-e_{j^{(\ell)}}$. This stochastic viewpoint is one of the main algorithmic advantages of the semi-discrete formulation~\cite{Merigot11,genevay2016stochastic}.
+Here one may take $G=\sqrt2$ because each sample supergradient is $\b-e_{j^{(\ell)}}$. This stochastic viewpoint is one of the main algorithmic advantages of the semi-discrete formulation~\cite{Merigot11,genevay2016stochastic}.
 \index{semi-discrete!OT}% strictindex
 
 \begin{alg}[Stochastic semi-discrete ascent]\label{alg:semidiscrete-stochastic-ascent}
@@ -741,6 +753,7 @@ The classical free-mass problem optimizes both the codepoint positions and their
 
 The free-mass approximation is the basic quantization problem.
 \begin{defn}[Optimal quantization problem]\label{def-optimal-quantization}
+\index{quantization!optimal}% strictindex
 For $\al\in\Pp_p(\RR^d)$ and $m\in\NN\setminus\{0\}$, define
 \eql{\label{eq-optimal-quantization}
 	\Qq_m(\al)
@@ -794,7 +807,7 @@ For fixed codepoints $Y$, the powered transport cost
 \(
 \b\mapsto\Wass_p^p(\al,\sum_j\b_j\de_{y_j})
 \)
-is convex because it is an optimal value of a linear program with affine marginal constraints. This statement need not hold for its $p$-th root $\Wass_p$. The dependence on $Y$ is non-convex and is generally computationally hard. The rest of this section distinguishes the free-mass Lloyd reduction from the fixed-weight geometry underlying finite-particle $\Wass_2$ gradient flows.
+is convex because it is an optimal value of a linear program with affine marginal constraints. This statement need not hold for its $p$-th root $\Wass_p$. The dependence on $Y$ is non-convex and is generally computationally hard. The rest of this section distinguishes the free-mass Lloyd reduction from the fixed-weight geometry underlying finite-particle $\Wass_2$ gradient flows (see Chapter~\ref{sec-wasserstein-gradient-flows}, especially~\eqref{eq:wassflows-particles}).
 \index{quadratic!cost}% strictindex
 
 \paragraph{Lloyd algorithm.}
@@ -802,6 +815,7 @@ is convex because it is an optimal value of a linear program with affine margina
 The computational appeal of quantization comes from splitting the non-convex search over sites into two elementary operations. For fixed sites, the optimal assignment is purely local: each point is sent to one of its nearest sites, and the resulting cells are Voronoi cells. This is the assignment step behind Lloyd's algorithm and the $k$-means method.
 
 \begin{prop}[Free masses give Voronoi cells]\label{prop-free-masses-voronoi}
+\index{Lloyd!centroid update}% strictindex
 \index{mass!free}% strictindex
 \index{Voronoi cell}% strictindex
 	For the cost $c(x,y)=d(x,y)^p$, fix distinct codepoints $Y=(y_j)_{j=1}^m$. Duplicate codepoints can be merged beforehand. Minimizing over the weights $\b\in\simplex_m$ gives
@@ -812,7 +826,7 @@ The computational appeal of quantization comes from splitting the non-convex sea
 		\int_\X \min_{1\leq j\leq m} c(x,y_j)\d\al(x).
 	\]
 	An optimal coupling is induced by sending each $x$ to a nearest codepoint. The corresponding cells are the Voronoi cells
-\index{optimal coupling}% strictindex
+\index{optimal coupling!quantization}% strictindex
 \index{Voronoi cell}% strictindex
 	\[
 		\VV_j(Y)
@@ -846,6 +860,7 @@ At a differentiability point of this energy, any local minimizer with nonempty c
 For the squared Euclidean cost, this becomes the fixed-point equation $y_j=\frac{\int_{\VV_j(Y)} x\d\al(x)}{\int_{\VV_j(Y)} \d\al}$.
 Lloyd's algorithm, also known as the $k$-means algorithm, iterates this fixed point: assign points to nearest sites, then replace each site by the centroid of its cell~\cite{Lloyd82}. The assignment step minimizes the cost for fixed sites, and the centroid step minimizes it for the resulting fixed partition; hence the objective cannot increase. Since the problem is non-convex in $Y$, this descent does not guarantee a global minimizer and may stop at a stationary configuration or local minimum. Good seeding matters. For a finite data set with squared Euclidean loss, $k$-means++ gives an expected logarithmic approximation guarantee~\cite{ArthurVassilvitskii2007}.
 
+\ifOTfull
 \paragraph{Continuous Lloyd flow.}
 \index{Lloyd!flow}% strictindex
 \index{centroidal Voronoi tessellation}% strictindex
@@ -855,7 +870,7 @@ There is also an infinitesimal version of Lloyd's fixed point, but it should fir
 	\qquad
 	b_j(Y)=\frac{1}{a_j(Y)}\int_{\VV_j(Y)}x\,\d\al(x)
 \]
-as the cell mass and centroid. Empty cells are singular points of the vector field; one either freezes them, as in the algorithm below, or reseeds them. The relaxed Lloyd step
+as the cell mass and centroid. Empty cells are singular points of the vector field; one either freezes them\OTedition{, as in the algorithm below,}{} or reseeds them. The relaxed Lloyd step
 \[
 	y_j^{(\ell+1)}=y_j^{(\ell)}+\tau\big(b_j(Y^{(\ell)})-y_j^{(\ell)}\big),
 	\qquad 0<\tau\leq 1,
@@ -891,7 +906,7 @@ If \(\eta_t=\sum_j w_j\de_{y_j(t)}\) carries fixed positive weights, independent
 	\qquad
 	v_t(y_j(t))=b_j(Y_t)-y_j(t),
 \]
-in the sense of the measure evolutions of Section~\ref{sec-dynamic-optimal-transport}. The weights \(w_j\) in this transport equation are auxiliary weights for the moving labelled particles; they are not the Voronoi masses used to define the quantization energy. If one instead records the free-weight projection
+in the sense of the measure evolutions of Chapter~\ref{sec-dynamic-optimal-transport}. The weights \(w_j\) in this transport equation are auxiliary weights for the moving labelled particles; they are not the Voronoi masses used to define the quantization energy. If one instead records the free-weight projection
 \[
 	\nu_{Y_t}=\sum_j a_j(Y_t)\de_{y_j(t)},
 \]
@@ -903,10 +918,9 @@ then, formally,
 	\qquad
 	v_t(y_j(t))=\dot y_j(t).
 \]
-Thus the free-weight quantizer evolves by a balance equation, not by pure transport. This is why the construction is intrinsically finite-dimensional: Voronoi cells, centroids and labels define the velocity, and a canonical extension to arbitrary measures is not obtained by replacing \(Y\) with the support of a measure. Indeed, any measure with dense support would have zero support-distance quantization error.
+Thus the free-weight quantizer evolves by a balance equation with a source term. This is why the construction is intrinsically finite-dimensional: Voronoi cells, centroids and labels define the velocity, and a canonical extension to arbitrary measures is not obtained by replacing \(Y\) with the support of a measure. Indeed, any measure with dense support would have zero support-distance quantization error.
 
 \paragraph{Mean-field limit and ultrafast diffusion.}
-\index{quantization!mean-field limit}% strictindex
 \index{quantization!high-resolution limit}% strictindex
 \index{ultrafast diffusion}% strictindex
 When the number \(m\) of codepoints is large, their empirical distribution
@@ -925,7 +939,7 @@ can be described by a site density \(\sigma\). Thus \(m\sigma(x)\d x\) represent
 \]
 where \(C_{p,d}>0\) is the universal quantization constant. Thus the unscaled distortion is of order \(m^{-p/d}\) along such configurations. Here \(r=2/d\) for the quadratic cost considered in this chapter, \(\sigma\) describes the codepoints, and \(\rho\) is the source density being quantized.
 
-Formally, the \(\Wass_2\)-gradient flow of \(\Gg_\rho\) is
+Anticipating the Wasserstein-gradient calculus of Definition~\ref{def-wasserstein-gradient} and Proposition~\ref{prop-formal-wass-gradient}, the formal \(\Wass_2\)-gradient flow of \(\Gg_\rho\) is
 \[
 	\partial_t \sigma
 	=
@@ -960,6 +974,7 @@ Figure~\ref{fig:semidiscrete-lloyd-flow-mixtures} shows the relaxed Lloyd flow i
 \index{Gaussian!mixture}% strictindex
 \label{fig:semidiscrete-lloyd-flow-mixtures}
 \end{figure}
+\fi
 
 \begin{alg}[Lloyd quantization]\label{alg:lloyd-quantization}
 \textbf{Input:} Source measure $\al$, initial codepoints $Y^{(0)}=(y_j^{(0)})_{j=1}^m$, squared Euclidean cost, tolerance $\mathrm{tol}$, iteration budget $L\geq1$.
@@ -1014,7 +1029,7 @@ Figure~\ref{fig:semidiscrete-lloyd-quantization} follows the associated Voronoi 
 
 \paragraph{Quantization with fixed equal weights.}
 \index{quantization!fixed weights}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
+\index{Wasserstein!gradient flow!quantization}% strictindex
 The free-mass formulation above optimizes the positions and the weights of the atoms. A different problem is obtained by prescribing the weights. In the equal-weight case, set
 \[
 	\nu_Y\eqdef \frac1m\sum_{j=1}^m\de_{y_j},
@@ -1050,6 +1065,8 @@ The following classical scalar quantization result gives the precise form of the
 \index{empirical!measure}% strictindex
 
 \begin{prop}[One-dimensional equal-weight quantization]\label{prop-1d-equal-weight-quantization}
+\index{quantile!function}% strictindex
+\index{quantization!equal weights on the line}% strictindex
 	Let $\al\in\Mm_+^1(\RR)$ have finite second moment and quantile function $Q=\cumul{\al}^{-1}$. For
 		\[
 			\Qq^{\mathrm{eq}}_m(\al)^2
@@ -1057,7 +1074,7 @@ The following classical scalar quantization result gives the precise form of the
 			\min_{y_1\leq\cdots\leq y_m}
 			\Wass_2^2(\al,\frac1m\sum_{i=1}^m\de_{y_i}),
 	\]
-	set $I_i=((i-1)/m,i/m]$. Then the sorted minimizer is unique and its $i$th atom is
+	set $I_i=((i-1)/m,i/m)$ (endpoints are immaterial). Then the sorted minimizer is unique and its $i$th atom is
 	\[
 		y_i^\star
 		=
@@ -1088,7 +1105,7 @@ The following classical scalar quantization result gives the precise form of the
 	\]
 	The minimization therefore decouples over the intervals $I_i$, and the best constant approximation of $Q$ on $I_i$ in $L^2$ is its average on $I_i$. Since $Q$ is nondecreasing, these interval averages are nondecreasing, so they satisfy the sorting constraint. Strict convexity in each scalar $y_i$ proves uniqueness and gives the displayed energy.
 
-	Denote by $\bar Q_{I_i}=m\int_{I_i}Q(u)\d u$ the interval average. If $Q$ is $C^1$, set $h=1/m$ and write $I_i=(a_i,a_i+h]$. Uniform Taylor expansion gives, for $v\in[0,1]$,
+	Denote by $\bar Q_{I_i}=m\int_{I_i}Q(u)\d u$ the interval average. If $Q$ is $C^1$, set $h=1/m$ and write $I_i=(a_i,a_i+h)$. Uniform Taylor expansion gives, for $v\in[0,1]$,
 	\[
 		Q(a_i+hv)=Q(a_i)+hvQ'(a_i)+h\,r_i(v),
 		\qquad
@@ -1112,9 +1129,10 @@ Thus the common deterministic rule $m^{-1}\sum_i\de_{Q((i-1/2)/m)}$ should be re
 	\frac1m|z-y_i^\star|^2,
 \]
 and $Q((i-1/2)/m)-y_i^\star=o(m^{-1})$ uniformly when $Q\in C^1([0,1])$. Random sampling has a different asymptotic regime.
-\index{empirical!OT rate}% strictindex
+\index{empirical!OT}% strictindex
 
 \begin{prop}[Quantile-process asymptotics for random placement]\label{prop-1d-random-quantile-process}
+\index{empirical!measure}% strictindex
 \index{quantile!process}% strictindex
 \index{bridge!Brownian}% strictindex
 	Let $\al\in\Mm_+^1(\RR)$ have quantile $Q\in C^1([0,1])$, and let $\widehat\al_m=m^{-1}\sum_{i=1}^m\de_{X_i}$ with $X_i$ i.i.d.\ with law $\al$. Then
@@ -1150,284 +1168,3 @@ Figure~\ref{fig:semidiscrete-quantile-quantization-rates} illustrates both parts
 \caption{\emph{One-dimensional equal-weight quantization in quantile coordinates.} Left: for a smooth positive density on $[0,1]$, the colored atoms are bin averages of the inverse CDF over equal quantile intervals, while the gray atoms show one i.i.d.\ empirical draw with the same number of particles. Right: deterministic squared errors and Monte Carlo estimates of expected empirical squared errors. The bin averages and midpoint quantiles follow the $m^{-2}$ law, whereas i.i.d.\ empirical measures follow the slower $m^{-1}$ law.}
 \label{fig:semidiscrete-quantile-quantization-rates}
 \end{figure}
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section[W1]{Wasserstein-1 norm}
-\index{norm!Wasserstein-1}% strictindex
-\label{sec-W1}
-
-The $\Wass_1$ distance has an especially transparent dual: the admissible potentials are exactly $1$-Lipschitz test functions. This makes $\Wass_1$ the meeting point between transport, PDE formulations and weak norms on signed measures.
-\index{signed!measure}% strictindex
-
-\paragraph{$c$-transform for $\Wass_1$.}
-\index{c-transform}% strictindex
-
-Assume that $d$ is a distance on $\X=\Y$ and take the ground cost $c(x,y)=d(x,y)$. We denote the Lipschitz constant of $f\in\Cc(\X)$ by
-\index{ground cost}% strictindex
-\index{Lipschitz!constant}% strictindex
-\begin{defn}[Lipschitz constant]\label{def-lipschitz-constant}
-	For a function $f:\X\to\RR$ on a metric space $(\X,d)$, its Lipschitz constant is
-	\eql{\label{eq-lip-constant}
-		\Lip(f)
-		\eqdef
-		\sup\enscond{\frac{|f(x)-f(y)|}{d(x,y)}}{x\neq y}.
-	}
-	The function is $1$-Lipschitz when $\Lip(f)\leq1$.
-\end{defn}
-
-\begin{prop}[$c$-transforms and $1$-Lipschitz functions]\label{prop-w1-c-transform-lipschitz}
-\index{c-transform}% strictindex
-\index{Lipschitz!function}% strictindex
-	Suppose $\X=\Y$ and $c(x,y)=d(x,y)$. Then there exists $g$ such that $f=g^c$ if and only if $\Lip(f)\leq1$. Furthermore, if $\Lip(f)\leq1$, then $f^c=-f$.
-\end{prop}
-\begin{proof}
-	First suppose $f=g^c$ for some $g$. For $x,y\in\X$,
-	\[
-		|f(x)-f(y)|
-		=
-		\left|\inf_z[d(x,z)-g(z)]-\inf_z[d(y,z)-g(z)]\right|
-		\leq
-		\sup_z |d(x,z)-d(y,z)|
-		\leq d(x,y),
-	\]
-	where the last inequality is the reverse triangle inequality. Thus $\Lip(f)\leq1$.
-\index{triangle inequality}% strictindex
-
-	If $\Lip(f)\leq1$, then $f(x)\leq f(y)+d(x,y)$, so $d(x,y)-f(x)\geq -f(y)$ for all $x$ and hence $f^c(y)\geq -f(y)$. Taking $x=y$ gives $f^c(y)\leq -f(y)$. Therefore $f^c=-f$. Applying the same property to $-f$ gives $(-f)^c=f$, so every $1$-Lipschitz function is $c$-concave.
-\index{Lipschitz!function}% strictindex
-\end{proof}
-
-By Proposition~\ref{prop-w1-c-transform-lipschitz}, a closed dual pair has the form $(f,-f)$ with $\Lip(f)\leq1$. The Kantorovich dual therefore becomes the Kantorovich--Rubinstein formula
-\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!formula}% strictindex
-\index{c-transform}% strictindex
-\eql{\label{eq-w1-metric}
-	\Wass_1(\al,\be)
-	=
-	\umax{f}
-	\enscond{\int_\X f\d(\al-\be)}{\Lip(f)\leq1}
-	=:
-	\norm{\al-\be}_{W_1}.
-}
-This expression depends only on the signed measure $\xi=\al-\be$. On compact $\X$, it therefore extends to every finite signed measure $\xi$ with $\xi(\X)=0$ by the same supremum and defines the Kantorovich--Rubinstein norm $\norm{\cdot}_{W_1}$~\cite{kantorovich1958space}. Homogeneity and the triangle inequality follow directly from the supremum, while definiteness follows because Lipschitz functions separate finite Radon measures. On a noncompact pointed metric space $(\X,d,x_0)$, the domain consists of finite signed measures satisfying
-$\xi(\X)=0$ and $\int_\X d(x,x_0)\d|\xi|(x)<+\infty$; one tests them against continuous $1$-Lipschitz functions normalized by $f(x_0)=0$.
-\index{signed!measure}% strictindex
-\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!norm}% strictindex
-
-For a discrete signed measure $\al-\be=\sum_{k=1}^N r_k\de_{z_k}$ on distinct sites, with $\sum_k r_k=0$,~\eqref{eq-w1-metric} becomes the finite-dimensional linear program
-\index{finite-dimensional linear program}% strictindex
-\eql{\label{eq-w1-discr}
-	\Wass_1(\al,\be)
-	=
-	\umax{(f_k)_k}
-	\enscond{\sum_k f_k r_k}{\foralls k,\ell,\ |f_k-f_\ell|\leq d(z_k,z_\ell)}.
-}
-This linear program can be solved by generic interior-point or first-order methods. If $N$ support points are involved, however, it still contains $O(N^2)$ Lipschitz constraints, mirroring the $O(nm)$ coupling variables of the original discrete Kantorovich LP; the dual formulation alone does not remove the all-pairs structure. The gain comes on structured metric spaces where the distance is generated locally: it is then enough to impose Lipschitz inequalities on neighboring pairs, because summing along paths recovers the constraints between arbitrary points. The one-dimensional ordered case is the first example; the graph-geodesic case is described later in Proposition~\ref{prop-graph-w1-beckmann}.
-When $d(x,y)=|x-y|$ on $\RR$, ordering the support points $z_1\leq z_2\leq\cdots$ reduces the constraints to neighboring pairs,
-\[
-	\Wass_1(\al,\be)
-	=
-	\umax{(f_k)_k}
-	\enscond{\sum_k f_k r_k}{\foralls k,\ |f_{k+1}-f_k|\leq z_{k+1}-z_k}.
-\]
-In one dimension this is equivalent to the cumulative formula~\eqref{eq-w1-1d}.
-
-\paragraph{$\Wass_1$ on Euclidean spaces.}
-
-In Euclidean space, the global Lipschitz condition has a local differential form, and its dual variable is a flux. This turns the static coupling problem into a divergence-constrained convex problem.
-
-Let $\al,\be\in\Mm_+^1(\RR^d)$ have finite first moments and set $\xi=\al-\be$. Rademacher's theorem identifies $1$-Lipschitz functions with the continuous representatives of locally Sobolev functions whose Euclidean gradient has norm at most one almost everywhere. Normalizing at the origin fixes the additive gauge and ensures $|f(x)|\leq\norm{x}_2$, so integration against $\xi$ is well-defined. Hence
-\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!formula}% strictindex
-\eql{\label{eq-w1-cont}
-	\Wass_1(\al,\be) =
-	\usup{f\in C(\RR^d)\cap W_{\mathrm{loc}}^{1,\infty}(\RR^d)}
-	\enscond{ \int_{\RR^d} f\d\xi }
-	{ f(0)=0,\ \norm{\nabla f}_{L^\infty(\RR^d)} \leq 1 }.
-}
-
-The correct flux space is generally not $L^1(\RR^d;\RR^d)$. For instance, transporting one Dirac mass to another produces a flux concentrated on a segment. The appropriate norm measures both diffuse and singular vector-valued fluxes.
-
-\begin{defn}[Total variation norm of a vector-valued measure]\label{def-vector-measure-tv}
-\index{total variation!vector-valued measure}% strictindex
-\index{vector-valued measure}% strictindex
-	Let $\Mm(\RR^d;\RR^d)$ denote the finite $\RR^d$-valued Radon measures. For $\flow\in\Mm(\RR^d;\RR^d)$, define
-	\[
-		\norm{\flow}_{\TV}
-		\eqdef
-		\sup_{\zeta\in C_c(\RR^d;\RR^d)}
-		\enscond{\int_{\RR^d}\dotp{\zeta}{\d\flow}}
-		{\sup_{x\in\RR^d}\norm{\zeta(x)}_2\leq1}.
-	\]
-\end{defn}
-
-\begin{rem}[Absolutely continuous vector measures]\label{rem-vector-measure-tv-density}
-	If $\flow=w\,\d x$ with $w\in L^1(\RR^d;\RR^d)$, then
-	\[
-		\norm{\flow}_{\TV}
-		=
-		\int_{\RR^d}\norm{w(x)}_2\d x.
-	\]
-	Thus the total variation norm extends the usual $L^1$ norm of a vector field while also assigning a finite cost to singular fluxes.
-\end{rem}
-
-For $\flow\in\Mm(\RR^d;\RR^d)$, its divergence is defined distributionally by
-\[
-	\langle\diverg\flow,\varphi\rangle
-	\eqdef
-	-\int_{\RR^d}\dotp{\nabla\varphi}{\d\flow},
-	\qquad \varphi\in C_c^1(\RR^d).
-\]
-
-This yields the Beckmann problem with signed source $\al-\be$.
-\begin{defn}[Beckmann problem]\label{def-beckmann-problem}
-For $\al,\be\in\Mm_+^1(\RR^d)$, define
-\[
-    \operatorname{Beck}(\al,\be)
-    \eqdef
-    \inf_{\flow\in\Mm(\RR^d;\RR^d)}
-    \enscond{\norm{\flow}_{\TV}}{\diverg\flow=\al-\be}.
-\]
-\end{defn}
-
-\begin{prop}[Euclidean Beckmann formula]\label{prop-euclidean-beckmann}
-\index{Beckmann!formulation}% strictindex
-	For $\al,\be\in\Mm_+^1(\RR^d)$ with finite first moments,
-\eql{\label{eq-w1-cont-div}
-	\Wass_1(\al,\be)=\operatorname{Beck}(\al,\be).
-}
-\end{prop}
-\begin{proof}
-	Let $\flow$ be feasible and let $f$ be admissible in~\eqref{eq-w1-cont}. Write $T_K(f)=\max\{-K,\min\{f,K\}\}$ and mollify it to a smooth function $f_{K,\delta}$ satisfying $\norm{f_{K,\delta}}_\infty\leq K$ and $\norm{\nabla f_{K,\delta}}_\infty\leq1$. Choose $\chi_R\in C_c^1(\RR^d)$ equal to one on $B_R$, with $0\leq\chi_R\leq1$ and $\norm{\nabla\chi_R}_\infty\leq C/R$. The distributional divergence identity applies to $\chi_R f_{K,\delta}$ and gives
-	\[
-		\left|\int \chi_R f_{K,\delta}\d(\al-\be)\right|
-		=
-		\left|\int\dotp{\chi_R\nabla f_{K,\delta}+f_{K,\delta}\nabla\chi_R}{\d\flow}\right|
-		\leq
-		\left(1+\frac{CK}{R}\right)\norm{\flow}_{\TV}.
-	\]
-	For fixed $K$ and $\delta$, dominated convergence lets $R\to+\infty$. Next $f_{K,\delta}\to T_K(f)$ uniformly as $\delta\to0$. Finally $T_K(f)\to f$ and $|T_K(f)|\leq|f|\leq\norm{x}_2$, so the finite first moments permit $K\to+\infty$. Equation~\eqref{eq-w1-cont} therefore gives $\Wass_1(\al,\be)\leq\norm{\flow}_{\TV}$.
-
-	Conversely, let $\pi$ be an optimal coupling and define a vector measure by its action on $\zeta\in C_c(\RR^d;\RR^d)$:
-	\[
-		\int\dotp{\zeta(z)}{\d\flow(z)}
-		\eqdef
-		\int_{\RR^d\times\RR^d}\int_0^1
-		\dotp{\zeta((1-t)x+ty)}{y-x}\d t\d\pi(x,y).
-	\]
-	For $\varphi\in C_c^1(\RR^d)$, the fundamental theorem of calculus gives
-	\[
-		\langle\diverg\flow,\varphi\rangle
-		=
-		-\int\!\int_0^1
-		\dotp{\nabla\varphi((1-t)x+ty)}{y-x}\d t\d\pi(x,y)
-		=
-		\int\varphi\d(\al-\be).
-	\]
-	Moreover, $\norm{\flow}_{\TV}\leq\int\norm{x-y}_2\d\pi(x,y)=\Wass_1(\al,\be)$. Together with the first inequality, this proves equality and attainment.
-\end{proof}
-
-This is the Beckmann formulation~\cite{Beckmann52,SantambrogioBook}. The vector measure $\flow$ describes the oriented amount of mass crossing each region. On open sets disjoint from the source and target mass, $\diverg\flow=0$, which is the local conservation law.
-\index{support}% strictindex
-
-Finite-element or finite-volume discretizations of~\eqref{eq-w1-cont-div} produce nonsmooth convex programs. The same formulation extends to complete Riemannian manifolds by replacing straight segments with minimizing geodesics and using tangent-valued Radon measures together with the Riemannian divergence. If geodesics are nonunique, one chooses a measurable minimizing geodesic for almost every transported pair.
-
-\paragraph{Graph distances and Beckmann flows.}
-Finite graphs give a simple discrete instance where a metric is generated by local moves, so the all-pairs Lipschitz constraints collapse to edge constraints.
-
-\Needspace{8\baselineskip}
-\begin{defn}[Graph geodesic distance]\label{def-graph-geodesic-distance}
-\index{graph!geodesic distance}% strictindex
-	Let $G=(V,E)$ be a connected finite graph with positive edge lengths $(\ell_e)_{e\in E}$. The graph geodesic distance between two vertices is
-	\[
-		d_G(i,j)=\min_{\gamma:i\leadsto j}\sum_{e\in\gamma}\ell_e.
-	\]
-	The minimum is over all paths $\gamma$ joining $i$ to $j$.
-\end{defn}
-This graph distance turns $\Wass_1$ into a finite-dimensional flow problem.
-
-\begin{prop}[$\Wass_1$ and Beckmann flow on a graph]\label{prop-graph-w1-beckmann}
-\index{Beckmann!flow}% strictindex
-	Let $G=(V,E)$ be a connected finite graph with positive edge lengths $(\ell_e)_{e\in E}$ and graph geodesic distance $d_G$.
-	For two probability vectors $\a,\b$ on $V$, set $r=\a-\b$ and orient each edge $e=(i,j)$. If
-	\[
-		(\nabla_G f)_e=f_j-f_i,\qquad
-		\operatorname{div}_G=-\nabla_G^*
-	\]
-	are the finite-difference gradient and its negative adjoint, then a positive flow on the oriented edge $i\to j$ has positive divergence at $i$ and negative divergence at $j$. With this convention,
-	\[
-		\Wass_{1,G}(\a,\b)
-		=
-		\max_f \enscond{\sum_{i\in V} f_i r_i}{|f_i-f_j|\leq \ell_e\quad\forall e=(i,j)}
-		=
-		\min_m \enscond{\sum_{e\in E}\ell_e |m_e|}{\operatorname{div}_G m=r}.
-	\]
-	The scalar $m_e$ is the signed flow on the oriented edge $e$, and the constraint $\operatorname{div}_G m=r$ expresses conservation of mass at each vertex.
-\end{prop}
-
-\begin{proof}
-	The edge constraints imply, by summing along every path and then minimizing over paths, that $|f_i-f_j|\leq d_G(i,j)$ for all vertices. Conversely, any $1$-Lipschitz function for $d_G$ satisfies $|f_i-f_j|\leq d_G(i,j)\leq\ell_e$ on every edge. The first equality is therefore the Kantorovich--Rubinstein formula on the metric space $(V,d_G)$.
-\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!formula}% strictindex
-\index{Lipschitz!function}% strictindex
-
-	For the second equality, write the graph Beckmann problem and dualize its equality constraint with a potential $f$:
-\index{equality constraint}% strictindex
-\index{Beckmann!problem on graphs}% strictindex
-	\[
-		\inf_m \sum_e\ell_e|m_e|
-		+\sup_f \sum_i f_i(r_i-(\operatorname{div}_G m)_i).
-	\]
-	Using $\operatorname{div}_G=-\nabla_G^*$, the coupling term is $\sum_e m_e(\nabla_G f)_e$. The minimization over each scalar flow $m_e$ is finite exactly when $|(\nabla_G f)_e|\leq\ell_e$, and is then equal to zero. The dual problem is therefore precisely the graph Lipschitz dual above. Strong duality holds because this is a finite-dimensional linear program with a nonempty feasible set: connectedness and $\sum_i r_i=0$ allow the signed surplus to be routed along paths. This proves the graph Beckmann formula.
-\index{duality!strong}% strictindex
-\index{finite-dimensional linear program}% strictindex
-\index{dual!problem}% strictindex
-\end{proof}
-
-Figure~\ref{fig:w1-graph-transport-flow} shows the optimal edge flux on both a quasi-regular and a nonuniform Delaunay graph, emphasizing that the Beckmann variables live only on graph edges.
-
-\begin{figure}[H]
-\centering
-\begin{tabular}{@{}cc@{}}
-\includegraphics[width=.46\linewidth]{figures/w1-graph-transport-flow/regular.pdf}
-&
-\includegraphics[width=.46\linewidth]{figures/w1-graph-transport-flow/nonuniform.pdf}
-\\[-.5mm]
-{\small quasi-regular Delaunay graph}
-&
-{\small denser nonuniform Delaunay graph}
-\end{tabular}
-\index{graph!transport}% strictindex
-\caption{\emph{Graph Beckmann formulation of $\Wass_1$ on two Delaunay graphs $G=(V,E)$.} The left panel uses a quasi-regular vertex set, while the right panel uses a denser nonuniform vertex set sampled from a two-component Gaussian mixture. Red and blue disks encode the positive and negative parts of $r=\a-\b$, localized on six vertices each. The darker graph edges show the triangulation, while the violet arrows display the optimal signed edge flow $m$: orientation gives the sign, width increases affinely with $\sqrt{|m_e|/\max_{e'}|m_{e'}|}$, and the flow satisfies $\operatorname{div}_G m=r$.}
-\index{signed!positive part}% strictindex
-\index{signed!negative part}% strictindex
-\index{Beckmann!formulation}% strictindex
-\label{fig:w1-graph-transport-flow}
-\end{figure}
-
-\begin{rem}[Sparse LP and network simplex]\label{rem-graph-w1-network-simplex}
-\index{sparse linear program}% strictindex
-\index{network simplex}% strictindex
-	Let $N=|V|$ and $M=|E|$. The graph Beckmann problem is a linear program, but it is much smaller than the dense Kantorovich LP on the same vertex set. Indeed, writing $m=m^+-m^-$ gives
-\index{Beckmann!problem on graphs}% strictindex
-	\[
-		\min_{m^+,m^-\geq0}\sum_{e\in E}\ell_e(m^+_e+m^-_e)
-		\quad\text{subject to}\quad
-		\operatorname{div}_G(m^+-m^-)=r.
-	\]
-	This formulation has $2M$ nonnegative variables and $N-1$ independent balance constraints, whereas the standard transport LP between two measures on $V$ has $N^2$ coupling variables and $2N-1$ independent marginal constraints. For sparse geometric graphs, such as planar Delaunay graphs where typically $M=O(N)$, the graph formulation is therefore linear-size rather than quadratic-size.
-\index{Delaunay graph}% strictindex
-\index{marginal!constraint}% strictindex
-
-	The same LP is a minimum-cost transshipment problem. Replace each undirected edge $\{i,j\}$ by the two directed arcs $i\to j$ and $j\to i$, both with cost $\ell_e$, and impose the node balances $\sum_{j}u_{i,j}-\sum_j u_{j,i}=r_i$. This is exactly the setting of the network simplex method: a basis is a spanning tree, a pivot adds one non-tree arc, creates a unique cycle, sends flow along this cycle, and updates the node potentials and reduced costs~\cite{bertsekas1988dual,Orlin1997}. A basic implementation needs $O(M)$ work to price all arcs and $O(N)$ work to update the tree at each pivot, hence $O(PM)$ arithmetic operations for $P$ pivots on a sparse graph. The pivot count $P$ depends on the rule and can be large in worst-case simplex analyses, but network-simplex variants and general minimum-cost-flow algorithms give polynomial guarantees in $N$ and $M$; in practice, this edge-based formulation is often far cheaper than solving the dense $N^2$-variable transport LP.
-\index{flow!minimum-cost}% strictindex
-\index{spanning tree}% strictindex
-\index{cost!reduced}% strictindex
-\index{network simplex}% strictindex
-\end{rem}
-
-This graph formulation is the transshipment version of $\Wass_1$. It is the natural discrete analogue of~\eqref{eq-w1-cont-div}: gradients are edge differences, divergences are incidence-matrix balances, and geodesic distance is the shortest-path length. It can be solved by min-cost flow methods on sparse graphs, and entropic or KL-projection variants lead to flow-Sinkhorn algorithms for graph $\Wass_1$~\cite{Beckmann52,peyre2026robust}.
-\index{integral probability metric}% strictindex
-\index{Sinkhorn!algorithm}% strictindex
-\index{matrix!incidence}% strictindex
-\index{Kullback-Leibler@Kullback--Leibler!projection}% strictindex

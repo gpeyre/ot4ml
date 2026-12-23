@@ -9,22 +9,22 @@
 \index{Sinkhorn!algorithm}% strictindex
 \label{sec-sinkhorn}
 
-Entropic regularization makes optimal transport smooth, strictly convex and scalable. This chapter first explains the discrete KL-regularized problem, derives Sinkhorn's alternating matrix scaling algorithm, and then rewrites the same construction as a relative-entropy projection problem. It then records the general continuous formulation, develops the dual soft-transform picture, and presents the main convex regularization variants and the debiased Sinkhorn divergence. Its stochastic path-space interpretation is developed later, alongside dynamic OT, in Section~\ref{sec-path-space-schrodinger}. A final section records a less standard viewpoint: after fixing the potential gauge, the finite-dimensional Sinkhorn equations admit a local holomorphic continuation to complex values of the temperature. The presentation connects the older matrix-scaling literature~\cite{Sinkhorn64,SinkhornKnopp67,Sinkhorn67} with modern entropic OT~\cite{CuturiSinkhorn,peyre2019computational}.
+Entropic regularization makes optimal transport smooth, strictly convex and scalable. This chapter first explains the discrete KL-regularized problem, derives Sinkhorn's alternating matrix scaling algorithm, and then rewrites the same construction as a relative-entropy projection problem. It then records the general continuous formulation, develops the dual soft-transform picture, and presents the main convex regularization variants and the debiased Sinkhorn divergence. Its stochastic path-space interpretation is developed later, alongside dynamic OT, in Section~\ref{sec-path-space-schrodinger}.\OTedition{ A final section records a less standard viewpoint: after fixing the potential gauge, the finite-dimensional Sinkhorn equations admit a local holomorphic continuation to complex values of the temperature.}{} The presentation connects the older matrix-scaling literature~\cite{Sinkhorn64,SinkhornKnopp67,Sinkhorn67} with modern entropic OT~\cite{CuturiSinkhorn,peyre2019computational}.
 \index{matrix!scaling}% strictindex
 \index{entropic!OT}% strictindex
-\index{path-space formulation}% strictindex
+\index{dynamic transport!path space}% strictindex
 \index{Schrodinger@Schr\"odinger!problem}% strictindex
 \index{entropic!regularization}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 \index{scaling!algorithm}% strictindex
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \index{Sinkhorn!scaling}% strictindex
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Entropic Regularization for Discrete Measures}
 \index{entropic!regularization}% strictindex
-\index{discrete!measure}% strictindex
+\index{measure!discrete}% strictindex
 \label{sec-entropic-discrete}
 
 Entropy turns a possibly non-unique linear program into a unique smooth problem. The price is bias, but the reward is differentiability and fast scaling algorithms.
@@ -33,11 +33,10 @@ Entropy turns a possibly non-unique linear program into a unique smooth problem.
 \paragraph{Entropy penalty.}
 \index{entropy!penalty}% strictindex
 The idea of the entropic regularization of optimal transport is to penalize concentrated couplings by adding the negative of the discrete Shannon--Boltzmann entropy.
-\index{entropy!Shannon-Boltzmann@Shannon--Boltzmann}% strictindex
+\index{entropy!Shannon}% strictindex
 
 \begin{defn}[Discrete Shannon--Boltzmann entropy]\label{def-discrete-shannon-boltzmann-entropy}
 \index{entropy!Shannon}% strictindex
-\index{entropy!Boltzmann}% strictindex
 	For a nonnegative matrix $\P$, its Shannon--Boltzmann entropy is
 	\[
 		\HD(\P) \eqdef -\sum_{i,j} \P_{i,j} \log(\P_{i,j}),
@@ -125,7 +124,7 @@ Figure~\ref{fig:sinkhorn-entropy-lp-geometry} visualizes this entropic path on a
 \small entropic path
 \end{tabular}
 \index{entropic!path}% strictindex
-\caption{\emph{Entropic regularization and slack barriers.} The first row shows the penalized objective $\dotp{c}{p}+\epsilon\sum_i p_i(\log p_i-1)$ on the three-state probability simplex $\{p\in\RR_+^3:\sum_{i=1}^3p_i=1\}$, embedded in $\RR^3$ and visualized as a triangle; color and level sets represent the regularized functional itself, not only the linear part. The second row shows the analogous entropy-on-slacks objective $\ell^\top z+\epsilon H(b-Az)$ on a two-dimensional polyhedron $Az\leq b$, with $H(s)=\sum_i s_i(\log s_i-1)$. Large $\epsilon$ selects an interior reference point, while small $\epsilon$ moves the minimizer toward a low-cost face.}
+\caption{\emph{Entropic regularization and slack barriers.} The first row shows the penalized objective $\dotp{c}{p}+\epsilon\sum_i p_i(\log p_i-1)$ on the three-state probability simplex $\{p\in\RR_+^3:\sum_{i=1}^3p_i=1\}$, embedded in $\RR^3$ and visualized as a triangle; color and level sets represent the full regularized functional, including the entropy term. The second row shows the analogous entropy-on-slacks objective $\ell^\top z+\epsilon H(b-Az)$ on a two-dimensional polyhedron $Az\leq b$, with $H(s)=\sum_i s_i(\log s_i-1)$. Large $\epsilon$ selects an interior reference point, while small $\epsilon$ moves the minimizer toward a low-cost face.}
 \index{entropic!regularization}% strictindex
 \index{probability simplex}% strictindex
 \label{fig:sinkhorn-entropy-lp-geometry}
@@ -164,6 +163,7 @@ The underlying matrix-scaling iteration has a long history, including iterative 
 The following proposition shows that the solution of~\eqref{eq-regularized-discr} has a specific form. The parameterization is essentially dual: a coupling has $nm$ entries and $n+m-1$ independent marginal constraints, whereas the two scaling vectors use $n+m$ variables modulo one multiplicative gauge.
 
 \begin{prop}[Scaling form of entropic OT]\label{prop-regularized-primal}
+\index{Gibbs!kernel}% strictindex
 \index{scaling!form}% strictindex
 \index{entropic!OT}% strictindex
 $\P$ is the unique solution to~\eqref{eq-regularized-discr} if and only if there exists $(\uD,\vD) \in \RR_+^n \times \RR_+^m$ such that
@@ -180,7 +180,7 @@ and $\P \in \CouplingsD(\a,\b)$.
 
 	We can thus ignore the positivity constraint when introducing two dual variables $\fD\in\RR^n,\gD\in\RR^m$ for each marginal constraint so that the Lagrangian of~\eqref{eq-regularized-discr} reads
 \index{marginal!constraint}% strictindex
-	\eq{\label{eq-sinkhorn-lagrangian}
+	\eq{\OTedition{\label{eq-sinkhorn-lagrangian}}{}
 		\Lag(\P,\fD,\gD)=
 		\dotp{\P}{\C}
 		+\epsilon\sum_{i,j}\P_{i,j}\log(\P_{i,j})
@@ -234,6 +234,9 @@ Sinkhorn's algorithm solves the two equations alternately: it first updates $\uD
 initialized with any positive vector, for instance $\init{\vD}=\ones_m$. Division is entrywise. Different initializations may select different representatives of the same scaling class, because $(\lambda\uD,\vD/\lambda)$ yields the same coupling for every $\lambda>0$.
 %
 The alternating normalization can be read directly on the coupling matrix: a row update enforces the source marginal and generally perturbs the target marginal, while the next column update does the converse.
+\ifOTfull\else
+We count individual normalizations for the matrices and complete cycles for the scalings. Thus $\P^{(2\ell+1)}$ uses $(\itt{\uD},\it{\vD})$ in~\eqref{eq-scaling-form}, and $\P^{(2\ell+2)}$ uses $(\itt{\uD},\itt{\vD})$.
+\fi
 
 \begin{alg}[Sinkhorn scaling]\label{alg:sinkhorn-scaling}
 \textbf{Input:} Positive weights $\a,\b$, cost matrix $\C$, regularization $\epsilon>0$, tolerance $\mathrm{tol}$, iteration budget $L\geq1$.
@@ -277,8 +280,7 @@ Figure~\ref{fig:sinkhorn-marginal-errors} exposes the alternating feasibility me
 \small column 2
 \end{tabular}
 \caption{\emph{Marginal constraints during Sinkhorn scaling on a twelve-bin one-dimensional problem.} Violet circles represent the current coupling matrix, framed by the thin black box; the red source marginal is displayed on the left and the blue target marginal below the matrix. Hollow side circles show the prescribed marginals, while filled circles show the current marginals. Row normalizations align the red marginal and leave a blue defect; column normalizations align the blue marginal and leave a red defect.}
-\index{row normalization}% strictindex
-\index{column normalization}% strictindex
+\index{row and column scaling}% strictindex
 \index{Sinkhorn!scaling}% strictindex
 \index{marginal!constraint}% strictindex
 \label{fig:sinkhorn-marginal-errors}
@@ -296,19 +298,19 @@ Figure~\ref{fig:sinkhorn-continuous-marginal-scaling} shows the same alternating
 \includegraphics[width=.22\linewidth]{figures/sinkhorn-continuous-marginal-scaling/column-12.pdf} \\[-.1em]
 \small initial $K$ &
 \small after one row scaling &
-\index{scaling!row}% strictindex
+\index{row and column scaling}% strictindex
 \small after one column scaling &
-\index{scaling!column}% strictindex
+\index{row and column scaling}% strictindex
 \small after 12 cycles
 \end{tabular}
-\caption{\emph{Dense Sinkhorn scaling for one-dimensional Gaussian-mixture marginals.} The grayscale matrix is the current coupling, with a thin box delimiting only the matrix and not the side marginal plots. The red and blue side curves are the prescribed source and target marginals, while the violet side curves are the current row and column sums. A row scaling makes the violet curve coincide with the red source marginal, a column scaling makes it coincide with the blue target marginal, and the alternation rapidly stabilizes both sides.}
+\caption{\emph{Dense Sinkhorn scaling for one-dimensional Gaussian-mixture marginals.} The grayscale matrix is the current coupling, with a thin box around the matrix and the marginal plots outside it. The red and blue side curves are the prescribed source and target marginals, while the violet side curves are the current row and column sums. A row scaling makes the violet curve coincide with the red source marginal, a column scaling makes it coincide with the blue target marginal, and the alternation rapidly stabilizes both sides.}
 \index{Sinkhorn!scaling}% strictindex
 \index{Gaussian!mixture}% strictindex
 \label{fig:sinkhorn-continuous-marginal-scaling}
 \end{figure}
 
 After convergence, the regularization strength controls how much of the Gibbs kernel remains visible in the optimal plan. Small $\epsilon$ produces a concentrated transport band, while larger $\epsilon$ spreads the same marginals into a smoother coupling.
-\index{optimal coupling}% strictindex
+\index{optimal coupling!entropic}% strictindex
 \index{Gibbs!kernel}% strictindex
 
 Figure~\ref{fig:sinkhorn-coupling-iterations} compares these converged plans at four temperatures while keeping both marginals fixed.
@@ -327,11 +329,11 @@ Figure~\ref{fig:sinkhorn-coupling-iterations} compares these converged plans at 
 \end{tabular}
 \caption{\emph{Final Sinkhorn couplings for the same one-dimensional Gaussian-mixture marginals and four regularization strengths.} Each boxed matrix is the converged solution of the KL-regularized problem and uses a common grayscale normalization; the side curves display the fixed source and target marginals. Decreasing $\epsilon$ sharpens the plan toward an optimal-transport graph, whereas increasing $\epsilon$ keeps more of the diffuse product-measure structure.}
 \index{Gaussian!mixture}% strictindex
-\index{product!measure}% strictindex
+\index{measure!product}% strictindex
 \label{fig:sinkhorn-coupling-iterations}
 \end{figure}
 
-Chapter~\ref{sec-entropic-convergence} gives the formal convergence analysis. Before that, Figure~\ref{fig:sinkhorn-potentials-iterations} tracks the same Sinkhorn scaling in dual variables. The logarithmic row and column scalings, normalized to fix their additive gauge, rapidly settle to stable Kantorovich--Sinkhorn potentials.
+Chapter~\ref{sec-entropic-convergence} gives the formal convergence analysis. Before that, Figure~\ref{fig:sinkhorn-potentials-iterations} tracks the same Sinkhorn scaling in dual variables. For positive weights, the potentials for the KL-normalized problem~\eqref{eq-regularized-discr-rescaled} introduced below are $\fD_i=\epsilon\log(\uD_i/\a_i)$ and $\gD_j=\epsilon\log(\vD_j/\b_j)$, as derived in~\eqref{eq-entropy-pd}. After fixing their additive gauge, these logarithmic scalings rapidly settle to stable Kantorovich--Sinkhorn potentials.
 \index{dual!potential}% strictindex
 
 \begin{figure}[ht]
@@ -392,6 +394,8 @@ The second crucial aspect of Sinkhorn is that matrix-vector multiplication strea
 \index{cost!matrix}% strictindex
 
 \begin{rem}[Separable Gaussian kernels on grids]\label{rem-sinkhorn-separable-gaussian}
+\index{Gaussian!convolution}% strictindex
+\index{convolution!Gaussian}% strictindex
 \index{kernel!Gaussian}% strictindex
 	When the samples lie on a Cartesian grid and $c(x,y)=\norm{x-y}^2$, the Gibbs kernel is Gaussian and factorizes along coordinates. If the grid has $q$ points per axis in dimension $d$, so that $N=q^d$ grid points are used, then
 \index{Gibbs!kernel}% strictindex
@@ -417,7 +421,7 @@ The second crucial aspect of Sinkhorn is that matrix-vector multiplication strea
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
 
 The KL formulation identifies Sinkhorn as a projection method. It also prepares the continuous and unbalanced settings, where a reference measure is essential.
-\index{reference!measure}% strictindex
+\index{measure!reference}% strictindex
 
 \paragraph{Relative entropy.}
 A convenient tool to reformulate and ``normalize'' this discrete entropy is relative entropy. It is the finite-dimensional divergence that turns entropy regularization into a projection problem and admits a direct measure-theoretic extension.
@@ -443,7 +447,7 @@ For the reference matrix $\Q=\ones_{n \times m}$, one has
 On fixed-mass couplings the last two terms are constant, so KL regularization with reference $\ones_{n\times m}$ is equivalent to subtracting Shannon--Boltzmann entropy.
 $\KLD$ is a particular instance of both a $\phi$-divergence (as defined in Section~\ref{sec-phi-div}) and a Bregman divergence; up to standard affine rescalings, it is the canonical overlap between these two families. This special property is at the heart of the fact that this regularization leads to elegant algorithms and a tractable mathematical analysis.
 \index{Bregman!divergence}% strictindex
-\index{phi-divergence}% strictindex
+\index{phi-divergence@$\phi$-divergence}% strictindex
 
 \begin{prop}[Non-negativity and definiteness of relative entropy]\label{prop-kl-distance-like}
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
@@ -474,7 +478,7 @@ More generally, for any convex $\psi$ such that $\psi(1)=0$, Jensen's inequality
 
 \paragraph{KL reformulation of regularized OT.}
 Choosing the tensor product $\a \otimes \b = (\a_i \b_j)_{i,j}$ as reference measure leads to the normalized problem
-\index{reference!measure}% strictindex
+\index{measure!reference}% strictindex
 \eql{\label{eq-regularized-discr-rescaled}
 	\umin{\P \in \CouplingsD(\a,\b)}
 		\dotp{\P}{\C} + \epsilon \KLD(\P|\a \otimes \b).
@@ -501,13 +505,15 @@ $\P\in\CouplingsD(\a,\b)$,
 }
 Consequently, entropic OT is the generalized-KL projection of the tilted Gibbs reference
 $(\a\otimes\b)\odot e^{-\C/\epsilon}$ onto the transport polytope. Section~\ref{sec-convergence-init} develops this interpretation and shows that the two Sinkhorn half-steps are precisely the KL projections onto the row- and column-marginal constraint sets.
-This normalization will matter again for unbalanced OT, where changing the reference measure is no longer merely a harmless notational choice.
+This normalization will matter again for unbalanced OT, where changing the reference measure can change the optimizer.
 \index{unbalanced!OT}% strictindex
 
 More generally, for balanced OT with fixed positive marginals, changing the tensor-product reference only adds a constant to the objective, as shown in the following proposition.
 
 \begin{prop}[Reference measure shift for KL]\label{prop-kl-shift}
-\index{reference!measure}% strictindex
+\index{relative entropy}% strictindex
+\index{Kullback-Leibler@Kullback--Leibler!reference measure}% strictindex
+\index{measure!reference}% strictindex
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
 	After removing zero-mass rows and columns, assume that $\a,\a'\in\simplex_n$ and $\b,\b'\in\simplex_m$ have positive entries. For every $\P \in \CouplingsD(\a,\b)$, one has
 \eq{
@@ -516,7 +522,7 @@ More generally, for balanced OT with fixed positive marginals, changing the tens
 }
 Consequently, for fixed positive marginals, changing the positive tensor-product reference measure only adds a constant on the transport polytope. In particular,~\eqref{eq-regularized-discr-rescaled} and~\eqref{eq-regularized-discr} have the same unique minimizer.
 \index{transportation polytope}% strictindex
-\index{reference!measure}% strictindex
+\index{measure!reference}% strictindex
 \end{prop}
 
 \begin{proof}
@@ -537,8 +543,8 @@ Expanding the logarithm and using the marginal constraints gives
 \end{proof}
 
 The tensor-product reference is nevertheless useful when supports vary, because it makes explicit which entries are allowed to vanish. It is also the normalization that passes cleanly to the continuous formulation below, where the reference measure is $\al\otimes\be$ rather than an ambient Lebesgue measure.
-\index{Lebesgue measure}% strictindex
-\index{reference!measure}% strictindex
+\index{measure!Lebesgue}% strictindex
+\index{measure!reference}% strictindex
 
 Figure~\ref{fig:sinkhorn-dual-potentials-epsilon} shows how the corresponding KL-normalized dual potentials deform with temperature, from nearly hard Kantorovich potentials to smoother log-sum-exp profiles.
 
@@ -557,7 +563,7 @@ Figure~\ref{fig:sinkhorn-dual-potentials-epsilon} shows how the corresponding KL
 \index{Gaussian!mixture}% strictindex
 \index{log-sum-exp}% strictindex
 \index{dual!potential}% strictindex
-\index{c-transform}% strictindex
+\index{c-transform@$c$-transform}% strictindex
 \label{fig:sinkhorn-dual-potentials-epsilon}
 \end{figure}
 
@@ -624,10 +630,11 @@ The continuous formulation replaces matrices by measures and discrete KL by rela
 The only structural change from the discrete problem is that matrix entries are replaced by densities with respect to a reference product measure. This keeps the marginal constraints unchanged while turning the entropy into a relative entropy.
 
 One can consider arbitrary measures by replacing the discrete entropy with relative entropy with respect to the product measure $\d\al\otimes\d\be(x,y) \eqdef \d\al(x)\d\be(y)$.
-\index{product!measure}% strictindex
+\index{measure!product}% strictindex
 The measure-theoretic definition is the exact analogue of Definition~\ref{def-discrete-relative-entropy}, with absolute continuity replacing the entrywise support condition.
 
 \begin{defn}[Relative entropy of measures]\label{def-measure-relative-entropy}
+\index{relative entropy}% strictindex
 \index{Kullback-Leibler@Kullback--Leibler!divergence}% strictindex
 	For finite nonnegative measures $\pi$ and $\xi$ on $\Xx\times\Yy$, the relative entropy is
 	\eql{\label{eq-defn-rel-entropy}
@@ -640,6 +647,7 @@ The measure-theoretic definition is the exact analogue of Definition~\ref{def-di
 
 This relative entropy yields the continuous counterpart of Definition~\ref{def-discrete-entropic-ot}.
 \begin{defn}[Continuous entropic optimal transport]\label{def-continuous-entropic-ot}
+\index{relative entropy}% strictindex
 \index{entropic!OT!continuous}% strictindex
 For $\epsilon>0$, define
 \eql{\label{eq-entropic-generic}
@@ -660,6 +668,7 @@ The dynamic counterpart of~\eqref{eq-entropic-generic} is the path-space Schr\"o
 The KL penalty has a simple statistical meaning: it measures how much dependence the coupling creates between its two marginals.
 
 \begin{defn}[Mutual information]\label{def-mutual-information}
+\index{coupling!product}% strictindex
 \index{mutual information}% strictindex
 	If $(X,Y)\sim\pi$ have marginals $X\sim\al$ and $Y\sim\be$, the mutual information of the pair is
 	\[
@@ -724,6 +733,7 @@ Given $v^{(\ell)}$, the first update produces an intermediate coupling with $\Xx
 
 Absorbing the marginal weights into the scalings recovers the discrete algorithm.
 \begin{example}[Discrete Sinkhorn iteration]
+\index{Sinkhorn!iteration}% strictindex
 For discrete measures, setting $\uD_i=\a_i u(x_i)$ and $\vD_j=\b_j v(y_j)$ gives
 \(
 	\P_{i,j}=\a_i\b_j u(x_i)\K_{i,j}v(y_j)=\uD_i\K_{i,j}\vD_j
@@ -737,8 +747,10 @@ The logarithmic interpretation of the continuous iteration as dual block ascent 
 There is one useful situation in which no iteration is required: choose the target by applying the normalized Gibbs kernel itself to the source.
 
 \begin{prop}[Closed-form Gibbs coupling]\label{prop-sinkhorn-gibbs-pushforward}
+\index{Markov!kernel}% strictindex
+\index{Gibbs!coupling}% strictindex
 \index{Sinkhorn!closed-form coupling}% strictindex
-\index{Gibbs!kernel!push-forward}% strictindex
+\index{Gibbs!kernel push-forward}% strictindex
 Let $\be_0$ be a sigma-finite reference measure on $\Yy$ and suppose that
 \[
 	Z_\epsilon(x)\eqdef\int_\Yy k_\epsilon(x,y)\d\be_0(y)
@@ -819,6 +831,7 @@ for independent $X\sim\al$ and $G\sim\Gaussian(0,\Id)$. Time-indexed Gaussian bl
 The continuous problem has the same qualitative temperature limits as Proposition~\ref{prop-convergence-eps}, but one must be more careful about the zero-temperature selection. In finite dimension an exact optimal plan has finite entropy whenever its support is contained in the support of $\a\otimes\b$. For smooth quadratic transport, by contrast, the optimal Monge plan is typically singular with respect to $\al\otimes\be$, so the robust statement is weak convergence of minimizers rather than entropy selection on the exact optimal face. The following statement is the usual $\Gamma$-convergence mechanism for entropic OT~\cite{leonard2012schrodinger,2017-carlier-SIMA}; the density hypothesis below is a convenient way to isolate the only approximation point needed in the proof.
 
 \begin{prop}[Convergence with $\epsilon$ for measures]\label{prop-continuous-convergence-epsilon}
+\index{weak convergence}% strictindex
 \index{entropic!OT}% strictindex
 \index{Gamma convergence}% strictindex
 	Let $\Xx,\Yy$ be compact metric spaces, let $c\in\Cc(\Xx\times\Yy)$, and let $\al\in\Pp(\Xx)$, $\be\in\Pp(\Yy)$. Assume that finite-entropy couplings are dense in $\Couplings(\al,\be)$ for weak convergence with convergence of the cost integral. For $\epsilon>0$, let $\pi_\epsilon$ be a minimizer of~\eqref{eq-entropic-generic}. Then
@@ -863,6 +876,8 @@ The continuous problem has the same qualitative temperature limits as Propositio
 For the squared Euclidean ground cost, one can quantify this convergence by an explicit bias bound with a sharp leading coefficient. This is useful when using entropic Sinkhorn to approximate unregularized OT: it controls the regularization error separately from the numerical error of the iterations. Unlike the preceding compact-space argument, the bound requires only finite second moments, not densities or regularity of an optimal map.
 
 \begin{prop}[Explicit quadratic entropic bias]\label{prop-quadratic-entropic-bias-bound}
+\index{mutual information}% strictindex
+\index{entropic!bias!quadratic bound}% strictindex
 \index{entropic!bias}% strictindex
 Let $\al,\be\in\Pp_2(\RR^d)$ and $c(x,y)=\norm{x-y}^2$. Write $m_\al,m_\be$ for their means and set $\sigma_\al^2=\int\norm{x-m_\al}^2\d\al(x)$ and $\sigma_\be^2=\int\norm{y-m_\be}^2\d\be(y)$. Then, for every $\epsilon>0$,
 \eql{\label{eq-quadratic-entropic-bias-bound}
@@ -917,6 +932,7 @@ In particular, the bias is at most $\frac d2\epsilon\log(1/\epsilon)+O(\epsilon)
 When $\epsilon$ is large, the entropy dominates and the optimal plan is a small perturbation of the product coupling. The useful quantity is the component of the cost that cannot be absorbed into row and column potentials.
 
 \begin{prop}[Large-temperature expansion]\label{prop-large-epsilon-expansion}
+\index{entropic!large-temperature expansion}% strictindex
 \index{entropic!bias}% strictindex
 	Let $r=\al\otimes\be$ and assume $c\in L^\infty(r)$. Define the product averages
 	\[
@@ -1000,17 +1016,18 @@ When $\epsilon$ is large, the entropy dominates and the optimal plan is a small 
 
 \paragraph{Small-temperature expansion for smooth densities.}
 
-At the opposite end, entropic transport is a viscous perturbation of quadratic optimal transport. The expansion contains an $\epsilon\log\epsilon$ term coming from the Gaussian normalization of Brownian bridges, then an endpoint entropy correction, and finally a Fisher-information term integrated along the McCann interpolation. The following statement translates the small-noise expansion of the Schr\"odinger problem~\cite{ConfortiTamanini2021EntropicDerivative} to the present convention, where the static cost is $\norm{x-y}^2+\epsilon\KL(\cdot|\al\otimes\be)$. The same second-order term is the reason why Sinkhorn divergences cancel the leading entropic bias~\cite{ChizatRoussillonLegerVialardPeyre2020Sinkhorn}.
+At small temperatures, entropic transport is a viscous perturbation of quadratic OT. The following expansion translates the small-noise result for the Schr\"odinger problem~\cite{ConfortiTamanini2021EntropicDerivative} to the cost $\norm{x-y}^2$ with penalty $\epsilon\KL(\pi|\al\otimes\be)$. The Gaussian normalization term and the endpoint entropies cancel in the Sinkhorn divergence~\eqref{eq-sinkhorn-divergence} below. When the expansion applies to all three costs, the remaining bias is therefore $O(\epsilon^2)$~\cite{ChizatRoussillonLegerVialardPeyre2020Sinkhorn}.
 
 \begin{prop}[Small-temperature quadratic expansion]\label{prop-small-epsilon-expansion}
+\index{entropic!small-temperature expansion}% strictindex
 \index{Schrodinger@Schr\"odinger!problem}% strictindex
 \index{Fisher information}% strictindex
 	Let $\al=\density{\al}\,\d x$ and $\be=\density{\be}\,\d x$ be probability measures on $\RR^d$ with bounded compactly supported densities. Let $\al_t=\rho_t\,\d x$ be their quadratic displacement interpolation and assume
 	\[
 		\mathcal I_{\rm geo}(\al,\be)\eqdef
-		\int_0^1\int_{\RR^d} \norm{\nabla\log\rho_t(x)}^2\rho_t(x)\,\d x\,\d t<+\infty.
+		4\int_0^1\int_{\RR^d} \norm{\nabla\sqrt{\rho_t(x)}}^2\,\d x\,\d t<+\infty.
 	\]
-	For $c(x,y)=\norm{x-y}^2$, define
+	Here the gradient is weak, with infinite spatial integral if $\sqrt{\rho_t}\notin H^1(\RR^d)$. For smooth positive densities the spatial integrand, including the factor four, is $\rho_t\norm{\nabla\log\rho_t}^2$. For $c(x,y)=\norm{x-y}^2$, define
 	\[
 		\mathrm H(\al)\eqdef\int_{\RR^d}\density{\al}\log\density{\al}\,\d x,
 		\qquad
@@ -1032,7 +1049,7 @@ At the opposite end, entropic transport is a viscous perturbation of quadratic o
 		\qquad
 		g_\epsilon\longrightarrow g_0\quad\text{in }L^1(\be)
 	\]
-	as $\epsilon\downarrow0$~\cite{NutzWiesel2022EntropicPotentials}. If the potentials are chosen as their continuous soft $c$-transform representatives, this convergence is uniform on $\Supp(\al)$ and $\Supp(\be)$. Moreover, the scalar part of the first potential is fixed by
+	as $\epsilon\downarrow0$~\cite{NutzWiesel2022EntropicPotentials}. With continuous representatives given by the soft transforms for $\epsilon>0$ and the hard transforms at $\epsilon=0$, this convergence is uniform on $\supp(\al)$ and $\supp(\be)$. Moreover, the scalar part of the first potential is fixed by
 	\[
 		\int f_\epsilon\,\d\al
 		=
@@ -1045,7 +1062,7 @@ At the opposite end, entropic transport is a viscous perturbation of quadratic o
 \end{prop}
 
 \begin{proof}
-	For the Brownian reference with heat kernel variance $T$, the dynamic Schr\"odinger formulation gives
+	This proof uses the dynamic Schr\"odinger formulation developed later in Section~\ref{sec-path-space-schrodinger}. For a Brownian reference with heat kernel variance $T$, the expansion of Conforti and Tamanini gives
 	\[
 		T\mathscr C_T(\al,\be)
 		=
@@ -1078,23 +1095,24 @@ At the opposite end, entropic transport is a viscous perturbation of quadratic o
 		-2T\pa{\mathrm H(\al)+\mathrm H(\be)}
 		-dT\log(2\pi T),
 	\]
-	which is exactly the displayed expansion because $2T=\epsilon$. At a dual optimum the exponential penalty integrates to zero, so the gauge $\int g_\epsilon\d\be=0$ gives $\int f_\epsilon\d\al=\MK_{\norm{\cdot}^2}^\epsilon(\al,\be)$. This proves the displayed scalar expansion. The cited compactness result gives subsequential $L^1$ convergence of the normalized potentials toward Kantorovich potentials; uniqueness identifies every cluster point and hence gives convergence of the full family.
+	which is exactly the displayed expansion because $2T=\epsilon$. In the dual formula of Proposition~\ref{prop-continuous-entropic-duality} below, the exponential penalty integrates to zero at an optimum, so the gauge $\int g_\epsilon\d\be=0$ gives $\int f_\epsilon\d\al=\MK_{\norm{\cdot}^2}^\epsilon(\al,\be)$. This proves the displayed scalar expansion. The cited compactness result gives subsequential $L^1$ convergence of the normalized potentials toward Kantorovich potentials; uniqueness identifies every cluster point and hence gives convergence of the full family.
 
-	It remains to justify the uniform statement, which does not follow from the citation alone. On the two compact supports, the quadratic cost has a common modulus of continuity in either variable. The soft $c$-transform formula therefore gives, uniformly in $\epsilon$,
+	It remains to justify the uniform statement, which does not follow from the citation alone. On the two compact supports, the quadratic cost has a common modulus of continuity in either variable. The soft $c$-transform formula of Definition~\ref{def-continuous-soft-c-transform} below therefore gives, uniformly in $\epsilon$,
 	\[
 		\abs{f_\epsilon(x)-f_\epsilon(x')}
-		\leq\sup_{y\in\Supp(\be)}\abs{c(x,y)-c(x',y)},
+		\leq\sup_{y\in\supp(\be)}\abs{c(x,y)-c(x',y)},
 	\]
 	and the same estimate holds for $g_\epsilon$ and for the limiting hard $c$-transforms. Thus both families are equicontinuous. If uniform convergence failed, equicontinuity would produce a fixed neighborhood on which the discrepancy stays bounded away from zero. Every neighborhood of a point in the support has positive marginal mass, contradicting $L^1$ convergence. Hence the convergence is uniform on both supports.
 \end{proof}
 
-Under stronger uniform non-degeneracy and boundary assumptions, Laplace's method applied to the two soft $c$-transform equations also gives spatial order-$\epsilon$ corrections involving the endpoint densities and the Hessian of the contact phase. This is a formal refinement, not part of Proposition~\ref{prop-small-epsilon-expansion}.
+Under stronger uniform non-degeneracy and boundary assumptions, Laplace's method applied to the two soft $c$-transform equations also gives spatial order-$\epsilon$ corrections involving the endpoint densities and the Hessian of the contact phase. This formal refinement goes beyond Proposition~\ref{prop-small-epsilon-expansion}.
 
 \paragraph{Semi-relaxed problem.}\label{par-entropic-semi-relaxed}
-\index{semi-relaxed problem}% strictindex
+\index{entropic!OT!semi-relaxed}% strictindex
 Keeping only the source marginal removes the competition between sources for target mass: each source can choose its destination independently. In the entropic version, $\be$ remains a fixed reference measure, not a prescribed target marginal. For simplicity, let $\Xx,\Yy$ be Polish spaces, $\al,\be$ probability measures, and $c$ a bounded Borel cost.
 
 \begin{defn}[Entropic semi-relaxed transport]\label{def-entropic-semi-relaxed}
+\index{semi-relaxed problem!entropic}% strictindex
 With $P_\Xx(x,y)=x$, set $\Couplings_1(\al)\eqdef\{\pi\in\Pp(\Xx\times\Yy):(P_\Xx)_\sharp\pi=\al\}$. For $\epsilon>0$, define
 \eql{\label{eq-entropic-semi-relaxed}
     \MK_c^{\epsilon,\mathrm{sr}}(\al;\be)
@@ -1105,6 +1123,7 @@ With $P_\Xx(x,y)=x$, set $\Couplings_1(\al)\eqdef\{\pi\in\Pp(\Xx\times\Yy):(P_\X
 The solution is precisely the normalized Gibbs transition of Proposition~\ref{prop-sinkhorn-gibbs-pushforward}, now with $\be_0=\be$ and a free output marginal.
 
 \begin{prop}[Closed-form semi-relaxed transport]\label{prop-entropic-semi-relaxed}
+\index{Gibbs!conditional law}% strictindex
 Let $Z_\epsilon=\mathcal K_\epsilon 1$, using~\eqref{eq-continuous-sinkhorn-operators}. The unique minimizer and optimal value of~\eqref{eq-entropic-semi-relaxed} are
 \eql{\label{eq-entropic-semi-relaxed-closed}
     \frac{\d\pi_\epsilon}{\d(\al\otimes\be)}(x,y)
@@ -1154,14 +1173,14 @@ In the disintegration $\pi(\d x,\d y)=\al(\d x)\pi_x(\d y)$, optimality means th
 The connection with positive temperature requires attention to support. Under these same compactness and continuity assumptions,
 \eql{\label{eq-semi-relaxed-support-limit}
     \lim_{\epsilon\downarrow0}\MK_c^{\epsilon,\mathrm{sr}}(\al;\be)
-    =\int_\Xx\min_{y\in\Supp(\be)}c(x,y)\,\d\al(x).
+    =\int_\Xx\min_{y\in\supp(\be)}c(x,y)\,\d\al(x).
 }
-To see this, fix $x$ and write $m(x)=\min_{\Supp(\be)}c(x,\cdot)$. For $\delta>0$, the set $E_\delta(x)=\{y:c(x,y)\leq m(x)+\delta\}$ has positive $\be$-mass, and
+To see this, fix $x$ and write $m(x)=\min_{\supp(\be)}c(x,\cdot)$. For $\delta>0$, the set $E_\delta(x)=\{y:c(x,y)\leq m(x)+\delta\}$ has positive $\be$-mass, and
 \[
     m(x)\leq-\epsilon\log Z_\epsilon(x)
        \leq m(x)+\delta-\epsilon\log\be(E_\delta(x)).
 \]
-Letting $\epsilon\downarrow0$ and then $\delta\downarrow0$, followed by bounded convergence in $x$, proves~\eqref{eq-semi-relaxed-support-limit}. Thus full support of $\be$ recovers~\eqref{eq-unregularized-semi-relaxed}; otherwise the limit is the hard problem restricted to $\Supp(\be)$. Every weak cluster point of $\pi_\epsilon$ solves this restricted problem, since its cost is bounded between the hard value and the entropic value and $c$ is continuous. If its optimizer is unique, the whole family converges weakly.
+Letting $\epsilon\downarrow0$ and then $\delta\downarrow0$, followed by bounded convergence in $x$, proves~\eqref{eq-semi-relaxed-support-limit}. Thus full support of $\be$ recovers~\eqref{eq-unregularized-semi-relaxed}; otherwise the limit is the hard problem restricted to $\supp(\be)$. Every weak cluster point of $\pi_\epsilon$ solves this restricted problem, since its cost is bounded between the hard value and the entropic value and $c$ is continuous. If its optimizer is unique, the whole family converges weakly.
 
 For discrete inputs this limit also specifies how ties are resolved. With $J_i=\argmin_{j:\b_j>0}\C_{i,j}$,
 \[
@@ -1171,7 +1190,8 @@ For discrete inputs this limit also specifies how ties are resolved. With $J_i=\
 This follows by factoring the smallest allowed cost out of each row in~\eqref{eq-discrete-entropic-semi-relaxed}. The hard problem allows any distribution among tied minimizers; entropy selects their normalized reference weights. For a nonatomic reference, however, a minimizing set can have zero reference mass, so conditioning $\be$ on that set is not defined. A unique minimizing point then gives a Dirac conditional law in the weak limit: absolute continuity at positive temperature need not survive the limit.
 
 \begin{rem}[Support alone does not replace continuity]\label{rem-semi-relaxed-essential-infimum}
-For a bounded Borel cost, the same bounds prove convergence to $\int\operatorname*{ess\,inf}_{y\sim\be}c(x,y)\,\d\al(x)$, not necessarily to the minimum over $\Supp(\be)$. For example, let $\Xx$ be a singleton, $\Yy=[0,1]$, $\be$ uniform, and $c(0)=0$ while $c(y)=1$ for $y>0$. This cost is even lower semicontinuous and $\be$ has full support, yet the hard value is zero and the entropic value is one for every $\epsilon>0$. The isolated improvement at the reference-null point $0$ is invisible to every finite-KL plan.
+\index{semi-relaxed problem!support restriction}% strictindex
+For a bounded Borel cost, the same bounds prove convergence to $\int\operatorname*{ess\,inf}_{y\sim\be}c(x,y)\,\d\al(x)$, not necessarily to the minimum over $\supp(\be)$. For example, let $\Xx$ be a singleton, $\Yy=[0,1]$, $\be$ uniform, and $c(0)=0$ while $c(y)=1$ for $y>0$. This cost is even lower semicontinuous and $\be$ has full support, yet the hard value is zero and the entropic value is one for every $\epsilon>0$. The isolated improvement at the reference-null point $0$ is invisible to every finite-KL plan.
 \end{rem}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1181,7 +1201,7 @@ For a bounded Borel cost, the same bounds prove convergence to $\int\operatornam
 \index{Sinkhorn!dual}% strictindex
 
 The dual point of view replaces couplings by potentials and soft $c$-transforms. It is the right formulation for stabilized implementations and differentiation.
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 
 \paragraph{Discrete dual.}
 
@@ -1242,7 +1262,7 @@ We introduce Lagrange multipliers and consider
 \end{proof}
 
 \paragraph{Discrete soft $c$-transforms.}
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 
 Since the dual problem~\eqref{eq-dual-formulation} is smooth and concave, one can perform alternating block maximization. For a fixed $\gD$, maximizing with respect to $\fD$ leads to the following equation after zeroing the derivative with respect to $\fD$:
 \index{dual!problem}% strictindex
@@ -1258,9 +1278,9 @@ which leads to the explicit solution
 The log-sum-exp form is best read as a smoothed minimum. This gives the entropic analogue of the hard $c$-transform.
 
 \begin{defn}[Soft-min and discrete soft $c$-transform]\label{def-discrete-soft-c-transform}
-\index{soft!minimum}% strictindex
-\index{c-transform!soft}% strictindex
-\index{c-transform}% strictindex
+\index{soft minimum}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
+\index{c-transform@$c$-transform}% strictindex
 		For $h\in\RR^m$ and weights $\b\in\simplex_m$, the weighted soft-min at temperature $\epsilon>0$ is
 		\[
 			{\min}_{\b}^\epsilon(h) \eqdef -\epsilon \log \sum_j e^{-h_j/\epsilon} \b_j.
@@ -1272,13 +1292,17 @@ The log-sum-exp form is best read as a smoothed minimum. This gives the entropic
 		\gD_j = {\min}_{\a}^\epsilon( \C_{\cdot,j} - \fD ).
 	}
 \end{defn}
+\ifOTfull
 Exponentiating these iterations recovers exactly the Sinkhorn algorithm. These iterations, however, become unstable for small $\epsilon$. To apply the algorithm in this regime, one needs to stabilize it using the celebrated log-sum-exp trick. This follows from noticing that, similarly to the minimum operator, one has
+\else
+Starting from $\gD^{(0)}=0$, apply~\eqref{eq-discrete-soft-c-transforms} first to update $\fD$ and then to update $\gD$ using the new $\fD$. By~\eqref{eq-entropy-pd}, this is Sinkhorn scaling~\eqref{eq-sinkhorn} with $\vD^{(0)}=\b$. For small $\epsilon$, the log-sum-exp trick avoids overflow by shifting the arguments of the soft minimum:
+\fi
 \index{log-sum-exp}% strictindex
 \index{Sinkhorn!algorithm}% strictindex
 \eq{
 	{\min}_{\b}^\epsilon(h-\text{cst})={\min}_{\b}^\epsilon(h)-\text{cst}
 }
-and to replace the computation of ${\min}_{\b}^\epsilon(h)$ by its stabilized version (equal when using infinite precision computation) ${\min}_{\b}^\epsilon(h-\min(h)) + \min(h)$.
+\OTedition{and to replace the computation of ${\min}_{\b}^\epsilon(h)$ by its stabilized version (equal when using infinite precision computation) ${\min}_{\b}^\epsilon(h-\min(h)) + \min(h)$.}{Taking the shift to be $\min_j h_j$ makes every exponent nonpositive. Add the shift back after evaluating the soft minimum.}
 
 \begin{algH}[Log-domain Sinkhorn by soft transforms]\label{alg:log-domain-sinkhorn}
 \textbf{Input:} Positive weights $\a,\b$, cost matrix $\C$, regularization $\epsilon>0$, tolerance $\mathrm{tol}$, iteration budget $L\geq1$.
@@ -1326,25 +1350,26 @@ Figure~\ref{fig:sinkhorn-soft-c-transform-epsilon} visualizes the corresponding 
 \begin{tabular}{@{}cccc@{}}
 \small $\epsilon=.55$ & \small $\epsilon=.14$ & \small $\epsilon=.035$ & \small $\epsilon=0$ \\[-.15em]
 \includegraphics[width=.235\linewidth]{figures/sinkhorn-soft-c-transform-epsilon/eps-0p55.pdf} &
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \includegraphics[width=.235\linewidth]{figures/sinkhorn-soft-c-transform-epsilon/eps-0p14.pdf} &
-\index{c-transform}% strictindex
+\index{c-transform@$c$-transform}% strictindex
 \includegraphics[width=.235\linewidth]{figures/sinkhorn-soft-c-transform-epsilon/eps-0p035.pdf} &
 \includegraphics[width=.235\linewidth]{figures/sinkhorn-soft-c-transform-epsilon/hard.pdf}
 \end{tabular}
 \caption{\emph{Soft $c$-transforms for decreasing temperatures.} The hard transform is the lower envelope of shifted cost functions, while a positive $\epsilon$ replaces the pointwise minimum by a log-sum-exp soft minimum. As $\epsilon$ decreases, the soft transform sharpens and approaches the non-smooth hard envelope.}
 \index{log-sum-exp}% strictindex
-\index{c-transform!soft}% strictindex
-\index{soft!minimum}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
+\index{soft minimum}% strictindex
 \label{fig:sinkhorn-soft-c-transform-epsilon}
 \end{figure}
 
 \paragraph{Continuous dual and soft-transforms.}
 \index{continuous!dual}% strictindex
 
-The continuous dual formula is not a discretization heuristic: it follows from the same entropy conjugacy as its matrix counterpart, with the two marginal constraints represented by continuous potentials.
+The continuous dual formula follows directly from the same entropy conjugacy as its matrix counterpart, with the two marginal constraints represented by continuous potentials.
 
 \begin{prop}[Continuous entropic duality]\label{prop-continuous-entropic-duality}
+\index{dual!attainment}% strictindex
 \index{duality!entropic OT}% strictindex
 	Let $\Xx$ and $\Yy$ be compact metric spaces, let $\al\in\Pp(\Xx)$ and $\be\in\Pp(\Yy)$, and let $c\in\Cc(\Xx\times\Yy)$. For every $\epsilon>0$, the KL-regularized problem~\eqref{eq-entropic-generic} satisfies
 	\eql{\label{eq-dual-sinkh-cont}
@@ -1408,6 +1433,7 @@ The continuous dual formula is not a discretization heuristic: it follows from t
 	Integrating this identity yields $\Dd_\epsilon(f,g)$ and proves weak duality. Strong duality follows from Fenchel--Rockafellar entropy duality in the exponential Orlicz pair~\cite{leonard2012schrodinger,2017-carlier-SIMA}: the feasible density $r\equiv1$, corresponding to the product coupling $\xi$, is strictly positive and supplies the qualification point, while the boundedness of $c$ makes its objective finite. Because $c$ is continuous on the compact product, the dual supremum can be restricted to continuous potentials; equivalently, alternating soft $c$-transforms regularize bounded potentials into continuous ones without decreasing the dual value. This proves~\eqref{eq-dual-sinkh-cont}.
 
 	Finally, equality in the pointwise Fenchel inequality forces $r^\star(x,y)$ to be the unique minimizer of the scalar problem above. Its first-order condition is
+\index{Fenchel!inequality}% strictindex
 	\[
 		\epsilon\log r^\star(x,y)
 		{}+c(x,y)-f^\star(x)-g^\star(y)=0.
@@ -1420,7 +1446,8 @@ This is the smooth counterpart of the hard feasibility constraint $f\oplus g\leq
 The corresponding soft $c$-transforms are the exact block maximizers of this dual objective. They are the continuous log-integral counterparts of Definition~\ref{def-discrete-soft-c-transform}.
 
 \begin{defn}[Continuous soft $c$-transforms]\label{def-continuous-soft-c-transform}
-\index{c-transform!soft}% strictindex
+\index{soft minimum}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 	For $f\in\Cc(\Xx)$ and $g\in\Cc(\Yy)$, define
 	\begin{align}
 		f^{c,\epsilon}(y)
@@ -1440,7 +1467,7 @@ The corresponding soft $c$-transforms are the exact block maximizers of this dua
 	\end{align}
 \end{defn}
 In the case of discrete measures, these formulas reduce to~\eqref{eq-discrete-soft-c-transforms}. The same calculus also gives the entropic semi-discrete problem: when one measure is discrete, one alternates between a finite-dimensional potential and an integral soft transform, often estimated stochastically.
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \index{semi-discrete!OT}% strictindex
 
 \begin{prop}[Existence and uniqueness of entropic dual potentials]\label{prop-entropic-dual-potentials}
@@ -1455,7 +1482,7 @@ In the case of discrete measures, these formulas reduce to~\eqref{eq-discrete-so
 
 \begin{proof}
 	Normalize potentials by imposing $\int f\d\al=0$. Replacing any pair $(f,g)$ by the corresponding soft $c$-transforms does not decrease the dual objective, because each soft transform is the exact maximizer in one block variable. For transformed potentials, the oscillations are bounded by the oscillation of the cost:
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 	\(\norm{f}_V+\norm{g}_V \leq 2(\sup c-\inf c)\).
 	Moreover the modulus of continuity of the soft transforms is controlled by that of $c$; for instance
 	\[
@@ -1472,18 +1499,21 @@ In the case of discrete measures, these formulas reduce to~\eqref{eq-discrete-so
 \end{proof}
 
 \begin{rem}[Convexity properties of soft transforms]\label{rem-soft-transform-convexity}
-\index{c-transform!soft}% strictindex
-	The log-sum-exp part behaves like a smoothed maximum and preserves convexity. Since the soft transform takes the negative of this quantity after inserting the cost, it preserves the usual $c$-concavity structure. In particular, for the bilinear cost $c(x,y)=-\dotp{x}{y}$, the transform $f^{c,\epsilon}$ is concave for any $f$. Therefore, for the quadratic cost $c(x,y)=\norm{x-y}^2/2$, the optimal potentials have the form $f^\star(x)=\norm{x}^2/2-\phi^\star(x)$ and $g^\star(y)=\norm{y}^2/2-\psi^\star(y)$, where $\phi^\star$ and $\psi^\star$ are convex.
+\index{c-transform@$c$-transform!soft}% strictindex
+For $c(x,y)=-\dotp{x}{y}$, the soft transform is concave in $y$ wherever finite: H\"older's inequality makes the log-partition function convex. For $c(x,y)=\norm{x-y}^2/2$, expanding the square therefore gives $f_\epsilon(x)=\norm{x}^2/2-\phi_\epsilon(x)$ and $g_\epsilon(y)=\norm{y}^2/2-\psi_\epsilon(y)$ for convex $\phi_\epsilon,\psi_\epsilon$, using the soft-transform representatives.
+
+This does not imply $c$-concavity in the sense of Definition~\ref{def-c-concave-functions} on arbitrary domains. Take $c(x,y)=-xy$, $\al$ uniform on $\{-1,1\}$, $y\in[-1,1]$ and $f=0$. The soft transform $-\epsilon\log\cosh(y/\epsilon)$ is strictly concave, whereas every finite hard transform is the minimum of at most two affine functions.
 \index{log-sum-exp}% strictindex
 \index{quadratic!cost}% strictindex
-\index{c-concavity}% strictindex
+\index{c-concavity@$c$-concavity}% strictindex
 \end{rem}
 
 \paragraph{Dual Sinkhorn for general measures.}\label{par-continuous-dual-sinkhorn}
+\index{Sinkhorn!potential}% strictindex
 \index{Sinkhorn!continuous dual iteration}% strictindex
 \index{dual!block maximization}% strictindex
 
-The soft transforms are not only regularized analogues of hard $c$-transforms: they are the exact block-maximization steps of the continuous dual objective~\eqref{eq-dual-sinkhorn-objective}. Indeed, for fixed $g$ and a perturbation $h\in\Cc(\Xx)$,
+The soft transforms, regularized analogues of hard $c$-transforms, are the exact block-maximization steps of the continuous dual objective~\eqref{eq-dual-sinkhorn-objective}. Indeed, for fixed $g$ and a perturbation $h\in\Cc(\Xx)$,
 \eq{
 	\left.\frac{\d}{\d s}\Dd_\epsilon(f+s h,g)\right|_{s=0}
 	=
@@ -1519,9 +1549,9 @@ Thus the coupling density reconstructed from the current potentials is
 with respect to $\al\otimes\be$, exactly as in the scaling law~\eqref{eq-continuous-sinkhorn-scaling}. At a fixed point, its two marginals are $\al$ and $\be$; equivalently, the potentials jointly maximize the continuous dual.
 
 \paragraph{Neural dual solvers.}
-\index{neural!dual solver}% strictindex
-\index{neural!Sinkhorn solver}% strictindex
-\index{input-convex neural network}% strictindex
+\index{neural network!dual solver}% strictindex
+\index{Sinkhorn!neural solver}% strictindex
+\index{neural network!input-convex}% strictindex
 \index{convex!neural network}% strictindex
 The convex-potential structure of the preceding remark suggests a sample-based alternative to evaluating soft transforms on a grid or on all pairs of samples. For the bilinear cost \(c(x,y)=-\dotp{x}{y}\), the signs of the dual potentials are convex: writing \(\Phi=-f\) and \(\Psi=-g\), the zero-temperature constraint \(f(x)+g(y)\leq-\dotp{x}{y}\) becomes the Fenchel-type inequality
 \[
@@ -1530,22 +1560,22 @@ The convex-potential structure of the preceding remark suggests a sample-based a
 For the quadratic cost this is the same statement after subtracting the quadratic terms, as in Remark~\ref{rem-soft-transform-convexity}. One can therefore maximize the continuous dual~\eqref{eq-dual-sinkhorn-objective} over parameterized convex potentials, estimating the integrals by stochastic samples.
 
 A useful parameterization is given by input-convex neural networks (ICNNs)~\cite{amos2017input,makkuva2020optimal}. The construction mirrors elementary closure rules for convex functions: nonnegative linear combinations preserve convexity, composition with a convex nondecreasing scalar nonlinearity preserves convexity, and the ReLU \(r\mapsto\max(r,0)\) is both convex and nondecreasing. Thus a feed-forward network with nonnegative hidden-to-hidden weights and affine skip connections from the input defines a convex function of its input. This gives a flexible cone of convex trial potentials, although the finite-dimensional optimization over the network weights is not a convex optimization problem. Universal-approximation statements must also be read with this distinction in mind: max-affine functions are dense among continuous convex functions on compact convex sets, and ICNN-type architectures are designed to inherit this approximation principle. General ReLU universal approximation results, such as the width \(d+1\) theorem on compact subsets of \(\RR^d\)~\cite{hanin2019universal}, provide useful background but do not by themselves enforce convexity. In practice, neural dual solvers trade exact Sinkhorn scaling for amortized stochastic optimization of the dual potentials.
-\index{neural!dual solver}% strictindex
-\index{Fenchel inequality}% strictindex
-\index{input-convex neural network}% strictindex
+\index{neural network!dual solver}% strictindex
+\index{Fenchel!inequality}% strictindex
+\index{neural network!input-convex}% strictindex
 \index{convex!potential}% strictindex
 
 \begin{rem}[Gaussian marginals]\label{rem-sinkhorn-gaussian-marginals}
 \index{Gaussian!marginals}% strictindex
 	For $c(x,y)=\norm{x-y}^2$ and Gaussian marginals, the soft transforms preserve quadratic functions, because products and convolutions of Gaussian functions remain Gaussian. Hence optimal entropic potentials are quadratic and the optimal entropic coupling is Gaussian. Section~\ref{sec-gaussian-sinkhorn} makes this finite-dimensional closure explicit.
 \index{entropic!potential}% strictindex
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \end{rem}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Marginal-Dependent Problems}
-\index{marginal-dependent problem}% strictindex
+\index{entropic!OT!marginal-dependent}% strictindex
 \label{sec-sinkhorn-marginal-dependent}
 \index{Sinkhorn!generalized}% strictindex
 
@@ -1555,7 +1585,7 @@ The balanced Sinkhorn problem fixes both marginals exactly. Many nearby models i
 \index{unbalanced!OT}% strictindex
 
 Let $\mathcal F$ and $\mathcal G$ be proper convex lower semicontinuous functionals on finite nonnegative measures on $\Xx$ and $\Yy$. The unregularized marginal-dependent transport problem is
-\index{marginal-dependent problem}% strictindex
+\index{entropic!OT!marginal-dependent}% strictindex
 \begin{equation}\label{eq-marginal-dependent-unregularized-cont}
 	\inf_{\pi\in\Mm_+(\Xx\times\Yy)}
 	\int c(x,y)\d\pi(x,y)
@@ -1621,7 +1651,7 @@ Equivalently, if $\K_{i,j}=a_i b_j e^{-\C_{i,j}/\epsilon}$, the terms involving 
 \index{Kullback-Leibler@Kullback--Leibler!projection}% strictindex
 
 \begin{prop}[Dual and scaling for marginal penalties]\label{prop-marginal-dependent-dual-scaling}
-\index{marginal-dependent problem}% strictindex
+\index{entropic!OT!marginal-dependent}% strictindex
 Assume $a_i,b_j>0$, $\epsilon>0$, that $\C$ has finite entries, and that $\mathsf F,\mathsf G$ are proper lower-semicontinuous convex functions. Assume also a Fenchel qualification condition, for instance the existence of a matrix $\P>0$ such that $\P\ones_m$ and $\transp{\P}\ones_n$ belong to the relative interiors of $\dom(\mathsf F)$ and $\dom(\mathsf G)$. The Fenchel dual of~\eqref{eq-marginal-dependent-discrete} is
 \begin{equation}\label{eq-marginal-dependent-dual}
 	\sup_{\fD\in\RR^n,\gD\in\RR^m}
@@ -1677,7 +1707,7 @@ Introduce independent variables $r$ and $s$ for the two marginals and use dual v
 	\dotp{\fD\oplus\gD}{\P}.
 \]
 Minimizing over $r$ and $s$ gives $-\mathsf F^*(-\fD)$ and $-\mathsf G^*(-\gD)$. For each scalar entry, the convex conjugate of $p\mapsto \C_{i,j}p+\epsilon(p\log(p/(a_i b_j))-p+a_i b_j)$ is $q\mapsto \epsilon a_i b_j(e^{(q-\C_{i,j})/\epsilon}-1)$. Minimizing over $\P$ with $q=\fD_i+\gD_j$ gives~\eqref{eq-marginal-dependent-dual}.
-\index{marginal-dependent problem}% strictindex
+\index{entropic!OT!marginal-dependent}% strictindex
 
 For the scaling form, fix $\vD>0$, set $\widetilde{\K}=\K\diag(\vD)$ and $z=\widetilde{\K}\ones_m=\K\vD$. Updating the row scaling means looking for $\P=\diag(\uD)\widetilde{\K}$, so its row marginal is $r=\P\ones_m=\uD\odot z$. The row-wise chain rule gives
 \[
@@ -1691,13 +1721,13 @@ Thus exact optimization of this block is equivalent to minimizing $\mathsf F(r)+
 
 	The KL term is strictly convex and superlinear for $z>0$. Together with proper lower semicontinuity and convexity of $\mathsf F$, this gives existence and uniqueness of the row proximal minimizer. It remains to justify positivity. Since $\C$ is finite and the current scalings are positive, $z>0$. Let $\bar r>0$ belong to $\dom(\mathsf F)$, as supplied by strict feasibility. If a proximal minimizer $r$ had a zero coordinate, then along $r_t=(1-t)r+t\bar r$ convexity bounds the change of $\mathsf F$ by $O(t)$, whereas the corresponding KL term contains $t\bar r_i\log t$. This negative $t\log(1/t)$ variation dominates all $O(t)$ terms and contradicts minimality. Thus $r>0$; the same argument applies to the column block.
 \end{proof}
-\index{Fenchel duality}% strictindex
+\index{Fenchel!duality}% strictindex
 \index{Sinkhorn!dual}% strictindex
-\index{Kullback-Leibler@Kullback--Leibler!proximal map}% strictindex
+\index{Kullback-Leibler@Kullback--Leibler!proximal operator}% strictindex
 \index{dual!ascent}% strictindex
 \index{multiplicative scaling}% strictindex
 
-When $\mathsf F=\iota_{\{\a\}}$ and $\mathsf G=\iota_{\{\b\}}$, the first two dual terms are $\dotp{\fD}{\a}+\dotp{\gD}{\b}$, and one recovers the usual entropic dual~\eqref{eq-dual-sinkhorn-objective}. The classical Sinkhorn update is the special case in which the KL proximal maps return the prescribed marginals $\a$ and $\b$.
+\OTedition{}{Starting with $\vD=\ones_m$, alternate the row and column updates, using the new $\uD$ immediately in the column update. }When $\mathsf F=\iota_{\{\a\}}$ and $\mathsf G=\iota_{\{\b\}}$, the first two dual terms are $\dotp{\fD}{\a}+\dotp{\gD}{\b}$, and one recovers the usual entropic dual~\eqref{eq-dual-sinkhorn-objective}. The classical Sinkhorn update is the special case in which the KL proximal maps return the prescribed marginals $\a$ and $\b$.
 
 \begin{alg}[Generalized Sinkhorn for marginal penalties]\label{alg-generalized-sinkhorn-marginal-penalties}
 \index{Sinkhorn!generalized}% strictindex
@@ -1735,7 +1765,6 @@ When $\mathsf F=\iota_{\{\a\}}$ and $\mathsf G=\iota_{\{\b\}}$, the first two du
 
 The usefulness of this formulation is that many KL-proximal maps are explicit.
 \index{Kullback-Leibler@Kullback--Leibler!proximal operator}% strictindex
-\index{Kullback-Leibler@Kullback--Leibler!proximal map}% strictindex
 \begin{itemize}
 	\item \textbf{Hard marginal constraint.} If $\mathsf F=\iota_{\{\a\}}$, then $\prox_{\mathsf F/\epsilon}^{\KLD}(z)=\a$.
 	\item \textbf{KL marginal relaxation.} If $\mathsf F(r)=\tau\KLD(r|\a)$ with $\tau>0$, then, coordinatewise,
@@ -1765,7 +1794,7 @@ These examples explain why generalized Sinkhorn algorithms remain practical: the
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Heat Kernels and Hopf--Cole Transforms}
-\index{heat kernel}% strictindex
+\index{heat!kernel}% strictindex
 \index{Hopf-Cole@Hopf--Cole transform}% strictindex
 \index{geodesics in heat}% strictindex
 \label{sec-sinkhorn-heat-hopf-cole}
@@ -1773,11 +1802,13 @@ These examples explain why generalized Sinkhorn algorithms remain practical: the
 The Gaussian kernel used by Sinkhorn is also the Euclidean heat kernel. This viewpoint clarifies when entropic OT admits fast grid and surface implementations, and it places soft minima and Hopf--Cole transforms in the same heat-kernel calculus.
 
 \paragraph{Geodesics in heat.}
+\index{geodesic!distance}% strictindex
+\index{Gibbs!kernel}% strictindex
 \index{Varadhan formula}% strictindex
 \index{Laplace-Beltrami@Laplace--Beltrami operator}% strictindex
 
 On $\RR^d$, the heat kernel for $\partial_t u=\Delta u$ is
-\index{heat kernel}% strictindex
+\index{heat!kernel}% strictindex
 \[
 	h_t(x,y)=(4\pi t)^{-d/2}\exp\!\left(-\frac{\norm{x-y}^2}{4t}\right).
 \]
@@ -1788,7 +1819,7 @@ For the quadratic cost $c(x,y)=\norm{x-y}^2$, the Gibbs kernel used by Sinkhorn 
 	=
 	(\pi\epsilon)^{d/2}h_{\epsilon/4}(x,y).
 }
-The scalar factor is absorbed by the Sinkhorn scalings and therefore does not change the optimal coupling. On a Riemannian manifold or surface $M$, let $L=-\Delta_M$ be the positive Laplace--Beltrami operator and replace the dense Gibbs kernel by the intrinsic heat operator
+The scalar factor is absorbed by the Sinkhorn scalings and therefore does not change the optimal coupling. On a connected compact Riemannian manifold $M$ without boundary, let $L=-\Delta_M$ be the positive Laplace--Beltrami operator and replace the dense Gibbs kernel by the intrinsic heat operator
 \[
 	\mathsf H_\epsilon\eqdef e^{-(\epsilon/4)L},
 \]
@@ -1820,9 +1851,9 @@ The heat operator can itself be applied through shifted-Laplacian solves:
 	\lim_{q\to\infty}
 	\left(\Id+\frac{\epsilon}{4q}L\right)^{-q}.
 \]
-On a triangulated surface or image grid, replace $L$ by a sparse positive semidefinite Laplacian $L_h$ and set $A_{\epsilon,q}\eqdef \Id+\frac{\epsilon}{4q}L_h$.
-For fixed $(\epsilon,q)$, one computes a sparse Cholesky factorization $A_{\epsilon,q}=RR^\top$ once. Each application of $\mathsf H_\epsilon$ is then approximated by $q$ successive solves with $A_{\epsilon,q}$, and each solve uses only the two triangular substitutions associated with $R$. Since~\eqref{eq-convolutional-sinkhorn} repeatedly applies the same kernel, this factorization is reused throughout all Sinkhorn iterations~\cite{2015-solomon-siggraph}. This avoids both a dense kernel matrix and an all-pairs geodesic-distance computation. A temperature-scaling strategy requires one factorization for each value of $\epsilon$; on a finite-element mesh, the analogous shifted system is written with the mass and stiffness matrices. The small-temperature limit remains delicate because the diffusion length, of order $\sqrt\epsilon$, must be resolved by the mesh: if $\epsilon$ vanishes faster than the squared grid spacing, metrication artifacts and inconsistent discretizations dominate the intended geodesic limit.
-\index{heat kernel}% strictindex
+On a triangulated surface or image grid, use a sparse symmetric positive semidefinite Laplacian $L_h$ with nonpositive off-diagonal entries and connected graph and set $A_{\epsilon,q}\eqdef \Id+\frac{\epsilon}{4q}L_h$.
+These sign and connectivity assumptions ensure an entrywise positive inverse: for $s>\norm{A_{\epsilon,q}}_{\rm op}$, the matrix $\Id-A_{\epsilon,q}/s$ is nonnegative, irreducible and has spectral radius below one, so its geometric series is strictly positive. Positive semidefiniteness of $L_h$ alone would not ensure positivity of the scaling denominators. For fixed $(\epsilon,q)$, one computes a sparse Cholesky factorization $A_{\epsilon,q}=RR^\top$ once. Each application of $\mathsf H_\epsilon$ is then approximated by $q$ successive solves with $A_{\epsilon,q}$, and each solve uses only the two triangular substitutions associated with $R$. Since~\eqref{eq-convolutional-sinkhorn} repeatedly applies the same kernel, this factorization is reused throughout all Sinkhorn iterations~\cite{2015-solomon-siggraph}. This avoids both a dense kernel matrix and an all-pairs geodesic-distance computation. A temperature-scaling strategy requires one factorization for each value of $\epsilon$; on a finite-element mesh, the analogous shifted system is written with the mass and stiffness matrices. The small-temperature limit remains delicate because the diffusion length, of order $\sqrt\epsilon$, must be resolved by the mesh: if $\epsilon$ vanishes faster than the squared grid spacing, metrication artifacts and inconsistent discretizations dominate the intended geodesic limit.
+\index{heat!kernel}% strictindex
 \index{mesh size}% strictindex
 \index{discrete!Laplacian}% strictindex
 \index{resolvent}% strictindex
@@ -1853,6 +1884,7 @@ Figure~\ref{fig:sinkhorn-geodesics-in-heat} compares the exact distance to a non
 
 
 \paragraph{Soft Hopf--Lax and Hopf--Cole.}
+\index{heat!kernel}% strictindex
 \index{Hopf-Lax@Hopf--Lax formula}% strictindex
 \index{Hopf-Cole@Hopf--Cole transform}% strictindex
 \index{log-sum-exp}% strictindex
@@ -1885,9 +1917,10 @@ is the normalized Gaussian kernel with covariance $\epsilon\Id$, then~\eqref{eq-
 	-\frac{\epsilon d}{2}\log(2\pi\epsilon).
 \end{equation}
 Thus a soft quadratic $c$-transform is a Gaussian convolution followed by a logarithm, up to an explicit additive constant independent of $x$. This is the bridge between soft-minimum operators, heat kernels and entropic transport potentials.
-\index{heat kernel}% strictindex
+\index{convolution!Gaussian}% strictindex
+\index{heat!kernel}% strictindex
 \index{Gaussian!convolution}% strictindex
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 
 \begin{prop}[Soft quadratic $c$-transform and Legendre approximation]\label{prop-soft-legendre-convolution}
 \index{Legendre-Fenchel@Legendre--Fenchel transform}% strictindex
@@ -1941,7 +1974,7 @@ which proves~\eqref{eq-soft-legendre-logsumexp}. Formula~\eqref{eq-soft-legendre
 \index{fast Legendre transform}% strictindex
 \index{FFT}% strictindex
 \index{Gaussian!convolution}% strictindex
-	Proposition~\ref{prop-soft-legendre-convolution} gives a computational recipe for a smoothed Legendre--Fenchel transform. On a periodic, or sufficiently padded, grid, the term $G_\epsilon\ast e^{-\mathsf S f/\epsilon}$ in~\eqref{eq-soft-legendre-convolution} is a Gaussian convolution. It can therefore be evaluated in $O(N\log N)$ operations for $N$ grid samples using an FFT\@. This is not an exact hard discrete Legendre transform, but a regularized approximation whose zero-temperature limit recovers the hard transform by Laplace's principle. Exact discrete conjugation and lower-envelope algorithms exploit convex-analytic and computational-geometry structure instead; see Lucet's survey of computational convex analysis and the distance-transform algorithm of Felzenszwalb and Huttenlocher~\cite{Lucet2010ComputationalConvexAnalysis,FelzenszwalbHuttenlocher2012DistanceTransforms}.
+	Proposition~\ref{prop-soft-legendre-convolution} gives a computational recipe for a smoothed Legendre--Fenchel transform. On a finite Cartesian grid with positive quadrature weights, zero-padding to evaluate the linear convolution $G_\epsilon\ast e^{-\mathsf S f/\epsilon}$ avoids circular wraparound. An FFT costs $O(N\log N)$ for $N$ samples in fixed dimension. At fixed grid size the zero-temperature limit is the supremum over the sampled sites, not in general the continuous conjugate. Periodizing the kernel instead changes the ground geometry. Exact discrete conjugation and lower-envelope algorithms exploit convex-analytic and computational-geometry structure instead; see Lucet's survey of computational convex analysis and the distance-transform algorithm of Felzenszwalb and Huttenlocher~\cite{Lucet2010ComputationalConvexAnalysis,FelzenszwalbHuttenlocher2012DistanceTransforms}.
 
 	The convolutional route is nevertheless delicate when $\epsilon$ is small. In fixed precision, the factors $e^{-f/\epsilon}$ or $e^{-\mathsf S f/\epsilon}$ can underflow or overflow, and the logarithm can amplify small relative convolution errors. Practical implementations therefore use shifts, log-domain evaluations, or stabilized FFT convolutions. In dimension $d$, one can also use the same separability of the Gaussian kernel as in grid Sinkhorn: direct one-dimensional passes give the tensor-product cost~\eqref{eq-separable-gaussian-half-step}, namely $O(d\,N^{1+1/d})$, while FFT convolutions provide an additional acceleration when boundary conditions and conditioning permit it.
 \end{rem}
@@ -1976,7 +2009,7 @@ $v_s=\nabla\phi_s=-\epsilon\nabla\log u_s$ solves the gradient viscous Burgers e
 Thus nonlinear Hamilton--Jacobi/Burgers dynamics can be computed through a Laplacian-generated heat flow followed by a logarithmic change of variables. In one dimension this is the classical Cole--Hopf transform for viscous Burgers; in higher dimension this scalar reduction applies to irrotational velocity fields. Figure~\ref{fig:sinkhorn-hopf-cole-transform} starts from a Gaussian velocity bump, whose inviscid evolution would form a shock on its decreasing flank, and shows how the viscosity parameter $\epsilon/2$ regularizes this steepening. Together with Figure~\ref{fig:sinkhorn-soft-biconjugates}, it gives the two complementary viewpoints behind soft-minimum formulas, Gaussian convolution and entropic transport potentials.
 \index{Burgers equation}% strictindex
 \index{Hamilton-Jacobi@Hamilton--Jacobi equation}% strictindex
-\index{heat equation}% strictindex
+\index{heat!equation}% strictindex
 \index{Hopf-Lax@Hopf--Lax formula}% strictindex
 
 \begin{figure}[H]
@@ -1998,6 +2031,7 @@ Thus nonlinear Hamilton--Jacobi/Burgers dynamics can be computed through a Lapla
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifOTfull\else\Needspace{6\baselineskip}\fi
 \section{Other Convex Regularizers}
 \index{convex!regularizer}% strictindex
 \label{sec-sinkhorn-other-regularizers}
@@ -2013,10 +2047,10 @@ The primal and dual problems retain the same transport constraints, but the expo
 
 Let $\phi$ be an entropy function in the sense of Definition~\ref{def_entropy}, and recall the $\phi$-divergence $\Divergm_\phi$ from Definition~\ref{def_divergence}. For $\epsilon>0$, define the $\phi$-regularized transport value.
 \index{entropy!function}% strictindex
-\index{phi-divergence}% strictindex
+\index{phi-divergence@$\phi$-divergence}% strictindex
 \begin{defn}[$\phi$-regularized optimal transport]\label{def-phi-regularized-ot}
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 \eql{\label{eq-phi-regularized-ot}
-\index{phi-divergence regularized OT}% strictindex
 	\MK_{\c,\phi}^{\epsilon}(\al,\be)
 	\eqdef
 	\umin{\pi\in\Couplings(\al,\be)}
@@ -2027,10 +2061,10 @@ Let $\phi$ be an entropy function in the sense of Definition~\ref{def_entropy}, 
 \end{defn}
 
 \begin{prop}[Dual and primal--dual law for $\phi$-regularized OT]\label{prop-phi-regularized-ot-dual}
-\index{phi-divergence regularized OT}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 	Set $L\eqdef\phi'_\infty$ and assume exact Fenchel--Rockafellar duality for the marginalization constraint. This holds, in particular, when $\Xx,\Yy$ are compact metric spaces, $\al,\be$ have full support, $c$ is Lipschitz, and $\phi$ is of Legendre type~\cite{TerjekGonzalezSanchez2022}. Then
 \index{duality!Fenchel-Rockafellar@Fenchel--Rockafellar}% strictindex
-\index{Fenchel duality}% strictindex
+\index{Fenchel!duality}% strictindex
 	\eql{\label{eq-phi-regularized-ot-dual}
 		\MK_{\c,\phi}^{\epsilon}(\al,\be)
 		=
@@ -2045,7 +2079,7 @@ Let $\phi$ be an entropy function in the sense of Definition~\ref{def_entropy}, 
 	}
 	The cap is vacuous when $L=+\infty$. If primal and dual optimizers exist, decompose
 	$\pi^\star=r^\star(\al\otimes\be)+(\pi^\star)^\perp$. Then
-\index{optimal coupling}% strictindex
+\index{optimal coupling!regularized}% strictindex
 	\eql{\label{eq-phi-regularized-ot-density-law}
 		\frac{f^\star(x)+g^\star(y)-c(x,y)}{\epsilon}
 		\in
@@ -2088,7 +2122,8 @@ Let $\phi$ be an entropy function in the sense of Definition~\ref{def_entropy}, 
 		\d\al(x)\d\be(y),
 	\]
 	provided $f\oplus g-c\leq\epsilon L$, and it is $-\infty$ otherwise. This gives~\eqref{eq-phi-regularized-ot-dual}. Equality in the Fenchel inequality yields both the subgradient inclusion
-\index{phi-divergence regularized OT}% strictindex
+\index{Fenchel!inequality}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 	\[
 		\frac{f^\star\oplus g^\star-c}{\epsilon}
 		\in
@@ -2101,7 +2136,7 @@ Let $\phi$ be an entropy function in the sense of Definition~\ref{def_entropy}, 
 For the KL entropy $\phi(r)=r\log r-r+1$, one has $\phi^*(s)=e^s-1$, and~\eqref{eq-phi-regularized-ot-dual} reduces exactly to the continuous Sinkhorn dual~\eqref{eq-dual-sinkhorn-objective}. Other choices replace the exponential density law by another scalar transfer function:
 \index{Sinkhorn!dual}% strictindex
 \index{continuous!Sinkhorn dual}% strictindex
-\index{phi-divergence regularized OT}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 \[
 \begin{array}{lll}
 	\phi(r)=r\log r-r+1 &\Rightarrow& r^\star=e^s,\\[.25em]
@@ -2115,15 +2150,17 @@ For Burg entropy the displayed formula describes only the absolutely continuous 
 
 \paragraph{Bregman-divergence regularization.}
 \index{Bregman!regularization}% strictindex
-\index{phi-divergence}% strictindex
+\index{phi-divergence@$\phi$-divergence}% strictindex
 
 The previous construction regularizes OT by a density-ratio divergence. This differs from using a Bregman divergence generated by a convex functional on the space of measures.
 \index{convex!function}% strictindex
 \index{Bregman!divergence}% strictindex
-\index{reference!measure}% strictindex
+\index{measure!reference}% strictindex
 \index{density!ratio}% strictindex
 
 \begin{defn}[Measure Bregman divergence]\label{def-measure-bregman-divergence}
+\index{first variation!Bregman divergence}% strictindex
+\index{Bregman!divergence!measures}% strictindex
 \index{first variation}% strictindex
 	If $\Phi$ is a differentiable convex functional on a convex class of nonnegative measures and $\xi$ is a reference measure in its domain, its measure Bregman divergence is, whenever the expression is well defined,
 	\begin{equation}\label{eq-measure-bregman-divergence}
@@ -2136,7 +2173,6 @@ The previous construction regularizes OT by a density-ratio divergence. This dif
 \end{defn}
 Here $\delta\Phi(\xi)$ denotes the first variation, as in Definition~\ref{def-first-variation}. In finite dimension this reduces to Definition~\ref{def-bregman-divergence}.
 \index{first variation}% strictindex
-\index{Wasserstein!gradient flow}% strictindex
 \index{Bregman!divergence}% strictindex
 \index{density!ratio}% strictindex
 
@@ -2155,7 +2191,7 @@ To type the function-space dual precisely, let $(\mathsf E,\mathsf E^*)$ be a se
 
 \begin{prop}[Dual and primal--dual law for Bregman-regularized OT]\label{prop-bregman-regularized-ot-dual}
 	Fix the marginals $\al,\be$ and set $\xi\eqdef\al\otimes\be$. Extend $\Phi$ by $+\infty$ outside the nonnegative cone of $\mathsf E$, and assume that it is proper, lower semicontinuous, convex, and G\^ateaux differentiable at $\xi$, with $q_\xi\eqdef\delta\Phi(\xi)\in\mathsf E^*$. For $u\in\mathsf E^*$, define
-\index{nonnegative measure}% strictindex
+\index{measure!nonnegative}% strictindex
 \index{convex!conjugate}% strictindex
 	\[
 		\Phi^*(u)
@@ -2166,7 +2202,7 @@ To type the function-space dual precisely, let $(\mathsf E,\mathsf E^*)$ be a se
 		\right\}.
 	\]
 		Assume $c\in\mathsf E^*$ and that Fenchel--Rockafellar duality is exact for the affine constraint $\mathsf A\pi=(\al,\be)$ in the chosen dual pair. In finite dimension, the concrete condition that a feasible $\pi_0$ belongs to $\operatorname{ri}(\dom\Phi)$ is sufficient. Then
-\index{Fenchel duality}% strictindex
+\index{Fenchel!duality}% strictindex
 	\eql{\label{eq-bregman-regularized-ot-dual}
 		\MK_{\c,\Phi}^{\epsilon}(\al,\be)
 		=
@@ -2200,7 +2236,7 @@ To type the function-space dual precisely, let $(\mathsf E,\mathsf E^*)$ be a se
 			-\epsilon\Phi(\xi)+\epsilon\langle q_\xi,\xi\rangle.
 	\]
 	Introduce dual potentials $(f,g)$ for the two marginal constraints. The inner minimization over nonnegative measures $\pi$ gives
-\index{nonnegative measure}% strictindex
+\index{measure!nonnegative}% strictindex
 \index{marginal!constraint}% strictindex
 \index{dual!potential}% strictindex
 	\[
@@ -2224,11 +2260,11 @@ To type the function-space dual precisely, let $(\mathsf E,\mathsf E^*)$ be a se
 	\]
 	which yields~\eqref{eq-bregman-regularized-ot-dual}. Equality in Fenchel's inequality gives the primal--dual relation~\eqref{eq-bregman-regularized-ot-density-law}.
 \index{Bregman!regularization}% strictindex
-\index{reference!measure}% strictindex
+\index{measure!reference}% strictindex
 \end{proof}
 
 The primal--dual relations~\eqref{eq-bregman-regularized-ot-density-law} and~\eqref{eq-phi-regularized-ot-density-law} make the distinction precise. Bregman regularization translates the reference measure in the functional dual coordinate $\delta\Phi$, whereas $\phi$-divergence regularization applies the scalar subgradient $\partial\phi$ pointwise to the density relative to $\al\otimes\be$. For KL these two laws coincide: the logarithmic dual coordinate converts additive potential shifts into multiplicative density scalings.
-\index{phi-divergence regularized OT}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 \index{density!ratio}% strictindex
 
 When $\Phi$ is separable with respect to a fixed dominating measure $\xi_0$, say $\Phi(\pi)=\int h(\d\pi/\d\xi_0)\d\xi_0$ with $\xi\ll\xi_0$, the Bregman optimality condition becomes, wherever the optimal density lies in the differentiability domain of $h$,
@@ -2243,9 +2279,11 @@ At a zero optimal density, the right-hand side must instead belong to $\partial 
 \index{density!ratio}% strictindex
 
 \begin{prop}[KL is the common Bregman and $\phi$ case]\label{prop-kl-only-bregman-phi}
+\index{Bregman!divergence!KL characterization}% strictindex
+\index{phi-divergence@$\phi$-divergence!Bregman characterization}% strictindex
 	Let $\omega$ be a finite reference measure on $\Xx$ with a measurable set $A$ satisfying $0<\omega(A)<\omega(\Xx)$. Work on probability measures $\al=p\omega$ and $\be=q\omega$ whose densities are bounded above and below away from $0$. Assume that $\Phi$ is twice G\^ateaux differentiable along bounded zero-mass density perturbations, and that $\phi\in C^2(0,+\infty)$ is convex with $\phi(1)=0$. If
-\index{probability measure}% strictindex
-\index{reference!measure}% strictindex
+\index{Kullback-Leibler@Kullback--Leibler!divergence!characterization}% strictindex
+\index{measure!reference}% strictindex
 	\[
 		B_\Phi(\al|\be)=\Divergm_\phi(\al|\be)
 	\]
@@ -2273,21 +2311,23 @@ At a zero optimal density, the right-hand side must instead belong to $\partial 
 	has second derivative $\phi''(1)\int h^2/q\,\d\omega$. Setting $\kappa=\phi''(1)\geq0$, the functional $\Psi(p\omega)=\Phi(p\omega)-\kappa\int p\log p\d\omega$ has zero second variation along every zero-mass line segment in the positive simplex. It is therefore affine there, and $B_\Psi=0$. Thus $B_\Phi=\kappa\KL$.
 
 	It remains to identify the generator. Since $\Divergm_\phi=\kappa\KL$, the function $r(t)=\phi(t)-\kappa t\log t$ generates the zero $\phi$-divergence. Testing on densities for which the ratio $p/q$ takes two values $x<1<y$, with weights chosen so that the mean ratio is $1$, gives $(y-1)r(x)+(1-x)r(y)=0$. Hence $r(t)/(t-1)$ is constant on $(0,+\infty)\setminus\{1\}$, so $r(t)=a(t-1)$. This proves the claim.
-\index{phi-divergence}% strictindex
+\index{phi-divergence@$\phi$-divergence}% strictindex
 \end{proof}
 
-Thus, except for KL, the two generalizations lead to different duals and different algorithms. Bregman regularization by $B_\Phi(\pi|\xi)$ keeps the projection geometry of Section~\ref{sec-convergence-init}: linear costs tilt the reference in dual coordinates and alternating marginal updates are Bregman projections. A density-ratio penalty $\Divergm_\phi(\pi|\al\otimes\be)$ instead gives the Fenchel dual~\eqref{eq-phi-regularized-ot-dual} and, for interior solutions, the pointwise law $r^\star=(\phi')^{-1}((f\oplus g-c)/\epsilon)$. Proposition~\ref{prop-bregman-regularized-ot-dual} makes the distinction explicit at the dual level. The Bregman dual contains the global conjugate $\Phi^*$ and the product reference $\al\otimes\be$, whereas the $\phi$-dual integrates a scalar conjugate against the moving product measure $\al\otimes\be$. In the KL case, both viewpoints reduce to multiplicative Sinkhorn scalings.
+Thus, under these hypotheses, only a multiple of KL belongs to both families on the probability simplex. Bregman regularization by $B_\Phi(\pi|\xi)$ keeps the projection geometry of Section~\ref{sec-convergence-init}: when the cost tilt lies in the range of the gradient, it shifts the reference in dual coordinates. For interior iterates the affine marginal updates are Bregman projections; active positivity constraints may require Dykstra's corrections. A density-ratio penalty $\Divergm_\phi(\pi|\al\otimes\be)$ instead gives the Fenchel dual~\eqref{eq-phi-regularized-ot-dual} and, for interior solutions with strictly increasing $\phi'$, the pointwise law $r^\star=(\phi')^{-1}((f\oplus g-c)/\epsilon)$. Proposition~\ref{prop-bregman-regularized-ot-dual} makes the distinction explicit at the dual level. The Bregman dual contains the global conjugate $\Phi^*$ and the product reference $\al\otimes\be$, whereas the $\phi$-dual integrates a scalar conjugate against the moving product measure $\al\otimes\be$. In the KL case, both viewpoints reduce to multiplicative Sinkhorn scalings.
 \index{Sinkhorn!scaling}% strictindex
-\index{phi-divergence regularized OT}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 \index{Bregman!regularization}% strictindex
 \index{Bregman!projection}% strictindex
-\index{product!measure}% strictindex
+\index{measure!product}% strictindex
 \index{density!ratio}% strictindex
 
-\paragraph{Generalized soft $c$-transforms and alternate dual maximization method.}
-\index{c-transform!soft}% strictindex
-\index{dual!alternate maximization}% strictindex
-\index{phi-divergence regularized OT}% strictindex
+\paragraph{Generalized soft $c$-transforms and alternating dual maximization.}
+\index{block-coordinate!ascent}% strictindex
+\index{c-transform@$c$-transform!generalized soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
+\index{dual!block maximization}% strictindex
+\index{phi-divergence@$\phi$-divergence!regularized OT}% strictindex
 
 The two dual formulations above lead to the same algorithmic principle: maximize exactly over one potential while the other is fixed, then exchange their roles. For the $\phi$-divergence dual~\eqref{eq-phi-regularized-ot-dual}, separability with respect to $\al\otimes\be$ makes each block update pointwise. Set $L=\phi'_\infty$; the inequalities below are vacuous when $L=+\infty$. The two constrained $\phi$-soft $c$-transforms are
 \eql{\label{eq-phi-soft-c-transform}
@@ -2375,7 +2415,7 @@ Figure~\ref{fig:sinkhorn-phi-soft-c-transforms} shows how the $\phi$-transform c
 \small quadratic
 \end{tabular}
 \caption{\emph{Generalized soft double transforms for $c(x,y)=-xy$.} Each panel starts from the same dashed non-concave potential $f$. The dark curve is the hard double $c$-transform, i.e.\ the concave envelope associated with the zero-temperature limit, after centering by an additive constant. Colored curves show the centered double transform $(f^{c,\epsilon,\phi})^{\bar c,\epsilon,\phi}$ from a near-zero red regularization to larger blue regularization. The numerical $\epsilon$ scale is chosen separately for each generator because KL, Burg, and quadratic density-ratio penalties have different stiffness; in each panel the red curve matches the hard concave envelope. Changing $\phi$ changes the scalar soft-normalization law and hence the way the dual ascent step smooths the envelope.}
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \index{concave envelope}% strictindex
 \label{fig:sinkhorn-phi-soft-c-transforms}
 \end{figure}
@@ -2425,7 +2465,7 @@ need not equal $\al$ for $\epsilon>0$. The following proposition identifies the 
 \end{prop}
 \begin{proof}
 	Let $(f_\epsilon,g_\epsilon)$ be optimal dual potentials, normalized by $\int g_\epsilon\d\be=0$. The soft $c$-transform equation gives
-\index{c-transform!soft}% strictindex
+\index{c-transform@$c$-transform!soft}% strictindex
 \index{dual!potential}% strictindex
 	\[
 		f_\epsilon(x)
@@ -2457,7 +2497,8 @@ need not equal $\al$ for $\epsilon>0$. The following proposition identifies the 
 Thus, at large $\epsilon$, the raw entropic cost approaches the bilinear cross-energy $(\al,\be)\mapsto\iint c\,\d\al\d\be$, not a distance. The following example makes the resulting collapse mechanism explicit and then specializes it to quadratic costs.
 
 \begin{example}[Large temperature collapse]
-\index{large-temperature collapse}% strictindex
+\index{large-temperature!limit}% strictindex
+\index{large-temperature!collapse}% strictindex
 	Suppose that minimizers $\be_\epsilon$ are tight and that the large-temperature convergence is uniform enough to pass to their cluster points. The limiting functional is linear in the second argument:
 	\[
 		\be\mapsto \int V_\al(y)\d\be(y),
@@ -2475,8 +2516,8 @@ Thus, at large $\epsilon$, the raw entropic cost approaches the bilinear cross-e
 The raw entropic OT value has a large-temperature attraction toward the product coupling. The standard debiasing of~\cite{feydy2018interpolating} subtracts the two self-interaction energies, in the same spirit as passing from a positive kernel value to the associated squared distance.
 \index{entropic!OT}% strictindex
 \index{energy!interaction}% strictindex
-\index{product!coupling}% strictindex
-\index{kernel!positive}% strictindex
+\index{coupling!product}% strictindex
+\index{kernel!positive definite}% strictindex
 
 \begin{defn}[Sinkhorn divergence]\label{def-sinkhorn-divergence}
 \index{Sinkhorn!divergence}% strictindex
@@ -2489,6 +2530,8 @@ The raw entropic OT value has a large-temperature attraction toward the product 
 Although this formula is a debiasing by self-costs, its non-negativity is not automatic from the definition; Proposition~\ref{prop-sinkhorn-positive} proves it below by a kernel Cauchy--Schwarz argument.
 
 \begin{rem}[Reference-measure invariance]\label{rem-sinkhorn-reference-invariance}
+\index{Kullback-Leibler@Kullback--Leibler!reference measure}% strictindex
+\index{Sinkhorn!divergence!reference invariance}% strictindex
 	The product reference carried by each pair of marginals in Definition~\ref{def-continuous-entropic-ot} is convenient but not intrinsic to the debiased quantity. Let $\eta$ and $\zeta$ be auxiliary probability measures on the common state space such that $\al\ll\eta$, $\be\ll\zeta$ and $\KL(\al|\eta)+\KL(\be|\zeta)<+\infty$, and denote by
 	\[
 		\MK_{c;\eta\otimes\zeta}^\epsilon(\al,\be)
@@ -2549,7 +2592,7 @@ We first record a fundamental lemma: at an optimal dual pair, the exponential re
 	}
 \end{lem}
 \begin{proof}
-	We first notice that, at optimality, $f_{\al,\be} = -\epsilon\log\int_\Yy e^{\frac{g_{\al,\be}(y)-c(x,y)}{\epsilon}} \d\be(y)$. After exponentiation, this equivalently reads
+	We first notice that, at optimality, $f_{\al,\be}(x) = -\epsilon\log\int_\Yy e^{\frac{g_{\al,\be}(y)-c(x,y)}{\epsilon}} \d\be(y)$. After exponentiation, this equivalently reads
 	\eq{
 		1 = \int_\Yy e^{\frac{f_{\al,\be}(x) + g_{\al,\be}(y)-c(x,y)}{\epsilon}} \d\be(y)
 		\qarrq
@@ -2561,6 +2604,7 @@ We first record a fundamental lemma: at an optimal dual pair, the exponential re
 The next proposition records the two limiting regimes of this debiased quantity.
 
 \begin{prop}[Asymptotics of Sinkhorn divergences]\label{prop-sinkhorn-divergence-asymptotics}
+\index{Sinkhorn!divergence!asymptotics}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 	Let $\Xx$ be a compact metric space, let $\al,\be\in\Pp(\Xx)$, and assume that $c:\Xx\times\Xx\to\RR_+$ is continuous and symmetric, with $c(x,x)=0$.
 	Then $\bar\MK_\c^\epsilon(\al,\be) \rightarrow \MK_\c(\al,\be)$ when $\epsilon\rightarrow 0$ and
@@ -2603,22 +2647,24 @@ The next proposition records the two limiting regimes of this debiased quantity.
 \end{proof}
 
 \begin{rem}[Large-temperature Hilbertian limit]
-\index{Hilbertian!limit}% strictindex
+\index{kernel!mean embedding}% strictindex
+\index{Sinkhorn!divergence!Hilbertian limit}% strictindex
 		If $c$ is conditionally negative definite, equivalently if $-c$ is conditionally positive definite, the large-temperature limit in Proposition~\ref{prop-sinkhorn-divergence-asymptotics} is a squared Hilbertian seminorm on zero-mass signed measures. A typical example is $c(x,y)=\norm{x-y}^p$ for $0<p<2$, which yields the energy distance. This kernel norm is the dual of a homogeneous Sobolev norm.
-\index{conditionally negative definite kernel}% strictindex
-\index{homogeneous Sobolev norm}% strictindex
-\index{Sobolev norm}% strictindex
+\index{kernel!conditionally negative definite}% strictindex
+\index{Sobolev space!homogeneous norm}% strictindex
 \index{kernel!norm}% strictindex
 \index{kernel!positive definite}% strictindex
-\index{large-temperature limit}% strictindex
+\index{large-temperature!limit}% strictindex
 \index{Sinkhorn!divergence}% strictindex
 \index{energy distance}% strictindex
 \end{rem}
 
-We now show that this debiased Sinkhorn divergence is positive.
+A sufficient condition for nonnegativity is positive semidefiniteness of the Gibbs kernel.
 
 \begin{prop}[Positivity of Sinkhorn divergences]\label{prop-sinkhorn-positive}
-	Assume that the entropic dual admits optimal potentials and that the symmetric kernel $k_\epsilon(x,y)=e^{-c(x,y)/\epsilon}$ is positive semidefinite in the sense of Definition~\ref{def-positive-kernels}. Then $\bar\MK_\c^\epsilon(\al,\be)\geq0$.
+\index{weak convergence}% strictindex
+\index{Sinkhorn!divergence!positivity}% strictindex
+	Assume that the cross and self costs are finite, that both self problems admit integrable optimal dual potentials, and that the symmetric kernel $k_\epsilon(x,y)=e^{-c(x,y)/\epsilon}$ is positive semidefinite in the sense of Definition~\ref{def-positive-kernels}. Then $\bar\MK_\c^\epsilon(\al,\be)\geq0$.
 	If, in addition, the common state space is compact, $c$ is continuous, and $k_\epsilon$ is universal in the sense of Definition~\ref{def-universal-kernel}, then
 	\[
 		\bar\MK_\c^\epsilon(\al,\be)=0
@@ -2629,18 +2675,14 @@ We now show that this debiased Sinkhorn divergence is positive.
 \end{prop}
 
 \begin{proof}
-	In the following, we denote by $(f_{\al,\be},g_{\al,\be})$ optimal dual potentials for the
+By symmetry and concavity, averaging an optimal self pair with its transpose gives equal potentials $f_{\al,\al}=g_{\al,\al}$, and similarly for $\be$. Testing the cross dual with $(f_{\al,\al},g_{\be,\be})$ yields by weak duality
 \index{dual!potential}% strictindex
-	dual Schr\"odinger problem between $\al$ and $\be$.
 \index{Schrodinger@Schr\"odinger!problem}% strictindex
-	We denote by $f_{\al,\al}=g_{\al,\al}$ (one can assume they are equal by symmetry) the solution for the problem between $\al$ and itself.
-	%
-	Using the suboptimal function $(f_{\al,\al},g_{\be,\be})$ in the dual maximization problem, and using relation~\eqref{eq-formula-cost-dual} for the simplified expression of the dual cost, one obtains
 	\eq{
 		\MK_\c^\epsilon(\al,\be) \geq \dotp{f_{\al,\al}}{\al} + \dotp{g_{\be,\be}}{\be}
 			 - \epsilon \dotp{ e^{\frac{f_{\al,\al} \oplus g_{\be,\be}-c}{\epsilon}} -1 }{\al \otimes \be}
 	}
-	Moreover $\dotp{f_{\al,\al}}{\al} = \frac{1}{2}\MK_\c^\epsilon(\al,\al)$, and similarly for $\be$, so the previous inequality equivalently reads
+	By~\eqref{eq-formula-cost-dual}, $\dotp{f_{\al,\al}}{\al} = \frac{1}{2}\MK_\c^\epsilon(\al,\al)$, and similarly for $\be$, so the previous inequality equivalently reads
 	\eq{
 		\frac{1}{\epsilon} \bar \MK_\c^\epsilon(\al,\be)
 			\geq 	1 - \dotp{ e^{\frac{f_{\al,\al} \oplus g_{\be,\be}-c}{\epsilon}} }{\al \otimes \be}
@@ -2650,7 +2692,7 @@ We now show that this debiased Sinkhorn divergence is positive.
 		and we introduced the positive-semidefinite kernel pairing
 		$\dotp{\tilde\al}{\tilde\be}_{k_\epsilon} \eqdef \int k_\epsilon(x,y) \d\tilde\al(x) \d\tilde\be(y)$.
 	The self Sinkhorn fixed point equation, once exponentiated, reads pointwise
-\index{Sinkhorn!self}% strictindex
+\index{Sinkhorn!self-coupling potential}% strictindex
 	$e^{f_{\al,\al}(x)/\epsilon}\int k_\epsilon(x,y)\d\tilde\al(y)=1$ for $\al$-a.e.\ $x$,
 	and hence
 	\eq{
@@ -2659,7 +2701,7 @@ We now show that this debiased Sinkhorn divergence is positive.
 		= \int e^{f_{\al,\al}(x)/\epsilon}
 		\left(\int k_\epsilon(x,y)\d\tilde\al(y)\right)\d\al(x) = 1
 	}
-		and similarly $\norm{\tilde \be}_{k_\epsilon}^2=1$. Therefore, by Cauchy--Schwarz, one has
+and similarly $\norm{\tilde \be}_{k_\epsilon}^2=1$. To apply Cauchy--Schwarz even if the tilted measures have infinite mass, first restrict each to the set where its weight and $k_\epsilon(x,x)$ are at most $N$. The kernel is bounded there by positive semidefiniteness. Its integrated pairing is positive semidefinite: apply the Gram inequality to independent empirical samples from the normalized restrictions, multiply by the respective masses and pass to the limit in expectation (diagonal terms are $O(1/n)$). Thus Cauchy--Schwarz holds for the restrictions. Monotone convergence as $N\to\infty$ gives
 		$1 - \dotp{\tilde\al}{\tilde\be}_{k_\epsilon} \geq 0$.
 
 	Suppose now that $k_\epsilon$ is universal and $\bar\MK_\c^\epsilon(\al,\be)=0$. Both inequalities above are then equalities. Equality in Cauchy--Schwarz, together with the unit norms, implies that $\tilde\al$ and $\tilde\be$ have the same kernel mean embedding; universality gives $\tilde\al=\tilde\be\eqdef\tilde\mu$. The two self-consistency equations yield
@@ -2677,6 +2719,7 @@ Positive semidefiniteness alone therefore guarantees only non-negativity and may
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\ifOTfull
 \section{Complex \texorpdfstring{$\epsilon$}{epsilon}}
 \label{sec-complex-epsilon}
 \index{complex!epsilon@$\epsilon$}% strictindex
@@ -2692,7 +2735,7 @@ The Sinkhorn temperature is usually a positive real number: positivity makes the
 \index{complex!measure}% strictindex
 
 Let $\al\in\Pp(\Xx)$ and $\be\in\Pp(\Yy)$. For $\epsilon\in\CC\setminus\{0\}$, reuse the Gibbs kernel and integral operators of~\eqref{eq-continuous-sinkhorn-operators} whenever the defining integrals exist. The density factorization~\eqref{eq-continuous-sinkhorn-scaling}, the marginal equations that follow it, and the scaling updates~\eqref{eq-continuous-sinkhorn-iteration} then remain valid verbatim for complex-valued $u$ and $v$, provided that the divisions are well defined. For real $\epsilon>0$ these are the usual Sinkhorn equations. For complex $\epsilon$ they are only local analytic identities: they assert neither positivity of $\pi_\epsilon$ nor convergence of the alternating iteration.
-\index{complex!Sinkhorn iteration}% strictindex
+\index{complex!Sinkhorn scaling}% strictindex
 
 \paragraph{Discrete histograms.}
 \index{histogram}% strictindex
@@ -2700,11 +2743,12 @@ Let $\al\in\Pp(\Xx)$ and $\be\in\Pp(\Yy)$. For $\epsilon\in\CC\setminus\{0\}$, r
 
 For discrete histograms, evaluate the Gibbs kernel entrywise at $(x_i,y_j)$. The scaling factorization~\eqref{eq-scaling-form} and Sinkhorn updates~\eqref{eq-sinkhorn} are then used verbatim over $\CC$, with the same marginal constraints and multiplicative gauge, whenever $\epsilon\neq0$ and all divisions are defined. This complexified iteration is again a local parametrization of the scaling equations, not a globally convergent algorithm.
 \index{complex!Gibbs kernel}% strictindex
-\index{complex!matrix scaling}% strictindex
+\index{complex!Sinkhorn scaling}% strictindex
 
 The following finite-dimensional result is the scaling-variable counterpart of the analytic-dependence theorem of Carlier, Pegon and Tamanini~\cite[Theorem~2.1 and Remark~2.2]{CarlierPegonTamanini2023EntropicRates}. For compactly supported marginals and a continuous cost, their proof shows that normalized Schr\"odinger potentials, and hence the entropic cost, depend analytically on every real $\epsilon>0$; their Remark~2.2 explicitly records the resulting local extension to complex temperatures. We state the discrete version directly in $(\uD,\vD)$ and also allow the marginals and cost matrix to vary.
 
 \begin{thm}[Local holomorphic continuation of Sinkhorn scalings]\label{thm-carlier-complex-sinkhorn}
+\index{Sinkhorn!scaling}% strictindex
 \index{Sinkhorn!holomorphic continuation}% strictindex
 \index{holomorphic implicit function theorem}% strictindex
 	Fix positive histograms $\a^0\in\simplex_n$, $\b^0\in\simplex_m$, a finite real cost matrix $\C^0$, and a real temperature $\epsilon_0>0$. Choose positive scalings $(\uD^0,\vD^0)$ of the corresponding Sinkhorn coupling. Then there are complex neighborhoods of $(\epsilon_0,\a^0,\b^0,\C^0)$, inside the affine constraint $\sum_i \a_i=\sum_j \b_j$, and a unique holomorphic map
@@ -2781,3 +2825,4 @@ Figure~\ref{fig:sinkhorn-complex-epsilon-continuation} visualizes the continuati
 	\]
 	Thus no new Gaussian computation is required: one simply analytically continues the real-temperature expression. This formula is guaranteed to define the finite complex Gaussian coupling throughout $\Re(\epsilon)>0$. It can be continued farther along paths on which the Gaussian integral converges and which avoid $\epsilon=0$ and the square-root branch points $\epsilon=\pm4i\sigma_\al\sigma_\be$.
 \end{example}
+\fi

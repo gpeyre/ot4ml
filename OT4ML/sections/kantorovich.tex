@@ -28,7 +28,7 @@ Monge's discrete matching problem is problematic because it cannot be applied wh
 This lack of mass splitting also makes the Monge formulation asymmetric in $\al$ and $\be$: one can map two Dirac masses to a single one, but not the other way around. Even when a feasible map exists, the resulting optimization problem is non-convex and therefore difficult to solve numerically.
 
 Kantorovich's key idea~\cite{Kantorovich42} is to relax the deterministic nature of transportation. Instead of requiring each source point $x_i$ to be sent to exactly one target, the mass at $x_i$ may be dispatched across several locations. This moves from deterministic transport maps to probabilistic, or fuzzy, transport plans. The relaxation is encoded, in place of a permutation $\sigma$ or a map $T$, by a coupling matrix $\P\in\RR_+^{n\times m}$, where $\P_{i,j}$ describes the amount of mass flowing from $x_i$ to $y_j$ in the formalism of discrete measures
-\index{plan!transport}% strictindex
+\index{coupling}% strictindex
 \index{transport!map}% strictindex
 \[
 	\al=\sum_i \a_i\de_{x_i},
@@ -36,7 +36,7 @@ Kantorovich's key idea~\cite{Kantorovich42} is to relax the deterministic nature
 	\be=\sum_j \b_j\de_{y_j}.
 \]
 \begin{defn}[Discrete couplings and mass conservation]\label{def-discrete-couplings}
-\index{discrete!coupling}% strictindex
+\index{coupling!discrete}% strictindex
 \index{mass!conservation}% strictindex
 	Admissible couplings are only constrained to satisfy conservation of mass:
 	\eql{\label{eq-discr-couplings}
@@ -53,7 +53,7 @@ Kantorovich's key idea~\cite{Kantorovich42} is to relax the deterministic nature
 \end{defn}
 \begin{rem}[Small transportation polytopes]\label{rem-small-transportation-polytopes}
 \index{transportation polytope}% strictindex
-\index{discrete!coupling}% strictindex
+\index{coupling!discrete}% strictindex
 	The definition is already informative in the smallest dimensions. If $n=m=1$, mass conservation fixes the only entry, so the feasible set is a singleton. The same happens for $(n,m)=(2,1)$, and by symmetry for $(n,m)=(1,2)$: the unique coupling is forced by its only column, or by its only row.
 
 	The first nontrivial case is $(n,m)=(2,2)$. Let $\a=(p,1-p)$ and $\b=(q,1-q)$ with $p,q\in[0,1]$. Once $s\eqdef \P_{1,1}$ is chosen, the marginal constraints force all other entries, hence every coupling has the form
@@ -69,7 +69,8 @@ Kantorovich's key idea~\cite{Kantorovich42} is to relax the deterministic nature
 The first useful consequence of this relaxation is feasibility: there is always at least one admissible plan, obtained by making source and target independent.
 
 \begin{defn}[Discrete product coupling]\label{def-discrete-product-coupling}
-\index{product!coupling}% strictindex
+\index{coupling!independent}% strictindex
+\index{coupling!product}% strictindex
 	Given weights $\a\in\simplex_n$ and $\b\in\simplex_m$, the discrete product, or trivial, coupling is
 	\[
 		(\a\otimes\b)_{i,j}\eqdef \a_i\b_j.
@@ -79,32 +80,7 @@ The first useful consequence of this relaxation is feasibility: there is always 
 This feasible set is the bounded intersection of an affine space with the nonnegative orthant, hence a convex polytope. In one dimension, an ordered coupling can be read as a matrix: rows index source bins, columns index target bins, and the marginal constraints appear as prescribed row and column sums.
 \index{marginal!constraint}% strictindex
 
-\begin{prop}[Discrete product optimality is degenerate]\label{prop-discrete-product-coupling-degenerate}
-\index{product!coupling}% strictindex
-	Assume that the zero-mass rows and columns have been removed, so that $\a_i>0$ and $\b_j>0$, and let $\C$ be a finite cost matrix. The product plan $\a\otimes\b$ minimizes $\P\mapsto\dotp{\C}{\P}$ over $\CouplingsD(\a,\b)$ if and only if every coupling $\P\in\CouplingsD(\a,\b)$ minimizes it.
-\index{cost!matrix}% strictindex
-\end{prop}
-\begin{proof}
-	The reverse implication is immediate. Assume conversely that $\a\otimes\b$ is optimal and let $\Q\in\CouplingsD(\a,\b)$ be arbitrary. Since all entries of $\a\otimes\b$ are positive, there exists $t>0$ small enough that
-	\(\R\eqdef (1+t)(\a\otimes\b)-t\Q\)
-	has nonnegative entries. Its row and column sums are $\R\ones_m=(1+t)\a-t\a=\a$ and $\R^\top\ones_n=(1+t)\b-t\b=\b$, so $\R\in\CouplingsD(\a,\b)$. Moreover,
-	\(\a\otimes\b=\frac{1}{1+t}\R+\frac{t}{1+t}\Q\).
-	By optimality of $\a\otimes\b$, both $\dotp{\C}{\R}$ and $\dotp{\C}{\Q}$ are at least $\dotp{\C}{\a\otimes\b}$. Taking the scalar product of the convex-combination identity with $\C$ gives
-	\[
-		\dotp{\C}{\a\otimes\b}
-		=
-		\frac{1}{1+t}\dotp{\C}{\R}
-		+\frac{t}{1+t}\dotp{\C}{\Q}.
-	\]
-	A convex average of two numbers not smaller than $\dotp{\C}{\a\otimes\b}$ can equal $\dotp{\C}{\a\otimes\b}$ only if both numbers are equal to it. Hence $\dotp{\C}{\Q}=\dotp{\C}{\a\otimes\b}$, and $\Q$ is optimal. Since $\Q$ was arbitrary, all couplings are optimal.
-\end{proof}
-
-Thus the product plan is mainly a feasibility witness. Except in the degenerate situation where the linear cost is constant on the whole transportation polytope, it is not expected to solve optimal transport. It is also maximally diffuse: when all masses are positive, it has $nm$ positive entries, whereas Proposition~\ref{prop-sparse-optimal-plans} shows below that sparse optimal plans with at most $n+m-1$ positive entries always exist.
-\index{optimal coupling}% strictindex
-\index{plan!sparse}% strictindex
-\index{transportation polytope}% strictindex
-
-Figure~\ref{fig:kantorovich-coupling-polylines} contrasts deterministic, product and optimal couplings through weighted transport segments.
+Figure~\ref{fig:kantorovich-coupling-polylines} contrasts deterministic, product and optimal couplings through weighted transport segments, anticipating the cost-minimization problem~\eqref{eq-kanto-discr} below.
 
 \begin{figure}[H]
 \centering
@@ -144,6 +120,7 @@ Whereas the Monge formulation is intrinsically asymmetric, Kantorovich's relaxed
 Kantorovich, aiming for economic planning, made a strong simplifying assumption: the cost of transportation should be linear in the amount of transported mass.
 \index{Kantorovich!problem}% strictindex
 \begin{defn}[Discrete Kantorovich problem]\label{def-discrete-kantorovich-problem}
+\index{Kantorovich!problem!discrete}% strictindex
 	For $\a\in\simplex_n$, $\b\in\simplex_m$, and $\C\in\RR^{n\times m}$, define
 \eql{\label{eq-kanto-discr}
 	\MKD_{\C}(\a,\b)
@@ -160,6 +137,32 @@ The resulting linear program can be solved by transportation/network-simplex or 
 
 Here $\C_{i,j}$ is the cost of moving one unit of mass from $x_i$ to $y_j$.
 This is a linear program, and its solutions need not be unique.
+
+\begin{prop}[Discrete product optimality is degenerate]\label{prop-discrete-product-coupling-degenerate}
+\index{coupling!optimality of the product}% strictindex
+\index{coupling!product}% strictindex
+	Assume that the zero-mass rows and columns have been removed, so that $\a_i>0$ and $\b_j>0$, and let $\C$ be a finite cost matrix. The product plan $\a\otimes\b$ minimizes $\P\mapsto\dotp{\C}{\P}$ over $\CouplingsD(\a,\b)$ if and only if every coupling $\P\in\CouplingsD(\a,\b)$ minimizes it.
+\index{cost!matrix}% strictindex
+\end{prop}
+\begin{proof}
+	The reverse implication is immediate. Assume conversely that $\a\otimes\b$ is optimal and let $\Q\in\CouplingsD(\a,\b)$ be arbitrary. Since all entries of $\a\otimes\b$ are positive, there exists $t>0$ small enough that
+	\(\R\eqdef (1+t)(\a\otimes\b)-t\Q\)
+	has nonnegative entries. Its row and column sums are $\R\ones_m=(1+t)\a-t\a=\a$ and $\R^\top\ones_n=(1+t)\b-t\b=\b$, so $\R\in\CouplingsD(\a,\b)$. Moreover,
+	\(\a\otimes\b=\frac{1}{1+t}\R+\frac{t}{1+t}\Q\).
+	By optimality of $\a\otimes\b$, both $\dotp{\C}{\R}$ and $\dotp{\C}{\Q}$ are at least $\dotp{\C}{\a\otimes\b}$. Taking the scalar product of the convex-combination identity with $\C$ gives
+	\[
+		\dotp{\C}{\a\otimes\b}
+		=
+		\frac{1}{1+t}\dotp{\C}{\R}
+		+\frac{t}{1+t}\dotp{\C}{\Q}.
+	\]
+	A convex average of two numbers not smaller than $\dotp{\C}{\a\otimes\b}$ can equal $\dotp{\C}{\a\otimes\b}$ only if both numbers are equal to it. Hence $\dotp{\C}{\Q}=\dotp{\C}{\a\otimes\b}$, and $\Q$ is optimal. Since $\Q$ was arbitrary, all couplings are optimal.
+\end{proof}
+
+Thus the product plan is mainly a feasibility witness. Except in the degenerate situation where the linear cost is constant on the whole transportation polytope, it is not expected to solve optimal transport. It is also maximally diffuse: when all masses are positive, it has $nm$ positive entries, whereas Proposition~\ref{prop-sparse-optimal-plans} shows below that sparse optimal plans with at most $n+m-1$ positive entries always exist.
+\index{coupling!optimality of the product}% strictindex
+\index{coupling!sparse}% strictindex
+\index{transportation polytope}% strictindex
 
 The discrete transport value has opposite curvature in its two types of data: mixing marginals gives convexity, whereas minimizing a linear objective over couplings gives concavity in the cost matrix.
 \begin{prop}[Convexity in the marginals and concavity in the cost]\label{prop-discrete-kantorovich-joint-convexity}
@@ -216,14 +219,16 @@ Figure~\ref{fig:kantorovich-permutation-versus-splitting} contrasts the permutat
 \label{fig:kantorovich-permutation-versus-splitting}
 \end{figure}
 
-Sparsity here is not peculiar to transport. For nonnegative variables, the relevant quantity is the rank of the constraint operator---not the raw number of listed constraints, which may contain redundancies. The following standard linear-programming principle makes this precise; see, for instance,~\cite{bertsimas1997introduction}.
+Sparsity here is not peculiar to transport. For nonnegative variables, the relevant quantity is the rank of the constraint operator, since the listed constraints may contain redundancies. The following standard linear-programming principle makes this precise; see, for instance,~\cite{bertsimas1997introduction}.
 \index{sparsity}% strictindex
 \index{rank}% strictindex
 
 \begin{prop}[Rank-controlled sparse minimizers]\label{prop-lp-rank-sparsity}
+\index{extreme point}% strictindex
+\index{linear!programming!sparsity bound}% strictindex
 \index{linear!programming}% strictindex
 \index{linear!operator}% strictindex
-\index{minimizer!sparse}% strictindex
+\index{sparse minimizer}% strictindex
 	Let $\mathcal A:\RR^{n\times m}\to\RR^q$ be linear, let $\mathbf d\in\RR^q$ and $\C\in\RR^{n\times m}$, and consider
 	\begin{equation}\label{eq-lp-rank-sparsity}
 		\inf_{\P\geq 0,\;\mathcal A(\P)\leq\mathbf d}
@@ -247,10 +252,11 @@ Sparsity here is not peculiar to transport. For nonnegative variables, the relev
 \end{proof}
 
 \begin{prop}[Sparse optimal plans]\label{prop-sparse-optimal-plans}
-\index{optimal coupling}% strictindex
-\index{plan!sparse}% strictindex
+\index{transportation polytope}% strictindex
+\index{optimal coupling!sparsity}% strictindex
+\index{coupling!sparse}% strictindex
 	Assume $\a_i>0$, $\b_j>0$ and $\sum_i \a_i=\sum_j \b_j=1$. The linear program~\eqref{eq-kanto-discr} admits an optimal coupling with at most $n+m-1$ nonzero entries.
-\index{optimal coupling}% strictindex
+\index{optimal coupling!sparsity}% strictindex
 \end{prop}
 \begin{proof}
 	The transportation polytope is nonempty and compact, so the minimum is finite. Apply the equality case of Proposition~\ref{prop-lp-rank-sparsity} to the marginal operator $\mathcal A_{\mathrm{marg}}(\P)\eqdef(\P\ones_m,\transp{\P}\ones_n)\in\RR^{n+m}$.
@@ -265,7 +271,7 @@ Sparsity here is not peculiar to transport. For nonnegative variables, the relev
 	then testing this identity on each elementary matrix gives $u_i+v_j=0$ for every $(i,j)$. Thus all $u_i$ equal one scalar and all $v_j$ equal its opposite, so the annihilator of $\operatorname{Im}(\mathcal A_{\mathrm{marg}})$ is one-dimensional. It follows that $\rank(\mathcal A_{\mathrm{marg}})=n+m-1$, and Proposition~\ref{prop-lp-rank-sparsity} supplies the claimed optimal coupling.
 \end{proof}
 
-For transportation polytopes, this rank argument also has a graph interpretation. A cycle in the bipartite support produces an alternating nonzero perturbation with zero row and column sums, exactly the kernel direction used in the general proof. Consequently, the positive support of an extreme coupling is a forest.
+For transportation polytopes, this rank argument also has a graph interpretation. A cycle in the bipartite support produces an alternating nonzero perturbation with zero row and column sums, exactly the kernel direction used in the general proof. Consequently, the positive support of an extreme coupling is a forest. Here extreme means that the plan is not a nontrivial convex combination of two distinct feasible plans; see Definition~\ref{def-extreme-points}.
 \index{graph!support}% strictindex
 \index{graph!bipartite}% strictindex
 
@@ -313,7 +319,7 @@ For transportation polytopes, this rank argument also has a graph interpretation
 \textbf{Return} $\P$.
 \end{alg}
 
-The north-west corner rule, summarized in Algorithm~\ref{alg:north-west-corner}, does not use the cost matrix and is therefore not meant to solve~\eqref{eq-kanto-discr}. Its role is algorithmic: an acyclic support corresponds to linearly independent marginal constraints. When the support has fewer than $n+m-1$ positive entries, transportation simplex implementations complete it with zero-mass basic variables to obtain a degenerate basic feasible solution. This gives a cheap initialization for the pivoting methods discussed in Section~\ref{sec-kantorovich-lp-algorithms}.
+The north-west corner rule\OTedition{, summarized in Algorithm~\ref{alg:north-west-corner},}{} does not use the cost matrix and is therefore not meant to solve~\eqref{eq-kanto-discr}. Its role is algorithmic: an acyclic support corresponds to linearly independent marginal constraints. When the support has fewer than $n+m-1$ positive entries, transportation simplex implementations complete it with zero-mass basic variables to obtain a degenerate basic feasible solution. This gives a cheap initialization for the pivoting methods discussed in Section~\ref{sec-kantorovich-lp-algorithms}.
 \index{cost!matrix}% strictindex
 \index{north-west corner!rule}% strictindex
 \index{basic feasible solution}% strictindex
@@ -329,7 +335,7 @@ In one dimension, the transportation polytope has a canonical monotone optimizer
 \begin{prop}[One-dimensional weighted sweep]\label{prop-1d-weighted-sweep}
 \index{weighted!sweep}% strictindex
 	Let $x_1\leq\cdots\leq x_n$ and $y_1\leq\cdots\leq y_m$ be points on the line, and let $c(x,y)=h(x-y)$ with $h$ convex. The north-west corner plan between the sorted weighted atoms is optimal for~\eqref{eq-kanto-discr}. Consequently, for unsorted one-dimensional inputs, an optimal plan is obtained in $O(n\log n+m\log m)$ time by sorting and then sweeping the masses once from left to right.
-\index{optimal coupling}% strictindex
+\index{optimal coupling!on the line}% strictindex
 \index{north-west corner!plan}% strictindex
 \end{prop}
 \begin{proof}
@@ -377,7 +383,7 @@ Thus the assignment problem is the minimization of a linear function over the di
 The convex relaxation replaces this finite set by all bistochastic matrices.
 
 \begin{defn}[Birkhoff polytope]\label{def-birkhoff-polytope}
-\index{bistochastic matrix}% strictindex
+\index{matrix!bistochastic}% strictindex
 \index{Birkhoff!polytope}% strictindex
 	The Birkhoff polytope is the convex set of bistochastic matrices
 	\[
@@ -401,7 +407,7 @@ so before using the structure of $\mathcal B_n$ one first obtains only the relax
 	\min_{\P\in\mathcal P_n^{\mathrm{perm}}}\dotp{\C}{\P}.
 \]
 The next elementary facts lead to the Birkhoff--von Neumann theorem~\cite{birkhoff,vonNeumann1953assignment}, which explains why this relaxation is tight for uniform matching.
-\index{Birkhoff!von Neumann theorem}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!theorem}% strictindex
 \index{matching!uniform}% strictindex
 
 \begin{defn}[Extreme points]\label{def-extreme-points}
@@ -428,9 +434,10 @@ The next elementary facts lead to the Birkhoff--von Neumann theorem~\cite{birkho
 \end{example}
 
 \begin{prop}[Linear programs have extreme minimizers]\label{prop-linear-program-extreme-minimizer}
+\index{linear!programming!extreme points}% strictindex
 \index{extreme minimizer}% strictindex
 \index{linear!programming}% strictindex
-		Let $\mathcal C$ be a non-empty compact convex set. For every linear form $\ell$,
+		Let $\mathcal C$ be a non-empty compact convex set in a finite-dimensional vector space. For every linear form $\ell$,
 \index{linear!form}% strictindex
 	\[
 		\operatorname{Extr}(\mathcal C)\cap\operatorname*{argmin}_{x\in\mathcal C}\ell(x)
@@ -443,7 +450,7 @@ The next elementary facts lead to the Birkhoff--von Neumann theorem~\cite{birkho
 \end{proof}
 
 \begin{thm}[Birkhoff--von Neumann]\label{thm-birkhoff-von-neumann}
-\index{Birkhoff!von Neumann theorem}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!theorem}% strictindex
 	The extreme points of $\mathcal B_n$ are exactly the permutation matrices.
 \end{thm}
 
@@ -523,12 +530,13 @@ support graph
 		\end{cases}
 	\]
 	By the definition of $\epsilon$, all modified entries stay in $[0,1]$, so $\Q$ and $\R$ are nonnegative. Each row vertex $i_s$ of the cycle is incident to exactly one edge of $A$ and one edge of $B$; the $+\epsilon/2$ and $-\epsilon/2$ perturbations therefore cancel in that row. The same cancellation holds in each column vertex $j_s$, and all other rows and columns are unchanged. Consequently, $\Q\ones_n=\R\ones_n=\ones_n$ and $\transp{\Q}\ones_n=\transp{\R}\ones_n=\ones_n$, so $\Q,\R\in\mathcal B_n$. Finally, $\Q\neq \R$ because $\epsilon>0$ and the cycle is non-empty, while by construction $\P=(\Q+\R)/2$. Thus $\P$ is not extreme. Consequently every extreme point of $\mathcal B_n$ is integral, and every integral bistochastic matrix is a permutation matrix.
-	\index{bistochastic matrix}% strictindex
+	\index{matrix!bistochastic}% strictindex
 	\index{graph!bipartite}% strictindex
 \index{extreme point}% strictindex
 \end{proof}
 
 \begin{cor}[Kantorovich for matching]\label{cor-kantorovich-matching}
+\index{assignment problem!Kantorovich relaxation}% strictindex
 \index{Kantorovich!relaxation}% strictindex
 	If $m=n$ and $\a=\b=\ones_n/n$, then the discrete Kantorovich problem~\eqref{eq-kanto-discr} admits an optimal solution of the form $\P_\sigma/n$. The associated permutation $\sigma$ solves the assignment problem of Section~\ref{sec-monge-pbm}.
 \index{Kantorovich!problem}% strictindex
@@ -537,7 +545,7 @@ support graph
 \begin{proof}
 	The feasible set is $\mathcal B_n/n$. By Proposition~\ref{prop-linear-program-extreme-minimizer}, the linear objective has an optimal extreme point. Since scaling preserves extreme points and Theorem~\ref{thm-birkhoff-von-neumann} identifies the extreme points of $\mathcal B_n$, this optimizer is $\P_\sigma/n$ for some permutation $\sigma$. Its cost is exactly $n^{-1}\sum_i \C_{i,\sigma(i)}$, so $\sigma$ is an optimal assignment.
 \index{linear!objective}% strictindex
-\index{Birkhoff!von Neumann theorem}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!theorem}% strictindex
 \index{extreme point}% strictindex
 \end{proof}
 
@@ -550,16 +558,17 @@ Equivalently, for uniform empirical measures, one can always choose a permutatio
 \begin{rem}[General discrete case]
 	For general input measures, one does not have equivalence between Monge and Kantorovich problems, since the Monge constraint can be empty. In finite dimension, however, the support of an optimal coupling still enjoys strong sparsity: one can choose an optimal basic feasible plan whose bipartite support is cycle-free, hence with at most $n+m-1$ nonzero entries. Figure~\ref{fig:kantorovich-permutation-versus-splitting} illustrates the difference between the tight uniform matching case and the genuinely splitting nonuniform case.
 \index{support}% strictindex
-\index{optimal coupling}% strictindex
+\index{optimal coupling!discrete}% strictindex
 \index{matching!uniform}% strictindex
 \end{rem}
 
 \paragraph{Constructive Birkhoff--von Neumann decomposition.}
-\index{Birkhoff!von Neumann decomposition}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!decomposition}% strictindex
 
 The same combinatorial idea gives both a finite convex decomposition of every bistochastic matrix and an effective procedure for extracting its permutation matrices. The existence statement follows immediately from the extreme-point theorem above and Carath\'eodory's theorem; the algorithmic statement makes the matching argument constructive.
 
 \begin{cor}[Birkhoff--von Neumann decomposition]\label{cor-birkhoff-von-neumann-decomposition}
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!decomposition}% strictindex
 \index{Caratheodory theorem@Carath\'eodory theorem}% strictindex
 	Every $\P\in\mathcal B_n$ admits a representation
 	\[
@@ -586,13 +595,14 @@ The same combinatorial idea gives both a finite convex decomposition of every bi
 \end{proof}
 
 The decomposition can be computed without first enumerating the extreme points. Hall's theorem states that a finite bipartite graph admits a matching covering all row vertices if and only if every row subset $I$ has at least $|I|$ neighbors~\cite{Hall1935}. To apply it, let $\R\geq 0$ have every row and column sum equal to the same number $s>0$, and let $G_{\R}$ be its support graph. If $N(I)$ denotes the neighbor set of $I$, then
+\index{graph!augmenting path}% strictindex
 \[
 	s|I|
 	=\sum_{i\in I}\sum_{j\in N(I)}\R_{i,j}
 	\leq\sum_{j\in N(I)}\sum_i\R_{i,j}
 	=s|N(I)|.
 \]
-Thus $|N(I)|\geq |I|$, so $G_{\R}$ contains a perfect matching. The following algorithm extracts that matching by successive augmenting paths and then removes the largest possible multiple of its permutation matrix.
+Thus $|N(I)|\geq |I|$, so $G_{\R}$ contains a perfect matching. \OTedition{The following algorithm extracts that matching by successive augmenting paths and then removes the largest possible multiple of its permutation matrix.}{Starting with the given bistochastic matrix as residual $\R$, extract a perfect matching $\sigma$ by successive breadth-first searches for augmenting paths, starting from the empty matching. Record $(\lambda,\sigma)$ in a list $\mathcal D$, where $\lambda=\min_i\R_{i,\sigma(i)}$, subtract $\lambda\P_\sigma$ from $\R$, and repeat until $\R=0$.}
 \index{Hall theorem}% strictindex
 \index{matching!perfect}% strictindex
 \index{graph!support}% strictindex
@@ -624,6 +634,7 @@ Thus $|N(I)|\geq |I|$, so $G_{\R}$ contains a perfect matching. The following al
 \end{alg}
 
 Hall's condition proves that each augmenting-path search succeeds. Indeed, if a search rooted at an unmatched row were to fail, its alternating tree would reach a row set $I$ and its full neighbor set $N(I)$. Every reached column would be matched to a distinct reached row other than the root, giving $|N(I)|=|I|-1$ and contradicting Hall's condition. This augmenting-path argument is the standard computational proof of Hall's theorem; bistochasticity supplies its neighborhood hypothesis here.
+\index{Hall theorem}% strictindex
 
 The residual update preserves nonnegativity and changes every row and column sum from $s$ to $s-\lambda$. To verify both termination and the sharper term bound, normalize the current residual as $\widehat\P=\R/s\in\mathcal B_n$ and let $F$ be its minimal face. The chosen permutation matrix belongs to $F$ because its support is contained in that of $\widehat\P$. If $\lambda<s$, then
 \[
@@ -631,12 +642,11 @@ The residual update preserves nonnegativity and changes every row and column sum
 	\eqdef
 	\frac{\R-\lambda\P_\sigma}{s-\lambda}
 \]
-is the next normalized residual. Maximality of $\lambda=\min_i\R_{i,\sigma(i)}$ makes at least one formerly positive coordinate vanish, so $\widehat\P'$ lies in a proper face of $F$. Each nonterminal iteration therefore lowers the face dimension by at least one; if $\lambda=s$, the residual vanishes. Since $\dim(\mathcal B_n)=(n-1)^2$, Algorithm~\ref{alg-birkhoff-von-neumann-decomposition} terminates after at most $(n-1)^2+1$ extracted permutations. Summing its residual updates gives the asserted decomposition and $\sum_{(\lambda,\sigma)\in\mathcal D}\lambda=1$.
+is the next normalized residual. Maximality of $\lambda=\min_i\R_{i,\sigma(i)}$ makes at least one formerly positive coordinate vanish, so $\widehat\P'$ lies in a proper face of $F$. Each nonterminal iteration therefore lowers the face dimension by at least one; if $\lambda=s$, the residual vanishes. Since $\dim(\mathcal B_n)=(n-1)^2$, \OTedition{Algorithm~\ref{alg-birkhoff-von-neumann-decomposition}}{the decomposition} terminates after at most $(n-1)^2+1$ extracted permutations. Summing its residual updates gives the asserted decomposition and $\sum_{(\lambda,\sigma)\in\mathcal D}\lambda=1$.
 
 If the current support graph has $E$ edges, the elementary matching subroutine performs at most $n$ breadth-first searches and costs $O(nE)$. Thus a dense implementation costs $O(n^3)$ per extracted permutation and, using the term bound above, at most $O(n^5)$ arithmetic and graph operations overall. Its auxiliary memory is $O(n^2)$ if extracted terms are streamed. Retaining the returned list $\mathcal D$ with each permutation stored as its $n$ indices takes $O(n^3)$ total space in the worst case; storing dense permutation matrices instead takes $O(n^4)$. These are conservative worst-case estimates rather than bit-complexity bounds; faster bipartite-matching routines improve them, and sparse residual supports reduce $E$ substantially~\cite{korte2012combinatorial,brualdi2006combinatorial}.
 \index{graph!augmenting path}% strictindex
-\index{Birkhoff!von Neumann decomposition!algorithm}% strictindex
-\index{Birkhoff!von Neumann decomposition!complexity}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!algorithm and complexity}% strictindex
 
 \paragraph{Rational weights.}
 \index{rational weights}% strictindex
@@ -656,7 +666,7 @@ The strict assignment model is tied to equal cardinalities and equal weights, wh
 \small $n=m$ but $\b_j\neq 1/n$
 \end{tabular}
 \caption{\emph{From assignments to transport plans, using the same disk-to-annulus geometry as Figure~\ref{fig:matching-2d-cost-exponent}.} In the balanced equal-weight case, each source atom is matched to one target atom. With a target cloud that has half as many atoms, or with strongly nonuniform target weights, the coupling matrix can merge or split mass; segment thickness and opacity encode its nonzero entries, and blue marker areas encode the prescribed target masses.}
-\index{plan!transport}% strictindex
+\index{coupling}% strictindex
 \label{fig:matching-resolution-and-weights}
 \end{figure}
 
@@ -683,7 +693,7 @@ The strict assignment model is tied to equal cardinalities and equal weights, wh
 	\]
 	and couplings whose scaled entries $N\P_{i,j}$ are integral are exactly the collapsed assignments between duplicated clouds. Fractional optimal couplings may nevertheless coexist when the optimum is degenerate.
 \index{Kantorovich!problem}% strictindex
-\index{optimal coupling}% strictindex
+\index{optimal coupling!discrete}% strictindex
 \index{assignment problem}% strictindex
 \end{proposition}
 \begin{proof}
@@ -726,6 +736,7 @@ Discrete Kantorovich transport applies whenever weighted data points or histogra
 \index{transfer learning}% strictindex
 	In unsupervised domain adaptation, labeled source samples \((x_i^s,y_i^s)_i\) and unlabeled target samples \((x_j^t)_j\) define empirical laws $\al_s=\sum_i a_i\de_{x_i^s}$ and $\al_t=\sum_j b_j\de_{x_j^t}$.
 	Writing \(\a=(a_i)_i\) and \(\b=(b_j)_j\), a Kantorovich coupling \(\P\in\CouplingsD(\a,\b)\) gives soft correspondences between the two clouds. For $b_j>0$, disintegrating $\P$ with respect to its target marginal and averaging the source labels gives the backward barycentric rule $\widetilde y_j=b_j^{-1}\sum_i \P_{i,j}y_i^s$, for either real-valued labels or one-hot class vectors. This is the label-space analogue of the barycentric projection introduced later in Definition~\ref{def-barycentric-projection}. Alternatively, the transport can be optimized jointly with a classifier by adding label-prediction terms to the feature cost. This is the mechanism behind OT domain adaptation and JDOT: the plan is not only a distance certificate, but an explicit cross-domain alignment~\cite{courty2017optimal,courty2017joint}. Learning or adapting the ground cost is the inverse viewpoint developed later in Section~\ref{sec-metric-learning-inverse-ot}.
+\index{barycentric!projection}% strictindex
 \end{example}
 
 \begin{example}[Application to visual distributions]\label{ex-visual-distributions}
@@ -735,6 +746,7 @@ Discrete Kantorovich transport applies whenever weighted data points or histogra
 \end{example}
 
 \begin{example}[Application to single-cell population dynamics]\label{ex-cell-population-distance}\label{ex-single-cell-trajectory-inference}
+\index{single-cell genomics!population transport}% strictindex
 \index{single-cell genomics}% strictindex
 \index{trajectory inference}% strictindex
 \index{Waddington-OT}% strictindex
@@ -758,7 +770,7 @@ Discrete Kantorovich transport applies whenever weighted data points or histogra
 	\]
 	defines a conditional transition probability; multiplying successive matrices \(\K^{[k]}\) yields population-level lineage probabilities across several collection times.
 
-	Waddington-OT modifies this balanced baseline by incorporating growth estimates and relaxing the marginal constraints through unbalanced transport, as discussed in Example~\ref{ex-unbalanced-single-cell}~\cite{schiebinger2017reconstruction}. Related continuous and entropic constructions include trajectory inference and generative transport models~\cite{TongHuangWolfVanDijkKrishnaswamy2020TrajectoryNet,LavenantZhangKimSchiebinger2021TrajectoryInference,KleinUsciddaTheisCuturi2023GENOT}. Figure~\ref{fig:kantorovich-waddington-ot} displays three observed population snapshots in the common force-layout embedding used by Waddington-OT; this visualization need not coincide with the ground geometry used to compute \(\P^{[k]}\).
+	Waddington-OT modifies this balanced baseline by incorporating growth estimates and relaxing the marginal constraints through unbalanced transport\OTedition{, as discussed in Example~\ref{ex-unbalanced-single-cell}}{ (Section~\ref{sec-unbalanced})}~\cite{schiebinger2017reconstruction}. Related continuous and entropic constructions include trajectory inference and generative transport models~\cite{TongHuangWolfVanDijkKrishnaswamy2020TrajectoryNet,LavenantZhangKimSchiebinger2021TrajectoryInference,KleinUsciddaTheisCuturi2023GENOT}. Figure~\ref{fig:kantorovich-waddington-ot} displays three observed population snapshots in the common force-layout embedding used by Waddington-OT; this visualization need not coincide with the ground geometry used to compute \(\P^{[k]}\).
 \end{example}
 
 \begin{figure}[htbp]
@@ -771,6 +783,7 @@ Discrete Kantorovich transport applies whenever weighted data points or histogra
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifOTfull\else\Needspace{6\baselineskip}\fi
 \section{Linear-Programming Algorithms}
 \index{linear!programming}% strictindex
 \label{sec-kantorovich-lp-algorithms}
@@ -782,12 +795,13 @@ The discrete Kantorovich problem is a linear program with much more structure th
 \index{extreme point}% strictindex
 
 \paragraph{Transportation simplex and network simplex.}\label{par-transportation-simplex}
+\index{computational complexity}% strictindex
 \index{transportation simplex}% strictindex
 \index{network simplex}% strictindex
 
 The transportation simplex goes back to Dantzig's formulation of the transportation problem~\cite{Dantzig51}. It works on basic feasible couplings, whose positive support is completed into a spanning tree of the bipartite supply-demand graph. Starting from a basis, for instance one produced by the north-west corner rule, reduced costs identify whether an unused arc can decrease the objective. Adding such an arc creates a unique cycle in the tree; one then pushes as much mass as possible around this cycle and removes the exhausted arc. This is exactly the simplex method specialized to the transportation polytope, with pivots that can be implemented using graph operations instead of a generic basis inverse.
 \index{spanning tree}% strictindex
-\index{feasible coupling}% strictindex
+\index{coupling!feasibility}% strictindex
 \index{north-west corner!rule}% strictindex
 \index{transportation polytope}% strictindex
 \index{cost!reduced}% strictindex
@@ -848,16 +862,16 @@ The comparison with Sinkhorn is therefore subtle. Both methods keep iterates pos
 \label{sec-kantorovich-continuous}
 
 This section lifts the finite-dimensional coupling matrix to a joint probability measure. The payoff is that existence, duality and metric properties can be stated for arbitrary laws, including discrete, singular and continuous distributions.
-\index{probability measure}% strictindex
+\index{probability measure!couplings}% strictindex
 
 \paragraph{Continuous couplings.}
 \index{coupling!continuous}% strictindex
 
 The first step is to formalize what it means for a joint law to have prescribed marginals.
-\index{joint!law}% strictindex
+\index{joint law}% strictindex
 
 \begin{defn}[Marginals of a joint measure]\label{def-joint-marginals}
-\index{joint!measure}% strictindex
+\index{measure!joint}% strictindex
 	Let $\pi\in\Mm_+^1(\Xx\times\Yy)$ and let $P_\Xx(x,y)=x$, $P_\Yy(x,y)=y$ be the coordinate projections. The marginals of $\pi$ are
 	\[
 		\pi_1\eqdef(P_\Xx)_\sharp\pi\in\Mm_+^1(\Xx),
@@ -882,6 +896,7 @@ A useful mnemonic for the marginal constraint $\pi_1=\al$ and $\pi_2=\be$ is the
 which is made rigorous by Definition~\ref{def-joint-marginals}, or equivalently by the identities $\pi(A\times\Yy)=\al(A)$ and $\pi(\Xx\times B)=\be(B)$ for measurable sets $A\subset\Xx$ and $B\subset\Yy$.
 
 \begin{defn}[Couplings]\label{def-continuous-couplings}
+\index{coupling}% strictindex
 \index{coupling!continuous}% strictindex
 	Given $\al\in\Mm_+^1(\Xx)$ and $\be\in\Mm_+^1(\Yy)$, the set of couplings between $\al$ and $\be$ is
 	\eql{\label{eq-coupling-generic}
@@ -889,21 +904,21 @@ which is made rigorous by Definition~\ref{def-joint-marginals}, or equivalently 
 		\eqdef
 		\enscond{\pi\in\Mm_+^1(\Xx\times\Yy)}{\pi_1=\al \qandq \pi_2=\be}.
 	}
-	This is the continuous analogue of the transportation polytope~\eqref{eq-discr-couplings}.
+	On finite index sets, the joint law is a matrix, so $\CouplingsD(\a,\b)$ is precisely the transportation polytope~\eqref{eq-discr-couplings}.
 \index{transportation polytope}% strictindex
 \end{defn}
 
 \begin{rem}[Probabilistic interpretation of couplings]
 	If $X\sim\al$ and $Y\sim\be$, then $\pi\in\Couplings(\al,\be)$ means that $\pi$ is the law of a pair $(X,Y)$ whose coordinates have laws $\al$ and $\be$. The coupling encodes the dependence between $X$ and $Y$. The tensor product $\al\otimes\be$ corresponds to independence, whereas a graph coupling $(\Id,T)_\sharp\al$ corresponds to the deterministic relation $Y=T(X)$.
 
-	In the discrete case, when $\al=\sum_i \a_i\de_{x_i}$ and $\be=\sum_j \b_j\de_{y_j}$, the constraint $\pi_1=\al$ and $\pi_2=\be$ forces every coupling to have the form $\pi=\sum_{i,j}\P_{i,j}\de_{(x_i,y_j)}$ with $\P\in\CouplingsD(\a,\b)$. The discrete formulation is therefore a special case of the continuous one, not merely an approximation.
+	In the discrete case, when $\al=\sum_i \a_i\de_{x_i}$ and $\be=\sum_j \b_j\de_{y_j}$, the constraint $\pi_1=\al$ and $\pi_2=\be$ forces every coupling to have the form $\pi=\sum_{i,j}\P_{i,j}\de_{(x_i,y_j)}$ with $\P\in\CouplingsD(\a,\b)$. The discrete formulation is therefore an exact special case of the continuous one.
 \end{rem}
 
 Unlike the Monge constraint, the coupling constraint is never empty. The continuous feasibility witness is the tensor product coupling, the measure-theoretic version of the discrete product plan above.
 
 \begin{defn}[Tensor product and trivial coupling]\label{def-tensor-product-coupling}
-\index{product!coupling}% strictindex
-\index{tensor product coupling}% strictindex
+\index{coupling!independent}% strictindex
+\index{coupling!product}% strictindex
 	Given $\al\in\Mm_+^1(\Xx)$ and $\be\in\Mm_+^1(\Yy)$, the tensor product coupling $\al\otimes\be$ is the probability measure on $\Xx\times\Yy$ defined by
 	\[
 		\int_{\Xx\times\Yy} h(x,y)\d(\al\otimes\be)(x,y)
@@ -922,10 +937,59 @@ Indeed, for every $f\in\Cc_b(\Xx)$,
 \]
 and similarly for the second marginal, so $\al\otimes\be\in\Couplings(\al,\be)$.
 
+If there exists a map $T:\Xx\to\Yy$ such that $T_\sharp\al=\be$, then the Monge map induces the graph coupling $\pi=(\Id,T)_\sharp\al\in\Couplings(\al,\be)$, characterized by
+\index{Monge!problem}% strictindex
+\[
+	\int_{\Xx\times\Yy} h(x,y)\d\pi(x,y)
+	=
+	\int_\Xx h(x,T(x))\d\al(x).
+\]
+Applying this identity to $h(x,y)=f(x)$ or $h(x,y)=g(y)$ gives respectively $\pi_1=\al$ and $\pi_2=\be$. Thus graph couplings are precisely the Kantorovich representation of deterministic Monge maps.
+A last important class consists of semi-discrete problems, where $\al$ has a density and $\be$ is discrete. Every coupling is then supported on the union of the slices $\Xx\times\{y_j\}$. When an optimal coupling is induced by a map, these slices are selected by a partition of $\Xx$ into transport cells, as developed in Section~\ref{sec-semi-discrete}.
+\index{semi-discrete!OT}% strictindex
+
+\paragraph{Continuous Kantorovich problem.}
+\index{Kantorovich!problem}% strictindex
+
+The discrete Kantorovich relaxation of Section~\ref{sec-discrete-relaxation}, formalized in Definition~\ref{def-discrete-kantorovich-problem}, extends from nonnegative coupling matrices to coupling measures between arbitrary probability measures.
+\Needspace{11\baselineskip}
+\begin{defn}[Continuous Kantorovich problem]\label{def-continuous-kantorovich-problem}
+\index{Kantorovich!problem!general measures}% strictindex
+For $\al\in\Mm_+^1(\Xx)$, $\be\in\Mm_+^1(\Yy)$, and a nonnegative Borel cost $c:\Xx\times\Yy\to[0,+\infty]$, define
+\eql{\label{eq-mk-generic}
+	\MK_c(\al,\be)
+	\eqdef
+	\inf_{\pi\in\Couplings(\al,\be)}
+	\int_{\Xx\times\Yy} c(x,y)\d\pi(x,y).
+}
+A minimizer is an optimal coupling, or optimal transport plan.
+The value is understood in $[0,+\infty]$.
+\end{defn}
+This is an infinite-dimensional linear program over a space of measures.
+\index{infinite-dimensional linear programming}% strictindex
+
+\begin{rem}[Book-shifting as a flat Kantorovich face]\label{rem-kantorovich-book-shifting}
+\index{book-shifting}% strictindex
+\index{Wasserstein!distance!W1 non-uniqueness@$\Wass_1$, non-uniqueness}% strictindex
+	The Monge book-shifting example in Example~\ref{ex-monge-book-shifting-w1} has a transparent coupling interpretation. Let $\al$ be uniform on $[0,2]$ and $\be$ uniform on $[1,3]$. For every $\pi\in\Couplings(\al,\be)$,
+	\[
+		\int |y-x|\d\pi(x,y)
+		\geq
+		\int (y-x)\d\pi(x,y)
+		=
+		\int y\d\be(y)-\int x\d\al(x)
+		=1.
+	\]
+	Equality holds exactly for couplings concentrated on the half-plane $\{(x,y):y\geq x\}$, where $|y-x|=y-x$. Hence the optimal set is an exposed face of the convex coupling set, not a single graph. The translation and book-shifting maps give two graph couplings inside this face, but many non-deterministic couplings are optimal as well.
+\index{coupling!graph of a map}% strictindex
+\index{optimal coupling!non-uniqueness}% strictindex
+\end{rem}
+
 The next result echoes Proposition~\ref{prop-discrete-product-coupling-degenerate} in the continuous setting. In both cases, the independent coupling is optimal precisely when the objective is flat over the whole admissible set; for continuous costs, this flatness is equivalently the additive form $c(x,y)=u(x)+v(y)$ on the product support.
 
 \begin{prop}[Product optimality is degenerate]\label{prop-product-coupling-degenerate}
-\index{product!coupling}% strictindex
+\index{coupling!optimality of the product}% strictindex
+\index{coupling!product}% strictindex
 	Assume that $\Xx$ and $\Yy$ are compact metric spaces and that $c\in\Cc(\Xx\times\Yy)$. The following statements are equivalent:
 	\[
 		\al\otimes\be\in\uargmin{\pi\in\Couplings(\al,\be)}\int c\,\d\pi,
@@ -978,55 +1042,8 @@ The next result echoes Proposition~\ref{prop-discrete-product-coupling-degenerat
 	which depends only on the marginals. Hence all couplings are optimal.
 \end{proof}
 
-The tensor product is therefore a trivial feasible coupling, not a typical optimizer. Product optimality means that the cost cannot distinguish between dependences once the marginals are fixed. The continuity assumption is important: if $\al=\be$ is the uniform law on $[0,1]$ and $c(x,y)=\ones_{\{x=y\}}$, then $\al\otimes\be$ has zero cost and is optimal, whereas the identity coupling has cost one. Thus, for arbitrary merely measurable costs, changing the cost on an $\al\otimes\be$-negligible set may affect singular couplings without changing the product cost.
-\index{feasible coupling}% strictindex
-
-If there exists a map $T:\Xx\to\Yy$ such that $T_\sharp\al=\be$, then the Monge map induces the graph coupling $\pi=(\Id,T)_\sharp\al\in\Couplings(\al,\be)$, characterized by
-\index{Monge!problem}% strictindex
-\[
-	\int_{\Xx\times\Yy} h(x,y)\d\pi(x,y)
-	=
-	\int_\Xx h(x,T(x))\d\al(x).
-\]
-Applying this identity to $h(x,y)=f(x)$ or $h(x,y)=g(y)$ gives respectively $\pi_1=\al$ and $\pi_2=\be$. Thus graph couplings are precisely the Kantorovich representation of deterministic Monge maps.
-A last important class consists of semi-discrete problems, where $\al$ has a density and $\be$ is discrete. Every coupling is then supported on the union of the slices $\Xx\times\{y_j\}$. When an optimal coupling is induced by a map, these slices are selected by a partition of $\Xx$ into transport cells, as developed in Chapter~\ref{sec-semidiscr-w1}.
-\index{semi-discrete!OT}% strictindex
-
-\begin{rem}[Book-shifting as a flat Kantorovich face]\label{rem-kantorovich-book-shifting}
-\index{book-shifting}% strictindex
-\index{Wasserstein!W1 non-uniqueness@$\Wass_1$ non-uniqueness}% strictindex
-	The Monge book-shifting example in Example~\ref{ex-monge-book-shifting-w1} has a transparent coupling interpretation. Let $\al$ be uniform on $[0,2]$ and $\be$ uniform on $[1,3]$. For every $\pi\in\Couplings(\al,\be)$,
-	\[
-		\int |y-x|\d\pi(x,y)
-		\geq
-		\int (y-x)\d\pi(x,y)
-		=
-		\int y\d\be(y)-\int x\d\al(x)
-		=1.
-	\]
-	Equality holds exactly for couplings concentrated on the half-plane $\{(x,y):y\geq x\}$, where $|y-x|=y-x$. Hence the optimal set is an exposed face of the convex coupling set, not a single graph. The translation and book-shifting maps give two graph couplings inside this face, but many non-deterministic couplings are optimal as well.
-\index{graph!coupling}% strictindex
-\index{optimal coupling}% strictindex
-\end{rem}
-
-\paragraph{Continuous Kantorovich problem.}
-\index{Kantorovich!problem}% strictindex
-
-The discrete Kantorovich relaxation of Section~\ref{sec-discrete-relaxation}, formalized in Definition~\ref{def-discrete-kantorovich-problem}, extends from nonnegative coupling matrices to coupling measures between arbitrary probability measures.
-\Needspace{11\baselineskip}
-\begin{defn}[Continuous Kantorovich problem]\label{def-continuous-kantorovich-problem}
-For $\al\in\Mm_+^1(\Xx)$, $\be\in\Mm_+^1(\Yy)$, and a nonnegative Borel cost $c:\Xx\times\Yy\to[0,+\infty]$, define
-\eql{\label{eq-mk-generic}
-	\MK_c(\al,\be)
-	\eqdef
-	\inf_{\pi\in\Couplings(\al,\be)}
-	\int_{\Xx\times\Yy} c(x,y)\d\pi(x,y).
-}
-A minimizer is an optimal coupling, or optimal transport plan.
-The value is understood in $[0,+\infty]$.
-\end{defn}
-This is an infinite-dimensional linear program over a space of measures.
-\index{infinite-dimensional linear programming}% strictindex
+The tensor product is therefore always feasible and only exceptionally optimal. Product optimality means that the cost cannot distinguish between dependences once the marginals are fixed. The continuity assumption is important: if $\al=\be$ is the uniform law on $[0,1]$ and $c(x,y)=\ones_{\{x=y\}}$, then $\al\otimes\be$ has zero cost and is optimal, whereas the identity coupling has cost one. Thus, for arbitrary merely measurable costs, changing the cost on an $\al\otimes\be$-negligible set may affect singular couplings without changing the product cost.
+\index{coupling!feasibility}% strictindex
 
 The following result generalizes Proposition~\ref{prop-discrete-kantorovich-joint-convexity} from coupling matrices to coupling measures: the Kantorovich value is convex in the marginals but concave in the ground cost.
 
@@ -1073,14 +1090,16 @@ The following result generalizes Proposition~\ref{prop-discrete-kantorovich-join
 		=
 		\inf_{X\sim\al,\,Y\sim\be}\EE(c(X,Y)).
 	\]
-	The minimization is not over the marginal laws, which are fixed, but over all possible dependences between the two random variables. OT therefore chooses the cheapest joint law among all couplings.
+	With the marginal laws fixed, we minimize over all possible dependences between the two random variables. OT therefore chooses the cheapest joint law among all couplings.
 \index{random variable}% strictindex
-\index{joint!law}% strictindex
+\index{joint law}% strictindex
 \end{rem}
 
 Existence is one of the decisive gains of Kantorovich relaxation. The Monge problem of Definition~\ref{def-monge-problem} may have no admissible map, and even when maps exist its infimum need not be attained because graph couplings are not closed under weak limits. By contrast, $\Couplings(\al,\be)$ always contains the product coupling $\al\otimes\be$; tightness and weak closedness then make the direct method available.
 
 \begin{prop}[Existence for lower-semicontinuous costs]\label{prop-kantorovich-existence-compact}
+\index{Polish space}% strictindex
+\index{tightness}% strictindex
 \index{lower semicontinuity}% strictindex
 		Assume that $\Xx$ and $\Yy$ are Polish spaces and that $c:\Xx\times\Yy\to[0,+\infty]$ is lower semicontinuous. Then the Kantorovich problem~\eqref{eq-mk-generic} admits at least one minimizer. Its minimum is finite if some admissible coupling has finite cost. In particular, this applies to every continuous nonnegative cost on compact metric spaces.
 \index{Kantorovich!problem}% strictindex
@@ -1110,20 +1129,21 @@ Existence is one of the decisive gains of Kantorovich relaxation. The Monge prob
 \index{Ulam theorem}% strictindex
 \index{Prokhorov theorem}% strictindex
 \index{Portmanteau theorem}% strictindex
-\index{probability measure}% strictindex
+\index{tightness}% strictindex
 \index{marginal!constraint}% strictindex
-\index{product!coupling}% strictindex
-\index{weak!convergence}% strictindex
-\index{topology!weak}% strictindex
+\index{coupling!product}% strictindex
+\index{weak convergence}% strictindex
 \end{proof}
 
 \paragraph{Axiomatic characterization of the relaxation.}
 \index{Kantorovich!axiomatic characterization}% strictindex
-\index{convex!envelope!Kantorovich cost}% strictindex
+\index{convex!envelope}% strictindex
 
 Kantorovich relaxation is not only a convenient enlargement of Monge's problem: convexity and weak stability single it out as the maximal extension of the pointwise ground cost from pairs of points to pairs of probability measures.
 
 \begin{thm}[Kantorovich cost as the maximal convex relaxation]\label{thm-kantorovich-maximal-convex-relaxation}
+\index{Kantorovich!axiomatic characterization}% strictindex
+\index{convex!envelope}% strictindex
 	Assume that $\Xx$ and $\Yy$ are compact metric spaces and that $c:\Xx\times\Yy\to[0,+\infty)$ is continuous. Then $\MK_c$ is the pointwise largest proper functional
 	\[
 		\mathsf F:\Mm_+^1(\Xx)\times\Mm_+^1(\Yy)\longrightarrow(-\infty,+\infty]
@@ -1137,16 +1157,15 @@ Kantorovich relaxation is not only a convenient enlargement of Monge's problem: 
 	while $\MK_c$ itself has these properties and obeys $\MK_c(\de_x,\de_y)=c(x,y)$.
 \end{thm}
 \begin{proof}
-	Joint convexity follows from Proposition~\ref{prop-kantorovich-value-curvature}. For weak lower semicontinuity, consider converging marginals and optimal plans along a subsequence realizing the lower limit. Compactness gives a further weakly convergent subsequence; its limit has the limiting marginals, and lower semicontinuity of the integral gives the claim, exactly as in Proposition~\ref{prop-kantorovich-existence-compact}. The only coupling of $(\de_x,\de_y)$ is $\de_{(x,y)}$, which proves the identity on Dirac pairs.
+Joint convexity follows from Proposition~\ref{prop-kantorovich-value-curvature}. For weak lower semicontinuity, take optimal plans along a subsequence realizing the lower limit. As in Proposition~\ref{prop-kantorovich-existence-compact}, compactness gives a further weak limit with the prescribed limiting marginals and cost at most this lower limit. The only coupling of $(\de_x,\de_y)$ is $\de_{(x,y)}$, proving the identity on Dirac pairs.
+\index{lower semicontinuity}% strictindex
 
-	Fix $\pi\in\Couplings(\al,\be)$. Its marginal constraints are exactly the barycentric identity $(\al,\be)=\int(\de_x,\de_y)\d\pi$.
-	Jensen's inequality for lower-semicontinuous convex functionals therefore gives
+	For any $\pi\in\Couplings(\al,\be)$, approximate $\pi$ weakly by probability measures $\pi_n$ supported on finitely many points, for instance by collapsing the cells of partitions of vanishing mesh. Their marginals $(\al_n,\be_n)$ converge to $(\al,\be)$. Each pair $(\al_n,\be_n)$ is a convex combination of Dirac pairs with weights given by $\pi_n$, so
 	\[
-		\mathsf F(\al,\be)
-		\leq\int\mathsf F(\de_x,\de_y)\d\pi(x,y)
-		\leq\int c(x,y)\d\pi(x,y).
+		\mathsf F(\al,\be)\leq\liminf_n\mathsf F(\al_n,\be_n)
+		\leq\lim_n\int c\,\d\pi_n=\int c\,\d\pi.
 	\]
-	Taking the infimum over $\pi\in\Couplings(\al,\be)$ proves maximality.
+	The last equality uses continuity of $c$ on the compact product. Taking the infimum over $\pi$ proves maximality.
 \end{proof}
 
 This is the probability-measure specialization of the convex-envelope theorem of Savar\'e and Sodini~\cite[Theorem~4.4]{SavareSodini2022}, which treats finite measures on completely regular spaces. The word \emph{largest} is essential: joint convexity, weak lower semicontinuity and equality on Dirac pairs only imply that another extension lies below $\MK_c$; they do not force it to coincide with $\MK_c$.
@@ -1155,7 +1174,7 @@ This is the probability-measure specialization of the convex-envelope theorem of
 \index{Monge-Kantorovich@Monge--Kantorovich equivalence}% strictindex
 
 The proof of Brenier's theorem~\ref{thm-brenier} relies on Kantorovich relaxation and duality. It proves that, under its hypotheses, the relaxation is tight: it has the same cost as the Monge problem and its optimal coupling is induced by a map.
-\index{optimal coupling}% strictindex
+\index{optimal coupling!induced by a map}% strictindex
 \index{Brenier!theorem}% strictindex
 \index{Kantorovich!relaxation}% strictindex
 \index{Monge!problem}% strictindex
@@ -1163,9 +1182,9 @@ The proof of Brenier's theorem~\ref{thm-brenier} relies on Kantorovich relaxatio
 \begin{cor}[Monge--Kantorovich equivalence under Brenier]\label{cor-monge-kantorovich-brenier}
 \index{Monge-Kantorovich@Monge--Kantorovich equivalence}% strictindex
 		Let $\al,\be\in\Pp_2(\RR^d)$, assume that $\al$ is absolutely continuous with respect to Lebesgue measure, and let $c(x,y)=\norm{x-y}^2$. If $T$ is the Brenier map solving Monge's problem, then $\pi=(\Id,T)_\sharp\al$ is the unique optimal coupling solving the Kantorovich problem. In particular, Monge and Kantorovich costs are the same.
-\index{Lebesgue measure}% strictindex
+\index{measure!Lebesgue}% strictindex
 \index{Kantorovich!problem}% strictindex
-\index{optimal coupling}% strictindex
+\index{optimal coupling!induced by a map}% strictindex
 \index{Brenier!map}% strictindex
 \end{cor}
 \begin{proof}
@@ -1186,17 +1205,17 @@ A coupling $\pi$ is induced by a map exactly when, in its disintegration $\pi(\d
 \begin{rem}[Probabilistic form of tightness]
 \index{tightness}% strictindex
 	If $(X,Y)$ has the optimal Kantorovich law under the assumptions of Corollary~\ref{cor-monge-kantorovich-brenier}, then $Y=T(X)$ almost surely with $X\sim\al$ and $T(X)\sim\be$. This is analogous to the Birkhoff--von Neumann result in the fully discrete uniform case: in both settings, the convex relaxation admits an optimizer satisfying the original deterministic constraint. The hypotheses are quite different, however: Birkhoff--von Neumann is finite-dimensional and need not give uniqueness, whereas Brenier's theorem uses absolute continuity of the source and gives uniqueness of the optimal map almost everywhere.
-\index{Birkhoff!von Neumann theorem}% strictindex
+\index{Birkhoff-von Neumann@Birkhoff--von Neumann!theorem}% strictindex
 \index{Brenier!theorem}% strictindex
 \index{absolute continuity}% strictindex
 \end{rem}
 
 \phantomsection
 \paragraph{Kantorovich solution in 1D.}\label{sec-1d-kantorovich-solution}
-\index{Kantorovich!coupling}% strictindex
+\index{coupling}% strictindex
 \index{quantile!coupling}% strictindex
 
-The atomless assumption in the Monge statement of Section~\ref{sec-1d-transport-quantiles} is a limitation of maps, not of one-dimensional optimality. Once couplings are allowed, atoms can be split by assigning subintervals of quantile levels to different target points. The common quantile parameter therefore defines an optimal relaxed coupling for arbitrary probability measures.
+The atomless assumption in the Monge statement of Section~\ref{sec-1d-transport-quantiles} is specific to transport by maps. Once couplings are allowed, atoms can be split by assigning subintervals of quantile levels to different target points. The common quantile parameter therefore defines an optimal relaxed coupling for arbitrary probability measures.
 
 \begin{thm}[One-dimensional Kantorovich solution]\label{prop-1d-kantorovich-quantile-coupling}
 \index{monotone!rearrangement}% strictindex
@@ -1204,12 +1223,12 @@ The atomless assumption in the Monge statement of Section~\ref{sec-1d-transport-
 \index{Kantorovich!problem}% strictindex
 		Let $\al,\be\in\Mm_+^1(\RR)$ and let $h:\RR\to[0,+\infty)$ be convex. Consider the cost $c(x,y)=h(x-y)$. Write $q_\al\eqdef\cumul{\al}^{-1}$ and $q_\be\eqdef\cumul{\be}^{-1}$, and assume that $h(q_\al-q_\be)\in L^1(0,1)$. Then the quantile coupling
 	\[
-		\pi^\star=(q_\al,q_\be)_\sharp\mathrm{Leb}_{[0,1]}
+		\pi^\star=(q_\al,q_\be)_\sharp\mathrm{Leb}_{(0,1)}
 		=
-		(\cumul{\al}^{-1},\cumul{\be}^{-1})_\sharp\mathrm{Leb}_{[0,1]}
+		(\cumul{\al}^{-1},\cumul{\be}^{-1})_\sharp\mathrm{Leb}_{(0,1)}
 	\]
 	solves the Kantorovich problem~\eqref{eq-mk-generic} for $c(x,y)=h(x-y)$.
-	In particular, $h(t)=|t|^p$ gives the usual one-dimensional optimal coupling for every $p\geq1$.
+	If $h$ is strictly convex, this coupling is the unique optimizer. In particular, $h(t)=|t|^p$ gives the usual one-dimensional optimal coupling for every $p\geq1$.
 \end{thm}
 \begin{proof}
 	The push-forward statement $\pi^\star\in\Couplings(\al,\be)$ follows from Proposition~\ref{prop-quantile-pushforward}. It remains to prove optimality.
@@ -1222,7 +1241,7 @@ The atomless assumption in the Monge statement of Section~\ref{sec-1d-transport-
 	\]
 	which is exactly
 	\(h(x-y)+h(x'-y') \geq h(x-y')+h(x'-y)\).
-	Thus removing a crossing never increases the cost. For a finite transport matrix on two ordered grids, if $i<i'$ and $j>j'$ carry crossed masses $\P_{i,j}$ and $\P_{i',j'}$, one may move $\theta=\min(\P_{i,j},\P_{i',j'})$ units of mass from the crossed entries $(i,j)$, $(i',j')$ to the uncrossed entries $(i,j')$, $(i',j)$. The row and column sums are unchanged, and the preceding inequality shows that the cost does not increase. Repeating this elementary uncrossing step yields an ordered plan; on an ordered uniform quantile grid, this is the diagonal plan.
+	Thus removing a crossing never increases the cost. For a finite transport matrix on two ordered grids, if $i<i'$ and $j>j'$ carry crossed masses $\P_{i,j}$ and $\P_{i',j'}$, one may move $\theta=\min(\P_{i,j},\P_{i',j'})$ units of mass from the crossed entries $(i,j)$, $(i',j')$ to the uncrossed entries $(i,j')$, $(i',j)$. The row and column sums are unchanged, and the preceding inequality shows that the cost does not increase. To ensure termination, fill the north-west entry first: until its row or column is exhausted, exchange mass between the rest of that row and the rest of that column. Each exchange empties at least one such entry. Delete the exhausted row or column and repeat. This yields an ordered plan; on an ordered uniform quantile grid, this is the diagonal plan.
 
 		For general measures, apply the same argument in quantile coordinates. Let $\pi\in\Couplings(\al,\be)$. Let $U_\al$ and $U_\be$ be uniform random variables on $(0,1)$, and denote by $K_\al(x,\d r)$ and $K_\be(y,\d s)$ regular conditional laws of $U_\al$ given $q_\al(U_\al)=x$ and of $U_\be$ given $q_\be(U_\be)=y$. Given $(X,Y)\sim\pi$, draw conditionally $R\sim K_\al(X,\cdot)$ and $S\sim K_\be(Y,\cdot)$. The law $\gamma$ of $(R,S)$ has uniform marginals and satisfies $\pi=(q_\al,q_\be)_\sharp\gamma$.
 
@@ -1252,13 +1271,16 @@ The atomless assumption in the Monge statement of Section~\ref{sec-1d-transport-
 		\int h(x-y)\d\pi(x,y)
 	\]
 	for every $\pi\in\Couplings(\al,\be)$.
-\index{optimal coupling}% strictindex
+
+If $h$ is strictly convex, a crossing of two support points would strictly violate the two-point inequality for optimal plans (Theorem~\ref{thm:opt_ccm} below). Thus, for any $x,y$, the events $\{X\leq x\}$ and $\{Y\leq y\}$ are nested up to null sets: otherwise the two opposite rectangles would both contain support points. The joint distribution function is therefore $\min\{\cumul{\al}(x),\cumul{\be}(y)\}$, which determines the coupling.
+\index{optimal coupling!on the line}% strictindex
 \index{convex!function}% strictindex
 \end{proof}
 
 This result is strictly more flexible than the Monge formula. If $\al$ has an atom, a map can only send that whole atom to one target point, whereas the quantile interval associated with the atom can be coupled with a nontrivial portion of $\be$. The one-dimensional Kantorovich solution therefore handles mass splitting without changing the monotone geometry.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifOTfull
 \section{Cone of Convex Functions and Monge Gap}
 \label{sec-monge-gap}
 \index{Monge gap}% strictindex
@@ -1271,6 +1293,7 @@ For quadratic transport, Brenier's theorem~\ref{thm-brenier} identifies optimal 
 Matching an output law does not identify an optimal map: many maps can have the same push-forward while incurring different transport costs. The Monge gap of Uscidda and Cuturi~\cite{UsciddaCuturi2023} separates distributional fitting from transport optimality by comparing the graph coupling generated by a map with the best coupling having exactly the same marginals.
 
 \begin{defn}[Monge gap]\label{def-monge-gap}
+\index{Monge gap}% strictindex
 	Let $\al\in\Mm_+^1(\Xx)$, let $T:\Xx\to\Yy$ be measurable, and assume that the following costs are finite. The $c$-Monge gap of $T$ relative to $\al$ is
 	\eql{\label{eq-monge-gap}
 		\mathcal M_\al^c(T)
@@ -1282,6 +1305,7 @@ Matching an output law does not identify an optimal map: many maps can have the 
 The second marginal is deliberately $T_\sharp\al$: the gap tests optimality of $T$, not agreement with an externally prescribed target.
 
 \begin{prop}[Elementary properties of the Monge gap]\label{prop-monge-gap-properties}
+\index{Monge gap!optimality certificate}% strictindex
 	Under the standing Polish-space assumptions, suppose that the relevant integrals are finite. Then $\mathcal M_\al^c(T)\geq0$, with equality if and only if $(\Id,T)_\sharp\al$ is an optimal coupling between $\al$ and $T_\sharp\al$. Moreover,
 	\eql{\label{eq-monge-gap-self-coupling}
 		\mathcal M_\al^c(T)
@@ -1300,8 +1324,9 @@ The second marginal is deliberately $T_\sharp\al$: the gap tests optimality of $
 Formula~\eqref{eq-monge-gap-self-coupling} need not be convex in $T$: both occurrences of $T$ lie inside a generic nonlinear cost. Convexity becomes automatic when cost differences are affine in the image variable.
 
 \begin{prop}[Convex Monge gaps for affine-difference costs]\label{prop-affine-difference-monge-gap}
+\index{convex!potential}% strictindex
 \index{Monge gap!convexity}% strictindex
-\index{affine-difference cost}% strictindex
+\index{cost!affine-difference}% strictindex
 	Let $\Yy\subset\RR^m$ be convex and let the nonnegative cost $c$ have the form
 	\eql{\label{eq-affine-difference-cost}
 		c(x,y)=a(x)+b(y)-\dotp{A(x)}{y},
@@ -1321,7 +1346,7 @@ Formula~\eqref{eq-monge-gap-self-coupling} need not be convex in $T$: both occur
 \end{prop}
 \begin{proof}
 	\index{subdifferential}% strictindex
-	The marginal terms $a$ and $b$ cancel in~\eqref{eq-monge-gap-self-coupling}, giving~\eqref{eq-affine-difference-monge-gap}; this is a supremum of linear functionals of $T$. Next, disintegrating $\al$ along $A$ lifts every coupling between $A_\sharp\al$ and $T_\sharp\al$. Hence zero gap is equivalent to optimality of $(A,T)_\sharp\al$ for the bilinear cost $(u,y)\mapsto-\dotp{u}{y}$. Up to marginal terms, this is the quadratic cost $\frac12\norm{u-y}^2$. By Rockafellar's characterization~\cite{rockafellar2015convex}, recalled in Section~\ref{sec-cyclical-monotonicity}, its optimal plans are exactly those concentrated on the subdifferential of a proper lower-semicontinuous convex function.
+	The marginal terms $a$ and $b$ cancel in~\eqref{eq-monge-gap-self-coupling}, giving~\eqref{eq-affine-difference-monge-gap}; this is a supremum of linear functionals of $T$. Disintegrating $\al$ along $A$ and along $T$ lifts every coupling between $A_\sharp\al$ and $T_\sharp\al$ to a self-coupling of $\al$. Hence zero gap is equivalent to optimality of $(A,T)_\sharp\al$ for the bilinear cost $(u,y)\mapsto-\dotp{u}{y}$. Since $A,T\in L^2(\al)$, both image measures have finite second moments. Up to marginal terms, this is therefore the quadratic cost $\frac12\norm{u-y}^2$. Proposition~\ref{prop-quadratic-subgradient-optimality} below gives the needed characterization, including for atomic marginals: its optimal plans are exactly those concentrated on the subdifferential of a proper lower-semicontinuous convex function.
 \end{proof}
 
 The class~\eqref{eq-affine-difference-cost} contains $c(x,y)=\frac12\norm{x-y}^2$, for which $A(x)=x$. It also contains the Bregman divergence of Definition~\ref{def-bregman-divergence} with $x$ as base point,
@@ -1351,6 +1376,7 @@ On the line, the order structure gives a more explicit formula, even for convex 
 This rearrangement is not intrinsic to $T$ alone: it depends on $\al$ through both the source rank $\cumul{\al}$ and the output law $T_\sharp\al$. If $\al$ has atoms, a deterministic increasing rearrangement need not exist because an atom may have to split; the quantile coupling of Theorem~\ref{prop-1d-kantorovich-quantile-coupling} is then the correct replacement.
 
 \begin{prop}[One-dimensional Monge-gap formulas]\label{prop-monge-gap-one-dimensional}
+\index{monotone!rearrangement}% strictindex
 \index{Monge gap!one-dimensional formula}% strictindex
 	Let $\al\in\Mm_+^1(\RR)$ be atomless, let $c(x,y)=h(x-y)$ with $h$ convex, and assume the relevant terms are integrable. Then
 	\eql{\label{eq-monge-gap-increasing-rearrangement}
@@ -1379,10 +1405,11 @@ For quadratic cost, formula~\eqref{eq-monge-gap-uniform-grid} is a convex pairwi
 \index{Monge gap!regularization}% strictindex
 
 \paragraph{Monge-gap-regularized kernel regression.}\label{par-monge-gap-kernel-regression}
+\index{kernel!regression}% strictindex
 \index{Monge gap!kernel regression}% strictindex
 \index{kernel!ridge regression}% strictindex
 
-The hinge representation above turns transport optimality into a tractable soft monotonicity prior. Let $x_i=x_1+(i-1)\Delta$ with $\Delta>0$ and let $y_i\in\RR$ be noisy observations. For a positive-semidefinite kernel $k$ with reproducing-kernel Hilbert space $\RKHS_k$, consider
+The hinge representation above turns transport optimality into a tractable soft monotonicity prior. Let $x_i=x_1+(i-1)\Delta$ with $\Delta>0$ and let $y_i\in\RR$ be noisy observations. This application previews the kernel methods developed in Section~\ref{sec-rkhs-mmd}: a positive-semidefinite kernel $k$ defines a reproducing-kernel Hilbert space $\RKHS_k$ of candidate functions, whose squared norm acts as a regularizer. Consider
 \eql{\label{eq-monge-gap-kernel-ridge}
 	\umin{T\in\RKHS_k}
 	\left\{
@@ -1413,28 +1440,29 @@ Figure~\ref{fig:monge-gap-kernel-regression} shows this path for a Gaussian kern
 	\caption{\emph{A quadratic Monge-gap penalty traces a convex kernel-regression path toward monotonicity.} Gray dots are the observations and the light dashed curve is the generating signal. Colored curves solve~\eqref{eq-monge-gap-kernel-ridge} for increasing $\gamma$, from ordinary kernel ridge regression in blue to an almost monotone fit in red; the black dashed curve solves the corresponding hard monotonicity-constrained problem. The second experiment uses more points, stronger noise and a more oscillatory signal.}
 	\label{fig:monge-gap-kernel-regression}
 \end{figure}
+\fi
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{\texorpdfstring{$c$}{c}-Cyclical Monotonicity}
-\index{c-cyclical monotonicity}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 \label{sec-cyclical-monotonicity}
 
 Cyclical monotonicity is the local geometric fingerprint of optimality. It converts a global minimization problem into finite exchange inequalities and is the bridge from Kantorovich plans to convex potentials.
 \index{convex!potential}% strictindex
 
 Optimal transport plans behave well when one looks at any finite sub-collection of points in their support: the restriction is still an optimal matching for those points alone. For finitely supported marginals this is immediate, and it leads to the notion of $c$-cyclical monotonicity.
-\index{plan!transport}% strictindex
-\index{c-cyclical monotonicity}% strictindex
+\index{coupling}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 
 \paragraph{Support and $c$-cyclical monotonicity.}
-\index{c-cyclical monotonicity}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 
 The support of a coupling is the topological support introduced in Definition~\ref{def:support}, now applied to a Radon measure on $\Xx\times\Yy$. Thus $(x,y)\in\supp(\pi)$ exactly when every open neighborhood of $(x,y)$ has positive $\pi$-mass.
-\index{Radon!measure}% strictindex
+\index{measure!Radon}% strictindex
 
 \begin{defn}[$c$-cyclical monotonicity]\label{def:ccm}
-\index{c-cyclical monotonicity}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 	A set $\Gamma\subset\Xx\times\Yy$ is $c$-cyclically monotone if, for every $k\geq2$, every finite family $(x_i,y_i)_{i=1}^k\subset\Gamma$ and every permutation $\sigma$ of $\{1,\ldots,k\}$,
 	\[
 		\sum_{i=1}^k c(x_i,y_i)
@@ -1455,8 +1483,8 @@ Any permutation is a product of cycles, so it suffices to verify the inequality 
 \index{matching!optimal}% strictindex
 
 Let the marginals be uniform on $n$ points, $\al=\frac1n\sum_{i=1}^n\delta_{x_i}$ and $\be=\frac1n\sum_{i=1}^n\delta_{y_i}$. By Corollary~\ref{cor-kantorovich-matching}, there exists an optimal plan induced by a permutation. Its support $\Gamma=\{(x_i,y_{\sigma(i)})\}_i$ is $c$-cyclically monotone: otherwise exchanging the finitely many targets along a violating cycle would lower the matching cost. The following theorem, in the spirit of Rockafellar's cyclic-monotonicity theorem~\cite{rockafellar2015convex}, says that the same finite-exchange condition holds for any optimal coupling, not only for finite uniform matchings.
-\index{optimal coupling}% strictindex
-\index{c-cyclical monotonicity}% strictindex
+\index{optimal coupling!cyclical monotonicity}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 \index{matching!uniform}% strictindex
 
 \begin{thm}[Optimal plans are $c$-cyclically monotone]\label{thm:opt_ccm}
@@ -1478,21 +1506,33 @@ Let the marginals be uniform on $n$ points, $\al=\frac1n\sum_{i=1}^n\delta_{x_i}
 		ensures that the scaled restrictions
 		\(\pi_i=\lambda\frac{\pi|_{U_i\times V_i}}{m_i}\)
 		have common mass $\lambda$ and satisfy $\sum_i\pi_i\leq\pi$, even if some rectangles overlap. Let $\al_i=(P_\Xx)_\sharp\pi_i$ and $\be_i=(P_\Yy)_\sharp\pi_i$, and define $\tilde\pi=\pi-\sum_i\pi_i+\sum_i(\al_i\otimes\be_{\sigma(i)})/\lambda$.
-	The removed and reinserted first marginals are both $\sum_i\al_i$, and the removed and reinserted second marginals are both $\sum_i\be_i$ because $\sigma$ is a permutation. Hence $\tilde\pi\in\Couplings(\al,\be)$. Integrating the uniform strict inequality against the product probability $\otimes_i(\pi_i/\lambda)$ shows that the reinserted crossed terms have strictly smaller cost than the removed diagonal terms. This contradicts the optimality of $\pi$.
+	Since $\sigma$ is a permutation, both marginals are unchanged. Draw $(u_i,v_i)\sim\pi_i/\lambda$ and, independently, $\tilde v_j\sim\be_j/\lambda$. Even if $\sigma(i)=i$, the law of $(u_i,\tilde v_{\sigma(i)})$ is $\al_i\otimes\be_{\sigma(i)}/\lambda^2$. Taking expectations above and multiplying by $\lambda$ shows that $\tilde\pi$ costs strictly less than $\pi$, a contradiction.
+\end{proof}
+
+For quadratic costs, cyclic monotonicity gives a complete convex-potential certificate of optimality. No absolute continuity of either marginal is needed.
+
+\begin{prop}[Quadratic optimality and convex subgradients]\label{prop-quadratic-subgradient-optimality}
+\index{convex!subgradient}% strictindex
+Let $\al,\be\in\Pp(\RR^d)$ have finite second moments. A coupling $\pi\in\Couplings(\al,\be)$ minimizes $\int\frac12\norm{x-y}^2\d\pi$ if and only if there is a proper lower-semicontinuous convex function $\phi$ such that $y\in\partial\phi(x)$ for $\pi$-almost every $(x,y)$. Here $\partial\phi(x)$ consists of vectors $y$ with $\phi(x)<+\infty$ and $\phi(z)\geq\phi(x)+\dotp{y}{z-x}$ for every $z$.
+\end{prop}
+\begin{proof}
+Necessity follows from Theorem~\ref{thm:opt_ccm} and Rockafellar's characterization of cyclically monotone sets as subsets of convex subdifferentials~\cite[Theorem~24.8]{rockafellar2015convex}; the marginal quadratic terms cancel in each cycle.
+
+For sufficiency, use the convex conjugate $\phi^*(y)=\sup_x\{\dotp{x}{y}-\phi(x)\}$ (Definition~\ref{def-legendre-fenchel-transform} below). The subgradient condition is exactly equality in $\phi(x)+\phi^*(y)\geq\dotp{x}{y}$. To justify integration, fix one graph point $(x_0,y_0)$ and subtract the supporting affine functions there from $\phi$ and $\phi^*$. The two resulting nonnegative functions have sum $\dotp{x-x_0}{y-y_0}$ on the graph, which is integrable under $\pi$ by the second-moment assumptions. Thus $\phi\in L^1(\al)$ and $\phi^*\in L^1(\be)$. Integrating the inequality against any other coupling shows that $\pi$ maximizes $\int\dotp{x}{y}\d\pi$, equivalently minimizes the quadratic transport cost.
 \end{proof}
 
 \paragraph{Monotonicity.}
 
-Assume the optimal plan is induced by a measurable map $T:\Xx\to\Yy$, meaning that $\pi=(\Id,T)_\sharp\al$. There is a set $G\subset\Xx$ of full $\al$-measure such that $(x,T(x))\in\supp(\pi)$ for every $x\in G$. For any $x_1,\ldots,x_k\in G$, cyclical monotonicity reads
-\index{optimal coupling}% strictindex
-\index{c-cyclical monotonicity}% strictindex
+If $\pi=(\Id,T)_\sharp\al$ is optimal, then $(x,T(x))\in\supp(\pi)$ on a set $G$ of full $\al$-measure. For $x_1,\ldots,x_k\in G$, cyclical monotonicity gives
+\index{optimal coupling!cyclical monotonicity}% strictindex
+\index{c-cyclical monotonicity@$c$-cyclical monotonicity}% strictindex
 \[
 	\sum_{i=1}^k c(x_i,T(x_i))
 	\leq
 	\sum_{i=1}^k c(x_i,T(x_{i+1})),
 	\qquad x_{k+1}=x_1.
 \]
-For $c(x,y)=\frac12\norm{x-y}^2$, taking $k=2$ gives $\dotp{T(x)-T(y)}{x-y}\geq0$ for every $x,y\in G$, so the optimal representative of $T$ is monotone on $G$. Brenier's theorem adds that, when $\al$ is absolutely continuous, $T=\nabla\phi$ almost everywhere for a convex potential $\phi$. The converse fails in dimension $d\geq2$: as shown by the rotation example in the Monge section, a small rotation is monotone yet not a gradient.
+For $c(x,y)=\frac12\norm{x-y}^2$, the case $k=2$ gives $\dotp{T(x)-T(y)}{x-y}\geq0$ on $G$. For absolutely continuous $\al$ and finite second moments, Brenier's theorem gives more: $T$ is almost everywhere the gradient of a convex function. Monotonicity alone does not imply this in $d\geq2$: a small nontrivial rotation in the plane is monotone but not a gradient.
 \index{Brenier!theorem}% strictindex
 \index{convex!potential}% strictindex
 
@@ -1504,11 +1544,11 @@ In one space dimension, with cost $c(x,y)=|x-y|^p$, the two-point inequality bec
 \[
 	|x-T(x)|^p+|y-T(y)|^p
 	\leq
-	|x-T(y)|^p+|y-T(x)|^p,
+	|x-T(y)|^p+|y-T(x)|^p.
 \]
-For $p>1$, strict convexity implies that a reversed pair $x<y$ and $T(x)>T(y)$ violates this inequality. Hence every optimal map is nondecreasing on the full-measure transport set, recovering the classical monotone rearrangement. For $p=1$, uncrossing is non-strict: the monotone rearrangement remains optimal, but other optimal maps and non-deterministic plans can occur, as in the book-shifting example of Remark~\ref{rem-kantorovich-book-shifting}.
+For $p>1$, strict convexity rules out inversions $x<y$ with $T(x)>T(y)$. For $p=1$, uncrossing need not lower the cost strictly: besides the monotone coupling, other maps and even nondeterministic plans can be optimal (Remark~\ref{rem-kantorovich-book-shifting}).
 \index{monotone!rearrangement}% strictindex
 
-The coupling formalism now provides a well-posed convex relaxation together with structural certificates for its optimizers. The next chapter specializes the cost to powers of a metric and turns these optimal values into a geometry on probability measures.
+The next chapter turns this convex relaxation into a geometry on probability measures by taking powers of a metric as costs.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -3,6 +3,17 @@
 % Be sure to use PDF Latex
 \pdfoutput=1
 
+% Build with "make full" or "make print". The ordinary job is the full book.
+% Use \OTedition{full}{print} for short alternatives and \ifOTfull for blocks.
+\newif\ifOTfull
+\ifnum\pdfstrcmp{\jobname}{OT4ML-print}=0\relax
+  \OTfullfalse
+  \newcommand{\OTedition}[2]{#2}
+\else
+  \OTfulltrue
+  \newcommand{\OTedition}[2]{#1}
+\fi
+
 \usepackage[T1]{fontenc}
 \usepackage[a4paper,inner=28mm,outer=24mm,top=26mm,bottom=28mm,headheight=14pt,headsep=8mm]{geometry}
 \usepackage{newpxtext}
@@ -15,6 +26,11 @@
 
 \usepackage[latin1]{inputenc}
 \usepackage{mystyle}
+\ifOTfull\else
+  % Discard the whole pseudocode block, including its caption and label.
+  \RenewDocumentEnvironment{alg}{+b}{}{}
+  \RenewDocumentEnvironment{algH}{+b}{}{}
+\fi
 \let\otmltransp\transp
 \let\transp\undefined
 \usepackage{newpxmath}
@@ -133,11 +149,15 @@
 	{\chapter{\indexname}%
 	 \begin{multicols}{2}%
 	 \raggedcolumns
-	 \small
+	 \linespread{0.95}\small
 	 \parindent\z@
 	 \parskip\z@ \@plus .3\p@\relax
 	 \columnseprule\z@
 	 \columnsep 28\p@
+	 % Letter headings supply their own vertical space.
+	 \let\indexspace\par
+	 \renewcommand{\subitem}{\@idxitem\hspace*{1.2em}}
+	 \renewcommand{\subsubitem}{\@idxitem\hspace*{2.4em}}
 	 \let\item\@idxitem}
 	{\end{multicols}}
 \makeatother
@@ -150,7 +170,7 @@
 \author{%
 \begin{tabular}{c}
 	Gabriel Peyr{\'e} \\ CNRS and ENS, PSL Universit\'e \\
-	 \url{gabriel.peyre@ens.fr}
+	 \href{mailto:gabriel.peyre@ens.fr}{\texttt{gabriel.peyre@ens.fr}}
 \end{tabular}
 }
 
@@ -195,7 +215,37 @@ This book uses optimal transport as a meeting point between probability, PDEs, o
 
 Several books already cover optimal transport from complementary viewpoints. The two-volume monograph of Rachev and R\"uschendorf~\cite{rachev1998mass,rachev1998mass2} gives a broad probabilistic treatment of mass transportation and its applications. Villani's books~\cite{Villani03,Villani09} are the standard references for the modern mathematical theory, from Kantorovich duality to curvature, concentration and geometric analysis. Santambrogio's text~\cite{SantambrogioBook} offers a concise applied-mathematics route through the same foundations, with a strong emphasis on PDEs and variational arguments, and Ambrosio, Gigli and Savar\'e~\cite{ambrosio2006gradient} develop the metric-space theory of gradient flows that underlies the dynamical part of the subject. On the computational side, Peyr\'e and Cuturi~\cite{peyre2019computational} provide the reference account of numerical OT, entropic regularization and applications in data sciences; Galichon's book~\cite{galichon2016optimal} explains the economic and matching-theoretic viewpoint; and the statistical theory of OT is developed in the recent lecture notes of Chewi, Niles-Weed and Rigollet~\cite{weed2025statistical}. Recent surveys complement these books by emphasizing scalable algorithms and machine-learning applications~\cite{khamis2024scalable,montesuma2023recent}, as well as the role of OT in imaging and graphics~\cite{bonneel2023survey}. These references remain the natural places to find exhaustive proofs, historical details and specialized variants.
 
-All material for this book, including the code used to reproduce the figures, is available at \href{http://github.com/gpeyre/ot4ml}{\texttt{gpeyre/ot4ml}}. Most computational figures were produced with the Python Optimal Transport (POT) library~\cite{flamary2021pot}. The author warmly thanks the POT team and contributors for their important and sustained effort in making reliable optimal-transport algorithms available to the community.
+All material for this book, including the code used to reproduce the figures, is available at \href{https://github.com/gpeyre/ot4ml}{\texttt{gpeyre/ot4ml}}. Most computational figures were produced with the Python Optimal Transport (POT) library~\cite{flamary2021pot}. The author warmly thanks the POT team and contributors for their important and sustained effort in making reliable optimal-transport algorithms available to the community.
+
+\begingroup
+\titlespacing*{\chapter}{0pt}{-8pt}{9pt}
+\chapter*{Reading Guide for Machine Learners}
+\addcontentsline{toc}{chapter}{Reading Guide for Machine Learners}
+\noindent The following examples suggest a few starting points for readers interested in the connections between optimal transport and machine learning. The page references lead from each application to the underlying theory and algorithms.
+
+\paragraph{Data as distributions.}
+Represent a document by its word frequencies. The Word Mover's Distance (p.~\pageref{ex-word-mover-distance}) compares two such distributions using distances between word embeddings. Similarly, one can compare two cells by treating each as a distribution over genes (p.~\pageref{ex-gene-expression-distance}). At the population level, each cell becomes a single point (p.~\pageref{ex-cell-population-distance}). Unbalanced transport then accounts for cell division and death (p.~\pageref{\OTedition{ex-unbalanced-single-cell}{sec-unbalanced}}), while Gromov--Wasserstein transport can align populations measured by different techniques (p.~\pageref{ex-multi-omics-alignment}).
+
+\paragraph{Matching and averaging.}
+\OTedition{To align two point clouds, alternate between matching points and fitting a rigid motion (p.~\pageref{fig:wasserstein-procrustes-rigid-motion}).}{When two shapes overlap only in part, partial transport selects which points to match (p.~\pageref{fig:partial-ot-shape-active-mass}).}
+Graph matching uses distances within each graph to identify corresponding vertices (p.~\pageref{ex-structured-objects-gw}). Dynamic time warping aligns signals while preserving the order of observations (p.~\pageref{fig:dynamic-time-warping}). To compare a collection of shapes, use their Wasserstein barycenter as a common template (p.~\pageref{fig:barycenters-four-shapes}). Principal component analysis of the transport maps from this template (p.~\pageref{def-lot-embedding}) reveals variations in the tilt, width and stroke thickness of handwritten zeros (p.~\pageref{fig:linear-ot-mnist-pca}).
+
+\paragraph{Prediction.}
+In domain adaptation, a transport plan assigns weights to labeled examples to predict the class of a new point (p.~\pageref{ex-domain-adaptation}). Inverse transport learns the matching cost from observed correspondences (p.~\pageref{fig:inverse-ot-gap-loss}). \OTedition{Transport also provides ways to impose structure on predictions. The Monge gap penalizes inversions in one-dimensional regression (p.~\pageref{fig:monge-gap-kernel-regression}), while averaging quantiles gives}{In fair scoring, averaging quantiles gives} a common target distribution for scores across groups (p.~\pageref{ex-fair-score-repair}). For robust classification, see how the decision boundary changes with the budget for perturbing the training data (p.~\pageref{fig:kantorovich-dro-ambiguity}).
+
+\paragraph{Statistics.}
+The accuracy of empirical transport depends on the intrinsic dimension of the data (p.~\pageref{rem-empirical-ot-intrinsic-dimension}). Smoothing can improve the rate for regular densities (p.~\pageref{\OTedition{prop-smooth-plugin-w1-rate}{rem-print-smooth-estimation}}). With entropic regularization, one must distinguish sampling error from the bias introduced by regularization (p.~\pageref{\OTedition{sec-bias-variance-ot}{rem-sinkhorn-no-free-lunch}}). For sliced distances, the number of random projections matters alongside the sample size (p.~\pageref{rem-sliced-direction-sample-budget}).
+
+\paragraph{Computation.}
+Sinkhorn's algorithm alternately rescales the rows and columns of a matrix (p.~\pageref{\OTedition{alg:sinkhorn-scaling}{eq-sinkhorn}}). Over-relaxation can accelerate convergence (p.~\pageref{fig:sinkhorn-overrelaxation}). To reduce memory use, compare sketching the kernel (p.~\pageref{sec-sketching-sinkhorn}) with factoring the transport plan (p.~\pageref{sec-low-rank-ot}). When training a model with an entropic transport loss, the optimal plan gives the gradient of the loss with respect to the cost matrix (p.~\pageref{par-entropic-cost-backprop}).
+
+\paragraph{Generative models.}
+Flow matching learns a velocity field by regression (p.~\pageref{eq:flow-matching}), whereas a one-step generator learns a single map from noise to data (p.~\pageref{sec-one-step-generative-models}). To understand the link with diffusion models (p.~\pageref{par-diffusion-model-connection}), see how deterministic and noisy trajectories can have the same distribution at each time (p.~\pageref{fig:gradflow-fokker-planck-three-representations}). To compare real and generated samples, consider the Lipschitz critic of a Wasserstein GAN (p.~\pageref{par-wasserstein-gan}), the Sinkhorn divergence (p.~\pageref{fig:sinkhorn-divergence-debiasing}) and the Gaussian approximation behind the Fr\'echet inception distance (pp.~\pageref{prop-gaussian-w2-bures} and~\pageref{ex-two-sample-testing-fid}).
+
+\paragraph{Neural networks.}
+Brenier's theorem for the quadratic cost (p.~\pageref{thm-brenier}) suggests modeling a transport map as the gradient of an input-convex network (p.~\pageref{ex-c-concave-neural-transport}). Transport also describes the evolution of a network. In a wide two-layer network, one can model the evolution of neuron parameters during training (p.~\pageref{sec-wasserstein-flows-mlp}) by a Wasserstein gradient flow (p.~\pageref{eq:wassflow-pde}). In a transformer, attention moves tokens from layer to layer (p.~\pageref{sec-transformer-depth-evolution}). Residual networks illustrate the interplay between training time and depth (p.~\pageref{prop-resnet-particle-flow}).
+\par
+\endgroup
 
 \chapter*{Acknowledgements}
 \addcontentsline{toc}{chapter}{Acknowledgements}

@@ -25,6 +25,7 @@ This section formulates matching between two labeled, equally weighted clouds. W
 The finite matching problem searches over bijections rather than over general mass splittings.
 \index{cost!matrix}% strictindex
 \begin{defn}[Optimal assignment problem]\label{def-optimal-assignment}
+\index{assignment problem!cost matrix}% strictindex
 Let $n\geq1$. For a cost matrix $\C\in\RR^{n\times n}$ and the set $\Perm(n)$ of bijections of $\range{n}=\{1,\ldots,n\}$, the optimal assignment value is
 \eql{\label{eq-optimal-assignment}
 	\umin{\sigma \in \Perm(n)} \frac{1}{n}\sum_{i=1}^n \C_{i,\sigma(i)}.
@@ -42,6 +43,7 @@ The normalization by $1/n$ records the mass of each labeled atom but does not ch
 On the line, convexity turns the order of the points into a complete optimality certificate.
 
 \begin{proposition}[Monotone matching on the line]\label{prop-matching-1d-monotone}
+\index{matching!order-preserving}% strictindex
 \index{monotone!matching}% strictindex
 Assume that $x_1,\ldots,x_n$ are pairwise distinct and that $y_1,\ldots,y_n$ are pairwise distinct. If $\C_{i,j}=h(x_i-y_j)$ for a strictly convex function $h:\RR\to\RR$, then the unique optimizer is the order-preserving permutation, characterized by
 \eq{
@@ -96,7 +98,7 @@ The local-indicator construction has a precise preprocessing convention. Set $\w
 	\widetilde g(0)+\widetilde g(|x-y|)
 	\leq \widetilde g(|x-z|)+\widetilde g(|z-y|).
 \]
-Starting from an optimum and performing this swap therefore produces an optimum that matches the two copies of $z$. Coincident source-target copies may consequently be canceled iteratively. The unit-mass algorithm below assumes that all positions in the remaining combined cloud are pairwise distinct. Repeated positions of only one color must instead be aggregated into weighted atoms and handled by the weighted stratification described below~\cite{delon-concave}.
+Starting from an optimum and performing this swap therefore produces an optimum that matches the two copies of $z$. Coincident source-target copies may consequently be canceled iteratively. \OTedition{The unit-mass algorithm below}{The unit-mass construction} assumes that all positions in the remaining combined cloud are pairwise distinct. Repeated positions of only one color must instead be aggregated into weighted atoms and handled by the weighted stratification described below~\cite{delon-concave}.
 
 On this preprocessed domain, the order of the line provides an exact algorithmic structure. For a source point, its right neighbor is the nearest target to its right such that the intervening open interval contains equally many sources and targets; left neighbors and target-to-source neighbors are defined symmetrically. Iterating this balanced-neighbor relation partitions the remaining unit-mass problem into independent alternating chains~\cite{delon-concave}. On a balanced chain
 \[
@@ -119,14 +121,16 @@ with the opposite orientation handled by exchanging the roles of $p$ and $q$, De
 	-
 	\sum_{r=0}^{k}c(p_{i+r+1},q_{i+r}),
 \end{align*}
-whenever the displayed indices exist. If all relevant lower-order indicators are nonnegative, a negative $I_k^p(i)$ certifies the $k$ pairs $p_{i+r}\leftrightarrow q_{i+r-1}$, whereas a negative $I_k^q(i)$ certifies $p_{i+r}\leftrightarrow q_{i+r}$, for $r=1,\ldots,k$. Removing these certified pairs and restarting on the remaining chains gives an exact algorithm for equal unit masses. With a table that reuses previously computed indicators, its worst-case complexity is $O(n^2)$~\cite{delon-concave}. The hypotheses that $g$ be concave and nondecreasing are essential to this certificate.
+whenever the displayed indices exist. If all relevant lower-order indicators are nonnegative, a negative $I_k^p(i)$ certifies the $k$ pairs $p_{i+r}\leftrightarrow q_{i+r-1}$, whereas a negative $I_k^q(i)$ certifies $p_{i+r}\leftrightarrow q_{i+r}$, for $r=1,\ldots,k$. \OTedition{Removing these certified pairs and restarting on the remaining chains gives an exact algorithm for equal unit masses.}{For equal unit masses, scan each chain in increasing order $k$, starting at $1$. At the first negative indicator, remove its certified pairs, relabel the remaining chain and restart at $k=1$. If no indicator is negative, match the remaining $p_i$ with $q_i$ in the current orientation.} With a table that reuses previously computed indicators, its worst-case complexity is $O(n^2)$~\cite{delon-concave}. The hypotheses that $g$ be concave and nondecreasing are essential to this certificate.
 
 For arbitrary positive masses, including atoms obtained by aggregating repeated same-color locations, the stratification argument in the same work gives a larger $O(n^3)$ worst-case bound. Very concave costs also motivate the simpler greedy rule that repeatedly matches the closest red--blue pair. This rule is generally heuristic, although quantitative guarantees are known for $g(r)=r^p$ when $0<p<1/2$~\cite{OttoliniSteinerberger2023GreedyConcave}. These methods are not generic linear-programming solvers: they exploit the order and concavity specific to the line.
 \index{mass!balance}% strictindex
 \index{local matching indicator}% strictindex
 \index{assignment problem}% strictindex
 
+\ifOTfull
 The resulting constructive rule is summarized as Algorithm~\ref{alg:concave-line-local-indicators}.
+\fi
 
 \begin{alg}[Concave line matching by local indicators]\label{alg:concave-line-local-indicators}
 \textbf{Input:} Two $n$-point unit-mass clouds on $\RR$ whose combined remaining support is pairwise distinct after canceling coincident source-target copies; cost $c(x,y)=g(|x-y|)$ with $g$ strictly concave and nondecreasing.
@@ -191,6 +195,8 @@ Figure~\ref{fig:matching-1d-convex-concave-costs} contrasts this alternating-cha
 \label{fig:matching-1d-convex-concave-costs}
 \end{figure}
 
+The next illustrations preview the measure notation introduced in Definition~\ref{def-discrete-measure}: a Dirac mass $\delta_x$ is a unit mass at $x$, and an empirical measure assigns equal mass to the sampled points. At a level $r\in(0,1)$, the quantile is the smallest location at which the cumulative mass reaches $r$; this convention also handles atoms. Cumulative and quantile functions are defined precisely in Definition~\ref{def-cdf-quantile}. A coupling records a joint distribution of source and target locations (Definition~\ref{def-continuous-couplings}), allowing repeated source intensities to be split.
+
 Figure~\ref{fig:matching-1d-quantile-assignment} isolates the rank-matching mechanism for both unimodal and multimodal laws: sampling the two quantile functions at the same levels produces the non-crossing optimal assignment. Section~\ref{sec-optimal-quantization}, and specifically Proposition~\ref{prop-1d-equal-weight-quantization}, revisits this inverse-CDF placement for one-dimensional equal-weight quantization; there the exact quadratic optimum uses quantile-bin averages, while midpoint quantiles provide an asymptotically equivalent sampling rule.
 
 \begin{figure}[H]
@@ -201,6 +207,7 @@ Figure~\ref{fig:matching-1d-quantile-assignment} isolates the rank-matching mech
 \includegraphics[width=.46\linewidth]{figures/matching-1d-quantile-assignment/central-to-three-modes.pdf}
 \end{tabular}
 \caption{\emph{One-dimensional optimal matching by quantile sorting.} The red and blue curves are smooth laws used to generate equal-weight empirical measures; the dots are inverse-CDF samples at common quantile levels. The monotone assignment connects equal ranks, both for two Gaussian mixtures and for the transport from one central Gaussian toward a three-mode target law.}
+\index{quantile!formula}% strictindex
 \index{Gaussian!mixture}% strictindex
 \index{empirical!measure}% strictindex
 \label{fig:matching-1d-quantile-assignment}
@@ -237,11 +244,12 @@ Figure~\ref{fig:monge-histogram-equalization} applies this construction to image
 \end{figure}
 
 \paragraph{Flat directions for the linear cost.}
-Strict convexity makes every optimizer increasing and, for distinct points, makes the optimizer unique. For a merely convex cost such as $|x-y|$, non-monotone optimal assignments can also exist. The next example shows that this is not a discretization artifact but a genuine flat direction of the linear cost.
+Strict convexity makes every optimizer increasing and, for distinct points, makes the optimizer unique. For a merely convex cost such as $|x-y|$, non-monotone optimal assignments can also exist. The next example shows that this non-uniqueness reflects a genuine flat direction of the linear cost.
 
 \begin{example}[Discrete book-shifting and non-uniqueness for $\Wass_1$]\label{ex-book-shifting-w1}
+\index{matching!non-uniqueness}% strictindex
 \index{book-shifting}% strictindex
-\index{Wasserstein!W1 non-uniqueness@$\Wass_1$ non-uniqueness}% strictindex
+\index{Wasserstein!distance!W1 non-uniqueness@$\Wass_1$, non-uniqueness}% strictindex
 		Fix $m\geq1$ and consider the two equal-cardinality point clouds
 		$X=\{1,\ldots,2m\}$ and $Y=\{m+1,\ldots,3m\}$ with uniform weights.
 		The monotone assignment sends $i$ to $i+m$ and has average cost $m$ for $c(x,y)=|x-y|$. It is not unique. The discrete book-shifting assignment
@@ -281,12 +289,13 @@ The sorting rule on the line has a periodic analogue. Identify the circle with $
 	\qquad
 	c_p(x,y):=d_{\mathbb S^1}(x,y)^p,\qquad p>1.
 \]
-The only extra datum, compared with the line, is where one opens the circle. Once a cut has been chosen, the circle is unfolded into an interval and the one-dimensional monotone assignment can be used. In the discrete case, changing the cut is the same as applying a cyclic shift to one of the two circular orderings.
+A common cut turns the two circular orderings into linear ones. Matching equal ranks after the cut gives a cyclic shift of the original orderings. Not every shift need arise from a common cut, but the next result shows that an optimal one does.
 \index{cyclic!shift}% strictindex
 
 \begin{proposition}[Discrete circle transport by a cut]\label{prop-circle-ot-cut}
+\index{circle!optimal cut}% strictindex
 \index{circle!transport}% strictindex
-	Assume that the $2n$ points $x_1,\ldots,x_n,y_1,\ldots,y_n$ are pairwise distinct. Let $x_{(1)},\ldots,x_{(n)}$ and $y_{(1)},\ldots,y_{(n)}$ be fixed cyclic orderings, with indices understood modulo $n$. For $p>1$, every optimal assignment for the cost $c_p$ is a cyclic shift
+	Assume that the $2n$ points $x_1,\ldots,x_n,y_1,\ldots,y_n$ are pairwise distinct. Let $x_{(1)},\ldots,x_{(n)}$ and $y_{(1)},\ldots,y_{(n)}$ be cyclic orderings in the same orientation, with indices understood modulo $n$. For $p>1$, every optimal assignment for the cost $c_p$ is a cyclic shift
 	\[
 		x_{(k)}\longmapsto y_{(k+s)},
 		\qquad k\in\range{n},\quad s\in\{0,\ldots,n-1\}.
@@ -298,7 +307,7 @@ The only extra datum, compared with the line, is where one opens the circle. Onc
 		\frac1n\sum_{k=1}^n
 		d_{\mathbb S^1}\!\left(x_{(k)},y_{(k+s)}\right)^p
 	\]
-	over the $n$ shifts. For each optimal assignment there is a cut $\theta\in\mathbb S^1\setminus\{x_1,\ldots,x_n,y_1,\ldots,y_n\}$, crossed by none of its shortest transport arcs, such that the lifted assignment on $(\theta,\theta+1)$ is the equal-rank matching on the line.
+	over the $n$ shifts. For each optimal assignment, choose one shortest arc per pair (either one for antipodal points). There is a cut $\theta\in\mathbb S^1\setminus\{x_1,\ldots,x_n,y_1,\ldots,y_n\}$, crossed by none of the chosen arcs, such that the lifted assignment on $(\theta,\theta+1)$ is the equal-rank matching on the line.
 \index{monotone!matching}% strictindex
 \end{proposition}
 
@@ -307,11 +316,11 @@ The only extra datum, compared with the line, is where one opens the circle. Onc
 
 	We first show that some source $x_{(k)}$ belongs to no arc $\gamma_{(\ell)}$ with $\ell\neq k$. Otherwise, for each $k$ choose $q(k)\neq k$ such that $x_{(k)}\in\gamma_{(q(k))}$. The arcs $\gamma_{(q(k))}$ and $\gamma_{(k)}$ intersect near the endpoint $x_{(k)}$, so the lemma gives them a common orientation. Suppose first that this orientation is positive. If $q(k)\neq k-1$, then the positive arc from $x_{(q(k))}$ through $x_{(k)}$ also contains the preceding source $x_{(k-1)}$. It consequently intersects $\gamma_{(k-1)}$, which must also be positive; if $x_{(k)}\notin\gamma_{(k-1)}$, then $\gamma_{(k-1)}$ would be strictly contained in $\gamma_{(q(k))}$, contrary to the lemma. Hence $x_{(k)}\in\gamma_{(k-1)}$. The negative case similarly gives $x_{(k)}\in\gamma_{(k+1)}$. Thus every source belongs to one of the two arcs issued from its cyclic neighbors.
 
-	This local alternative propagates around the circle. If $x_{(k)}\in\gamma_{(k-1)}$ for one index, then $\gamma_{(k-1)}$ and $\gamma_{(k)}$ have the same orientation and noncontainment excludes $x_{(k-1)}\in\gamma_{(k)}$. The preceding alternative therefore forces $x_{(k-1)}\in\gamma_{(k-2)}$; iterating gives $x_{(\ell)}\in\gamma_{(\ell-1)}$ for every $\ell$. Define the cyclic reassignment $\widetilde\sigma(\ell)=\sigma(\ell-1)$. Since $x_{(\ell)}$ lies in the open shortest arc from $x_{(\ell-1)}$ to $y_{\sigma(\ell-1)}$, one has $d_{\mathbb S^1}(x_{(\ell)},y_{\widetilde\sigma(\ell)})<d_{\mathbb S^1}(x_{(\ell-1)},y_{\sigma(\ell-1)})$ for every $\ell$. Summing these strict inequalities contradicts optimality. Starting from $x_{(k)}\in\gamma_{(k+1)}$ gives the analogous backward reassignment and contradiction. This proves the claim.
+	This local alternative propagates around the circle. If $x_{(k)}\in\gamma_{(k-1)}$ for one index, then $\gamma_{(k-1)}$ and $\gamma_{(k)}$ have the same orientation. Since each has length at most half a turn, their interiors cannot both contain the other's starting point. This excludes $x_{(k-1)}\in\gamma_{(k)}$. The preceding alternative therefore forces $x_{(k-1)}\in\gamma_{(k-2)}$; iterating gives $x_{(\ell)}\in\gamma_{(\ell-1)}$ for every $\ell$. Define the cyclic reassignment $\widetilde\sigma(\ell)=\sigma(\ell-1)$. Since $x_{(\ell)}$ lies in the open shortest arc from $x_{(\ell-1)}$ to $y_{\sigma(\ell-1)}$, one has $d_{\mathbb S^1}(x_{(\ell)},y_{\widetilde\sigma(\ell)})<d_{\mathbb S^1}(x_{(\ell-1)},y_{\sigma(\ell-1)})$ for every $\ell$. Summing these strict inequalities contradicts optimality. Starting from $x_{(k)}\in\gamma_{(k+1)}$ gives the analogous backward reassignment and contradiction. This proves the claim.
 
-	Fix such an uncovered source $x_{(k)}$. Pairwise distinctness ensures that $x_{(k)}$ is not an endpoint of any $\gamma_{(\ell)}$ with $\ell\neq k$; since it is not in their interiors either, it belongs to none of their closures. Finiteness of the family therefore gives a neighborhood of $x_{(k)}$ disjoint from all those arcs. The arc $\gamma_{(k)}$ leaves its source on only one side, so the other side contains an open subarc crossed by no matched arc. Choose $\theta$ in this subarc. Then $\theta\notin\{x_1,\ldots,x_n,y_1,\ldots,y_n\}$ and no shortest transport arc crosses it. This is the endpoint-free gap established in the appendix of~\cite{DelonRabinGousseau2011Circle}.
+	Fix such an uncovered source $x_{(k)}$. Pairwise distinctness ensures that $x_{(k)}$ is not an endpoint of any $\gamma_{(\ell)}$ with $\ell\neq k$; since it is not in their interiors either, it belongs to none of their closures. Finiteness of the family therefore gives a neighborhood of $x_{(k)}$ disjoint from all those arcs. The arc $\gamma_{(k)}$ leaves its source on only one side, so the other side contains an open subarc crossed by no matched arc. Choose $\theta$ in this subarc. Then $\theta\notin\{x_1,\ldots,x_n,y_1,\ldots,y_n\}$ and no chosen arc crosses it. This is the endpoint-free gap established in the appendix of~\cite{DelonRabinGousseau2011Circle}.
 
-	Cut the circle at such a $\theta$ and lift it to $(\theta,\theta+1)$. Every matched geodesic avoids the cut, so its circular length equals the ordinary distance between the corresponding lifts. Proposition~\ref{prop-matching-1d-monotone} now implies that the lifted matching preserves order. Returning to the circle, an order-preserving bijection between two cyclically ordered $n$-point sets is a cyclic shift. Minimizing over these $n$ shifts therefore recovers the optimum. This cut argument, including extensions to convex costs and nonuniform masses, is developed in~\cite{DelonRabinGousseau2011Circle,delon-circle}.
+	Cut the circle at such a $\theta$ and lift it to $(\theta,\theta+1)$. Each chosen geodesic avoids the cut, so its circular length equals the ordinary distance between the corresponding lifts. A cheaper assignment on the line would also be cheaper on the circle, since circular distances never exceed lifted distances. Proposition~\ref{prop-matching-1d-monotone} now implies that the lifted matching preserves order. Returning to the circle, an order-preserving bijection between two cyclically ordered $n$-point sets is a cyclic shift. Minimizing over these $n$ shifts therefore recovers the optimum. This cut argument, including extensions to convex costs and nonuniform masses, is developed in~\cite{DelonRabinGousseau2011Circle,delon-circle}.
 \index{circle!unfolded interval}% strictindex
 \index{cyclic!shift}% strictindex
 \end{proof}
@@ -333,7 +342,7 @@ The only extra datum, compared with the line, is where one opens the circle. Onc
 \begin{algblock}
 \textbf{Choose} a test angle $\theta\in I$ and orient any antipodal matched arc to avoid $\theta$.
 
-\textbf{If} no shortest matched arc crosses $\theta$ \textbf{then}:
+\textbf{If} no chosen arc crosses $\theta$ \textbf{then}:
 \begin{algblock}
 \textbf{Set} $\theta_{\rm cut}=\theta$ and leave the loop.
 \end{algblock}
@@ -344,7 +353,7 @@ The only extra datum, compared with the line, is where one opens the circle. Onc
 \textbf{Return} $x_{(k)}\mapsto y_{(k+s^\star)}$ and $\theta_{\rm cut}$.
 \end{alg}
 
-After sorting, this direct enumeration costs $O(n^2)$. The convex dependence of the circular transport cost on a continuous shift parameter leads to faster algorithms for general weighted histograms~\cite{delon-circle}. Figure~\ref{fig:monge-circle-cut-unfolding} shows how the selected cut turns the circular assignment into an ordinary ordered matching on an interval.
+After sorting, \OTedition{this direct enumeration}{evaluating all $n$ cyclic shifts} costs $O(n^2)$. The convex dependence of the circular transport cost on a continuous shift parameter leads to faster algorithms for general weighted histograms~\cite{delon-circle}. Figure~\ref{fig:monge-circle-cut-unfolding} shows how the selected cut turns the circular assignment into an ordinary ordered matching on an interval.
 
 \begin{figure}[H]
 \centering
@@ -385,7 +394,12 @@ Sorting no longer orders a planar cloud, but a simple local exchange still rules
 
 \begin{proposition}[No proper crossings in Euclidean-distance matchings]\label{prop-planar-no-proper-crossing}
 \index{matching!non-crossing}% strictindex
-	Let $x_1,\ldots,x_n,y_1,\ldots,y_n\in\RR^2$ and let $c(x,y)=\norm{x-y}$. If $\sigma$ is optimal, then two matched segments cannot cross properly: their relative interiors cannot meet at a point where their supporting lines are distinct.
+	Let $x_i,y_j\in\RR^2$, $c(x,y)=\norm{x-y}$ and $\sigma$ be optimal. Write $(x,y)$ for the open segment joining distinct points $x,y$. For $i\ne j$ with both matched segments nondegenerate,
+	\[
+		(x_i,y_{\sigma(i)})\cap(x_j,y_{\sigma(j)})\ne\varnothing
+		\quad\Longrightarrow\quad
+		x_i,y_{\sigma(i)},x_j,y_{\sigma(j)}\ \text{are collinear}.
+	\]
 \end{proposition}
 
 \begin{proof}
@@ -403,7 +417,7 @@ Sorting no longer orders a planar cloud, but a simple local exchange still rules
 	The sum of the two right-hand sides is exactly the cost of the two original segments. At least one inequality is strict because a proper crossing is non-collinear. Swapping $\sigma(i)$ and $\sigma(j)$ therefore strictly decreases the assignment cost, contradicting optimality. Collinear overlaps are excluded from the statement precisely because the exchange can then have equal cost.
 \end{proof}
 
-This property alone is, however, not enough to lead to an efficient algorithm. Non-crossing is only a necessary local test, not a compact certificate of optimality. For instance, color the vertices of a strictly convex $2n$-gon alternately as $n$ sources and $n$ targets, and call a matching non-crossing when its matched chords have disjoint relative interiors. The number of such perfect matchings is the Catalan number
+This property alone is, however, not enough to lead to an efficient algorithm. Non-crossing is only a necessary local test; by itself it cannot certify optimality. For instance, color the vertices of a strictly convex $2n$-gon alternately as $n$ sources and $n$ targets, and call a matching non-crossing when its matched chords have disjoint relative interiors. The number of such perfect matchings is the Catalan number
 \index{matching!perfect}% strictindex
 \index{Catalan number}% strictindex
 \[
@@ -411,8 +425,9 @@ This property alone is, however, not enough to lead to an efficient algorithm. N
 \]
 
 \begin{rem}[Catalan count of alternating non-crossing matchings]
+\index{matching!Catalan count}% strictindex
 \index{matching!non-crossing}% strictindex
-		The count follows from the standard Catalan recurrence. Fix one red vertex $r$. In a non-crossing perfect matching, if $r$ is matched to a blue vertex $b$, the chord $[r,b]$ splits the polygon into two smaller polygons. Since the boundary colors alternate, each side contains the same number of red and blue vertices. If one side contains $k$ red and $k$ blue vertices, the other contains $n-1-k$ red and $n-1-k$ blue vertices. Non-crossing matchings on the two sides are independent, because no segment can cross the chord $[r,b]$. Thus, denoting by $M_n$ the number of such matchings,
+		The count follows from the standard Catalan recurrence. Fix one red vertex $r$. In a non-crossing perfect matching, if $r$ is matched to a blue vertex $b$, deleting the two endpoints leaves two boundary arcs, either of which may be empty. Alternation gives equal numbers of red and blue vertices on each arc. If one side contains $k$ red and $k$ blue vertices, the other contains $n-1-k$ red and $n-1-k$ blue vertices. Non-crossing matchings on the two sides are independent, because no segment can cross the chord $[r,b]$. Thus, denoting by $M_n$ the number of such matchings,
 		\index{matching!perfect}% strictindex
 		one has $M_0=1$ and $M_n=\sum_{k=0}^{n-1}M_kM_{n-1-k}$.
 	This recurrence characterizes the Catalan numbers, hence $M_n=C_n$.
@@ -438,9 +453,9 @@ We now present a first algorithm for solving the optimal matching problem~\eqref
 \index{Hungarian primal-dual method}% strictindex
 \index{assignment problem}% strictindex
 
-The method constructs an assignment and its optimality certificate simultaneously. Its derivation below uses only the elementary lower bound displayed next; Section~\ref{sec-discrete-dual} later embeds this certificate in general discrete Kantorovich duality.
+How can we certify that a matching is optimal without comparing it with all other permutations? A matching gives an upper bound on the minimum cost. We seek a lower bound that meets it.
 
-Since the factor $1/n$ in~\eqref{eq-optimal-assignment} does not affect the optimizer, work with the unnormalized total cost. Its dual problem is
+Drop the common factor $1/n$ in~\eqref{eq-optimal-assignment}. Assign numbers $\fD_i$ to the sources and $\gD_j$ to the targets so that each pair costs at least $\fD_i+\gD_j$. Every matching uses each number exactly once, so their sum is a lower bound independent of the matching. Maximizing this bound gives the \emph{dual problem}:
 \eql{\label{eq-hungarian-dual}
 	\umax{(\fD,\gD)\in\RR^n\times\RR^n}
 	\sum_{i=1}^n\fD_i+\sum_{j=1}^n\gD_j
@@ -450,6 +465,10 @@ Since the factor $1/n$ in~\eqref{eq-optimal-assignment} does not affect the opti
 The elementary certificate used by both Hungarian and auction methods is worth isolating.
 
 \begin{prop}[Dual certificate for an assignment]\label{prop-assignment-dual-certificate}
+\index{complementary slackness!assignment}% strictindex
+\index{Hungarian primal-dual method!dual certificate}% strictindex
+\index{Kantorovich!dual}% strictindex
+\index{assignment problem!dual certificate}% strictindex
 \index{dual!certificate}% strictindex
 \index{complementary slackness}% strictindex
 	Let $(\fD,\gD)$ be feasible for~\eqref{eq-hungarian-dual}. Then every permutation $\tau\in\Perm(n)$ satisfies
@@ -496,6 +515,7 @@ The equality graph is the bipartite graph of zero-slack edges,
 The invariant $M\subset E(\fD,\gD)$ means that every currently matched pair is already certified by equality in the dual constraint. If $M$ is perfect, its associated permutation $\sigma$ satisfies~\eqref{eq-assignment-tight-certificate}; Proposition~\ref{prop-assignment-dual-certificate} then certifies that $\sigma$ is optimal. The algorithmic task is therefore to enlarge $M$ while preserving dual feasibility and the inclusion $M\subset E(\fD,\gD)$.
 
 To increase the matching, choose an unmatched source $i_0$ as a root. The algorithm grows a tree in the bipartite equality graph whose reached source and target vertices are denoted by $S$ and $T$. From a reached source, it follows a zero-slack edge to a new target; from a reached target that is already matched, it follows the unique matched edge back to its source. Write $p(j)$ for the source preceding a reached target $j$, and $q(i)$ for the matched target preceding a reached non-root source $i$. The resulting edges alternate between unmatched and matched edges, hence the name \emph{alternating tree}. If the tree reaches an unmatched target, these parent pointers describe an augmenting path: exchanging matched and unmatched edges along this path increases $|M|$ by one.
+\index{Hungarian primal-dual method!alternating tree}% strictindex
 
 It remains to explain how the tree grows when no zero-slack edge currently leaves $S$. For a source set $S$, write $N_E(S)=\{j:\exists i\in S,\ (i,j)\in E(\fD,\gD)\}$ for its target neighborhood. If $N_E(S)\setminus T$ is empty, shift the potentials by the smallest slack from a reached source to an unreached target,
 \index{alternating!tree}% strictindex
@@ -517,7 +537,7 @@ For an efficient implementation, one does not recompute all the minima in~\eqref
 and a parent source $p(j)\in S$ attaining this minimum. When a source $i'$ enters $S$, each unreached target is updated by comparing $\ell_j$ with the single new slack $s_{i',j}$. A dual shift uses $\delta=\min_{j\notin T}\ell_j$ and replaces $\ell_j$ by $\ell_j-\delta$ for $j\notin T$. Thus one tree expansion costs $O(n)$ rather than rescanning $S\times T^c$. This is what is meant below by \emph{maintaining the slacks}.
 \index{assignment problem}% strictindex
 \index{alternating!tree}% strictindex
-Algorithm~\ref{alg:hungarian-primal-dual} summarizes the primal-dual loop. Both Hungarian and auction methods are driven by the same discrete potentials and reduced costs, but they use them differently: Hungarian grows an exact zero-slack augmenting tree, whereas the auction method of Section~\ref{sec-auction-dual-ascent} uses $\epsilon$-relaxed contacts, price bids, and ownership changes. Figure~\ref{fig:matching-hungarian-progression} shows this mechanism geometrically on the planar clouds of Figure~\ref{fig:matching-2d-cost-exponent}: thick violet edges form the current matching $M$, while thin translucent edges mark unmatched pairs with the lowest reduced costs~\eqref{eq-hungarian-slack}.
+\OTedition{Algorithm~\ref{alg:hungarian-primal-dual} summarizes the primal-dual loop.}{Initialize $M=\emptyset$, $\fD_i=\min_j\C_{i,j}$ and $\gD_j=0$. Each augmentation increases the size of $M$ by one.} Both Hungarian and auction methods are driven by the same discrete potentials and reduced costs, but they use them differently: Hungarian grows an exact zero-slack augmenting tree, whereas the auction method of Section~\ref{sec-auction-dual-ascent} uses $\epsilon$-relaxed contacts, price bids, and ownership changes. Figure~\ref{fig:matching-hungarian-progression} shows this mechanism geometrically on the planar clouds of Figure~\ref{fig:matching-2d-cost-exponent}: thick violet edges form the current matching $M$, while thin translucent edges mark unmatched pairs with the lowest reduced costs~\eqref{eq-hungarian-slack}.
 \index{Hungarian primal-dual method}% strictindex
 
 \begin{algH}[Hungarian primal-dual augmentation]\label{alg:hungarian-primal-dual}
@@ -606,8 +626,10 @@ The snapshots in Figure~\ref{fig:matching-hungarian-progression} are taken at in
 \end{figure}
 
 \begin{prop}[Correctness and complexity of the Hungarian primal-dual method]\label{prop-hungarian-correct}
+\index{alternating!tree}% strictindex
+\index{Hungarian primal-dual method!complexity}% strictindex
 \index{Hungarian primal-dual method}% strictindex
-	For every cost matrix $\C\in\RR^{n\times n}$, Algorithm~\ref{alg:hungarian-primal-dual} terminates after $n$ augmentation phases. It returns a permutation $\sigma\in\Perm(n)$ and feasible potentials $(\fD,\gD)$ such that
+	For every cost matrix $\C\in\RR^{n\times n}$, \OTedition{Algorithm~\ref{alg:hungarian-primal-dual}}{the Hungarian method} terminates after $n$ augmentation phases. It returns a permutation $\sigma\in\Perm(n)$ and feasible potentials $(\fD,\gD)$ such that
 \index{matching!perfect}% strictindex
 \index{graph!equality}% strictindex
 	\[

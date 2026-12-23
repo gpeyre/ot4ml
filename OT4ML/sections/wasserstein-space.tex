@@ -5,7 +5,7 @@
 \index{Wasserstein!distance}% strictindex
 \label{sec-wasserstein-space}
 
-The preceding chapter introduced couplings as a convex relaxation of transport maps and established the Kantorovich problem as a well-posed optimization principle. When the ground cost is a power of a metric, its optimal value also equips probability measures with a metric geometry. This chapter develops the resulting Wasserstein space, from gluing and displacement geodesics to topology, stable maps on measures and distributional robustness.
+The preceding chapter introduced couplings as a convex relaxation of transport maps and established the Kantorovich problem as a well-posed optimization principle. When the ground cost is a power of a metric, its optimal value also equips probability measures with a metric geometry. This chapter develops the resulting Wasserstein space, from gluing and displacement geodesics to topology, \OTedition{stable maps on measures and }{and }distributional robustness.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Wasserstein Distances}
@@ -26,12 +26,13 @@ This section proves that OT costs are genuine distances when the ground cost com
 An important feature of OT is that it defines a distance between histograms and probability measures as soon as the cost matrix satisfies certain suitable properties. Indeed, OT can be understood as a canonical way to lift a ground distance between points to a distance between histograms or measures.
 \index{histogram}% strictindex
 \index{cost!matrix}% strictindex
-\index{probability measure}% strictindex
+\index{probability measure!histograms}% strictindex
 %
-The proof of this result relies on a ``gluing lemma'', which we first prove in the discrete case.
+We first prove the gluing lemma for histograms. Recall that $\simplex_n$ is the probability simplex (Definition~\ref{def-probability-simplex}) and $\CouplingsD(\a,\b)$ is the set of nonnegative matrices with prescribed marginals~\eqref{eq-discr-couplings}.
 \index{gluing lemma}% strictindex
 
 \begin{lem}[Discrete gluing lemma]\label{lem-gluing-discr}
+\index{gluing lemma!discrete}% strictindex
 	Given $(\a,\b,\VectMode{c}) \in \simplex_n \times \simplex_p \times \simplex_m$,
 	let $\P \in \CouplingsD(\a,\b)$ and $\Q \in \CouplingsD(\b,\VectMode{c})$. Then there exists a nonnegative three-way array $\S \in \RR_+^{n \times p \times m}$
 	such that its two-way marginals satisfy
@@ -98,7 +99,7 @@ Figure~\ref{fig:kantorovich-discrete-gluing-lemma} displays the two input coupli
 When the cost matrix is the $p$th power of a distance matrix, the discrete Kantorovich value becomes a metric on histograms.
 
 \begin{defn}[Discrete Wasserstein distance]\label{def-discrete-wasserstein-distance}
-\index{Wasserstein!distance}% strictindex
+\index{Wasserstein!distance!discrete}% strictindex
 	Let $\distD\in\RR_+^{n\times n}$ be a distance matrix on $\range{n}$ and let $p\geq1$. The discrete $p$-Wasserstein distance between histograms $\a,\b\in\simplex_n$ is
 	\eql{\label{eq-wass-p-disc}
 		\WassD_p(\a,\b) \eqdef \MKD_{\distD^p}(\a,\b)^{1/p}.
@@ -107,8 +108,8 @@ When the cost matrix is the $p$th power of a distance matrix, the discrete Kanto
 \end{defn}
 
 \begin{prop}[Metric property of discrete Wasserstein distance]\label{prop-metric-histo}
-\index{Wasserstein!distance}% strictindex
-	For every distance matrix $\distD$ on $\range{n}$, Definition~\ref{def-discrete-wasserstein-distance} defines a distance on $\simplex_n$: $\WassD_p$ is symmetric, positive, $\WassD_p(\a,\b)=0$ if and only if $\a = \b$, and it satisfies the triangle inequality
+\index{Wasserstein!distance!discrete}% strictindex
+	For every distance matrix $\distD$ on $\range{n}$, Definition~\ref{def-discrete-wasserstein-distance} defines a distance on $\simplex_n$: $\WassD_p$ is symmetric and nonnegative, $\WassD_p(\a,\b)=0$ if and only if $\a = \b$, and it satisfies the triangle inequality
 \index{triangle inequality}% strictindex
 \eq{
 	\foralls \a,\b,\VectMode{c} \in \simplex_n, \quad \WassD_p(\a,\VectMode{c}) \leq \WassD_p(\a,\b) + \WassD_p(\b,\VectMode{c}).
@@ -123,6 +124,7 @@ When the cost matrix is the $p$th power of a distance matrix, the discrete Kanto
 	belongs to $\CouplingsD(\a,\VectMode{c})$. The ground-metric triangle inequality and Minkowski's inequality give
 	\index{triangle inequality}% strictindex
 	\index{gluing lemma}% strictindex
+\ifOTfull
 	\[
 	\begin{aligned}
 	\WassD_p(\a,\VectMode{c})
@@ -133,6 +135,18 @@ When the cost matrix is the $p$th power of a distance matrix, the discrete Kanto
 	&=\WassD_p(\a,\b)+\WassD_p(\b,\VectMode{c}).
 	\end{aligned}
 	\]
+\else
+	\[
+	\begin{aligned}
+	\WassD_p(\a,\VectMode{c})
+	&\leq \left(\sum_{i,j,k}\distD_{i,k}^p\S_{i,j,k}\right)^{1/p}
+	\leq \left(\sum_{i,j,k}(\distD_{i,j}+\distD_{j,k})^p\S_{i,j,k}\right)^{1/p}\\
+	&\leq \left(\sum_{i,j,k}\distD_{i,j}^p\S_{i,j,k}\right)^{1/p}
+	+\left(\sum_{i,j,k}\distD_{j,k}^p\S_{i,j,k}\right)^{1/p}
+	=\WassD_p(\a,\b)+\WassD_p(\b,\VectMode{c}).
+	\end{aligned}
+	\]
+\fi
 	\index{Minkowski inequality}% strictindex
 \end{proof}
 
@@ -143,11 +157,13 @@ Proposition~\ref{prop-metric-histo} generalizes from histogram to arbitrary meas
 \index{histogram}% strictindex
 
 \begin{lem}[Gluing lemma]\label{lem-gluing-general}
+\index{conditional!law}% strictindex
+\index{gluing lemma!general measures}% strictindex
 		Let $(\al,\be,\ga) \in \Mm_+^1(\Xx) \times \Mm_+^1(\Yy) \times \Mm_+^1(\Zz)$, where $\Xx$, $\Yy$ and $\Zz$ are Polish spaces in the sense of Definition~\ref{def-polish-metric-space}.
 \index{Polish space}% strictindex
 	%
 		Given $\pi \in \Couplings(\al,\be)$ and $\xi \in \Couplings(\be,\ga)$, there exists a probability measure
-\index{coupling measure}% strictindex
+\index{coupling}% strictindex
 		$\sigma \in \Mm_+^1(\Xx \times \Yy \times \Zz)$ such that
 	\eq{
 		(P_{\Xx,\Yy})_\sharp \sigma = \pi
@@ -191,7 +207,7 @@ which is independent of the choice of $x_0$.
 If $\al,\be\in\Pp_p(\Xx)$, then the product coupling has finite $p$-cost by the triangle inequality, so the Kantorovich value is finite. Proposition~\ref{prop-kantorovich-existence-compact} supplies an optimal coupling because $d^p$ is continuous and nonnegative~\cite{Villani09,SantambrogioBook}.
 \index{triangle inequality}% strictindex
 \index{tightness}% strictindex
-\index{product!coupling}% strictindex
+\index{coupling!product}% strictindex
 
 Using this gluing lemma, we can now construct the Wasserstein distance in the general setting of arbitrary distributions on a Polish space.
 \index{Wasserstein!distance}% strictindex
@@ -199,6 +215,7 @@ Using this gluing lemma, we can now construct the Wasserstein distance in the ge
 \index{Polish space}% strictindex
 
 \begin{defn}[Wasserstein distance]\label{def-wasserstein-distance}
+\index{Wasserstein!distance}% strictindex
 Let $(\X,\dist)$ be a Polish metric space and $p\geq1$. On the space $\Pp_p(\X)$ of Definition~\ref{def-p-wasserstein-space}, the $p$-Wasserstein distance is
 	\eql{\label{eq-defn-wass-dist}
 		\Wass_p(\al,\be) \eqdef \MK_{\dist^p}(\al,\be)^{1/p}
@@ -212,7 +229,8 @@ Let $(\X,\dist)$ be a Polish metric space and $p\geq1$. On the space $\Pp_p(\X)$
 The gluing lemma upgrades this optimal-transport value from a discrepancy to a genuine metric.
 
 \begin{prop}[Metric property of the Wasserstein distance]\label{prop-metric-measure}
-\index{Wasserstein!distance}% strictindex
+\index{Minkowski inequality}% strictindex
+\index{Wasserstein!distance!metric property}% strictindex
 	Definition~\ref{def-wasserstein-distance} defines a distance on $\Pp_p(\X)$: $\Wass_p$ is symmetric and nonnegative, $\Wass_p(\al,\be)=0$ if and only if $\al=\be$, and
 \index{triangle inequality}% strictindex
 \eq{
@@ -225,7 +243,7 @@ The gluing lemma upgrades this optimal-transport value from a discrepancy to a g
 	The value is finite on $\Pp_p(\X)$ because the product coupling has finite $p$-cost. If $\tau(x,y)=(y,x)$ is the flip map, then $\tau_\sharp\pi\in\Couplings(\be,\al)$ whenever $\pi\in\Couplings(\al,\be)$, and the transport cost is unchanged. This proves symmetry. The diagonal coupling $(\Id,\Id)_\sharp\al$ proves $\Wass_p(\al,\al)=0$.
 
 	Conversely, Proposition~\ref{prop-kantorovich-existence-compact} supplies an optimal coupling $\pi$. If $\Wass_p(\al,\be)=0$, then $\dist(x,y)=0$ for $\pi$-almost every $(x,y)$, so $x=y$ almost surely under $\pi$. For every bounded Borel function $f$,
-\index{optimal coupling}% strictindex
+\index{optimal coupling!gluing}% strictindex
 	\[
 		\int f\,\d\al
 		=
@@ -260,14 +278,13 @@ The gluing lemma upgrades this optimal-transport value from a discrepancy to a g
 \begin{rem}[Gluing is the metric engine]\label{rem-gluing-metric-engine}
 \index{gluing lemma}% strictindex
 \index{metric!triangle inequality}% strictindex
-	The proof of Proposition~\ref{prop-metric-measure} is the prototype for many metric constructions in the book. The only genuinely transport-specific step is the gluing lemma, Lemma~\ref{lem-gluing-general}: two couplings sharing a marginal can be lifted to a joint law, and the ordinary triangle inequality is then applied pointwise before integrating. The same pattern already appeared in the discrete proof of Proposition~\ref{prop-metric-histo}, where the glued tensor is written explicitly in \eqref{eq-glued-discr}. It reappears directly in the Gromov--Wasserstein metric theorem, Theorem~\ref{thm-gw-metric}, where couplings are glued while controlling pairwise distortions. Quotient Wasserstein and conditional Wasserstein inherit the same mechanism through Proposition~\ref{prop-quotient-wasserstein-metric} and Proposition~\ref{prop-conditional-wasserstein-distance}. By contrast, the homogenization step for unbalanced OT in Proposition~\ref{prop-homogeneous-unbalanced} relies on disintegration and conditional Jensen rather than on a new gluing argument. In this sense, gluing is the metric engine behind many extensions of \(\Wass_p\), not merely a technical lemma for \eqref{eq-defn-wass-dist}.
+	The proof of Proposition~\ref{prop-metric-measure} is the prototype for many metric constructions in the book. The only genuinely transport-specific step is the gluing lemma, Lemma~\ref{lem-gluing-general}: two couplings sharing a marginal can be lifted to a joint law, and the ordinary triangle inequality is then applied pointwise before integrating. The same pattern already appeared in the discrete proof of Proposition~\ref{prop-metric-histo}, where the glued tensor is written explicitly in \eqref{eq-glued-discr}. It reappears directly in the Gromov--Wasserstein metric theorem, Theorem~\ref{thm-gw-metric}, where couplings are glued while controlling pairwise distortions.\OTedition{ Quotient Wasserstein and conditional Wasserstein inherit the same mechanism through Proposition~\ref{prop-quotient-wasserstein-metric} and Proposition~\ref{prop-conditional-wasserstein-distance}.}{} By contrast, the homogenization step for unbalanced OT in Proposition~\ref{prop-homogeneous-unbalanced} relies on disintegration and conditional Jensen rather than on a new gluing argument. In this sense, gluing underlies both the metric property of \(\Wass_p\) in~\eqref{eq-defn-wass-dist} and many of its extensions.
 \end{rem}
 
 The Euclidean quadratic case separates the displacement of the means from the transport of the centered shapes. For general $p$, the same argument still gives a lower bound by the mean displacement.
 
 \begin{prop}[Euclidean mean bound and quadratic decomposition]\label{prop-wasserstein-mean-decomposition}
-\index{Wasserstein!distance}% strictindex
-\index{mean!Wasserstein decomposition}% strictindex
+\index{Wasserstein!distance!mean decomposition}% strictindex
 \index{centered measure}% strictindex
 	Let $p\geq1$ and $\al,\be\in\Pp_p(\RR^d)$, and denote their means by
 	$m_\al\eqdef\int_{\RR^d}x\,\d\al(x)$ and
@@ -308,8 +325,9 @@ The Euclidean quadratic case separates the displacement of the means from the tr
 Representing structured data as probability measures turns the Wasserstein distance into a geometry-aware comparison tool. The following are two representative application domains: single-cell biology and natural-language processing.
 
 \begin{example}[Application to gene-expression distances between two cells]\label{ex-gene-expression-distance}
+\index{single-cell genomics!gene-expression distances}% strictindex
 \index{single-cell genomics}% strictindex
-\index{ground metric learning}% strictindex
+\index{ground cost!learning}% strictindex
 	A single cell can be encoded as a measure over genes,
 	\[
 		\al_{\mathrm{cell}}=\sum_g e_g\de_{\varphi(g)},
@@ -326,16 +344,17 @@ Representing structured data as probability measures turns the Wasserstein dista
 \end{example}
 
 \paragraph{Interpolation induced by an optimal plan.}
-\index{plan!interpolation}% strictindex
+\index{coupling!interpolation}% strictindex
 \label{sec-kantorovich-plan-interpolation}
 
 The quadratic Wasserstein distance does not only compare two endpoint measures. An optimal plan also says how to move mass between them: each active pair $(x,y)$ travels along the segment joining $x$ to $y$. This turns an optimal coupling into a curve of measures.
-\index{optimal coupling}% strictindex
-\index{Wasserstein!distance}% strictindex
+\index{optimal coupling!interpolation}% strictindex
+\index{Wasserstein!geodesic}% strictindex
 
 \begin{defn}[$\Wass_2$ geodesic induced by an optimal plan]\label{def-w2-geodesic-induced-by-plan}
+\index{displacement!interpolation}% strictindex
 \index{Wasserstein!geodesic}% strictindex
-\index{optimal coupling}% strictindex
+\index{optimal coupling!interpolation}% strictindex
 \index{McCann!interpolation}% strictindex
 	Let $\al_0,\al_1\in\Pp_2(\RR^d)$, and let $\pi^\star\in\Couplings(\al_0,\al_1)$ be optimal for $\Wass_2^2(\al_0,\al_1)$. For $t\in[0,1]$, define
 	\[
@@ -346,12 +365,12 @@ The quadratic Wasserstein distance does not only compare two endpoint measures. 
 	The curve $(\al_t)_{t\in[0,1]}$ is the displacement, or McCann, $\Wass_2$ geodesic induced by $\pi^\star$.
 \end{defn}
 In the discrete case, each mass $\P_{i,j}$ moves from $x_i$ to $y_j$ along its own segment. When the optimal plan is not induced by a map, one source atom can split into several moving atoms. If the optimal plan is not unique, different optimal plans may also induce different $\Wass_2$ geodesics.
-\index{discrete!measure}% strictindex
-\index{plan!transport}% strictindex
+\index{measure!discrete}% strictindex
+\index{coupling}% strictindex
 
 \begin{prop}[Optimal-plan interpolation is a $\Wass_2$ geodesic]\label{prop-plan-interpolation-w2-geodesic}
 \index{Wasserstein!geodesic}% strictindex
-\index{constant-speed geodesic}% strictindex
+\index{geodesic!constant speed}% strictindex
 	Let $(\al_t)_{t\in[0,1]}$ be defined by Definition~\ref{def-w2-geodesic-induced-by-plan}. Then, for every $0\leq s\leq t\leq1$,
 	\[
 		\Wass_2(\al_s,\al_t)
@@ -394,7 +413,7 @@ Figure~\ref{fig:kantorovich-plan-interpolation} visualizes the construction when
 \end{tabular}
 \caption{\emph{McCann interpolation induced by a non-deterministic optimal transport plan.} In every panel, the red and blue endpoint measures are shown with low opacity, thin gray segments display the support $\P_{i,j}>\mathrm{tol}$ of the coupling, and the moving atoms are colored from red to blue along the interpolation.}
 \index{McCann!interpolation}% strictindex
-\index{plan!transport}% strictindex
+\index{coupling}% strictindex
 \label{fig:kantorovich-plan-interpolation}
 \end{figure}
 
@@ -404,8 +423,8 @@ For Dirac masses in Euclidean space, the $\Wass_2$ geodesic from $\de_x$ to $\de
 $\dist(\gamma^{x,y}_s,\gamma^{x,y}_t)=|t-s|\dist(x,y)$.
 If this geodesic is unique and depends measurably on $(x,y)$, one defines $e_t(x,y)=\gamma^{x,y}_t$ and sets $\al_t=(e_t)_\sharp\pi^\star$ for an optimal coupling $\pi^\star$. When geodesics are not unique, there is no canonical interpolation of a pair of Diracs unless a choice is made: one may select a particular geodesic between $x$ and $y$, or randomize among several such geodesics. The intrinsic formulation is to choose a probability measure $\eta$ on the path space of constant-speed geodesics, called a dynamical optimal plan, such that $(e_0,e_1)_\sharp\eta$ is an optimal coupling, and to set $\al_t=(e_t)_\sharp\eta$. Different measurable choices, or different conditional distributions over geodesics with the same endpoints, can give different $\Wass_2$ geodesics; the constant-speed identity remains the same. This path-space viewpoint is standard in the general theory of Wasserstein spaces~\cite{ambrosio2006gradient,Villani09,SantambrogioBook}.
 \index{Dirac mass}% strictindex
-\index{path space}% strictindex
-\index{optimal coupling!dynamical}% strictindex
+\index{path!space}% strictindex
+\index{coupling!dynamical}% strictindex
 \end{rem}
 
 \paragraph{Comparison with Monge.}
@@ -413,11 +432,11 @@ If this geodesic is unique and depends measurably on $(x,y)$, one defines $e_t(x
 
 	This distance $\Wass_p$ defined through the Kantorovich problem~\eqref{eq-defn-wass-dist} should be contrasted with the directed distance $\tilde\Wass_p$ obtained using Monge's problem~\eqref{eq-monge-distance}. The Kantorovich feasible set is never empty, since it contains the product coupling, although the $p$-cost may still be infinite without moment assumptions on non-compact spaces. By contrast, Monge's constraint set $\enscond{T}{T_\sharp \al=\be}$ can be empty. Every admissible Monge map induces the feasible graph coupling $(\Id,T)_\sharp\al$, and therefore $\Wass_p(\al,\be)\leq\tilde\Wass_p(\al,\be)$. Existence of a Monge minimizer alone does not imply equality, because its graph coupling need not be optimal among all Kantorovich plans. Equality holds when a Kantorovich optimizer is induced by a map; the next proposition gives equality of the infimal values under an atomlessness assumption even when no optimal map exists.
 \index{Kantorovich!problem}% strictindex
-\index{product!coupling}% strictindex
+\index{coupling!product}% strictindex
 \index{Monge!distance}% strictindex
 
 The next proposition makes precise one important sense in which Kantorovich is the relaxation of Monge: when the source is atomless, allowing arbitrary couplings does not change the infimum value, although it may create an optimizer when no optimal map exists.
-\index{graph!coupling}% strictindex
+\index{coupling!graph of a map}% strictindex
 \index{lower semicontinuous envelope}% strictindex
 
 \begin{prop}[Kantorovich as the plan-space relaxation of Monge]\label{prop-kantorovich-relaxation-monge}
@@ -462,6 +481,7 @@ Since $F_p$ is affine in the plan variable and $\Couplings(\al,\be)$ is convex, 
 At the level of endpoint measures, this gives the following literal lower-semicontinuous-envelope interpretation for the Monge $p$-cost, whenever source measures can be regularized into atomless ones.
 
 \begin{cor}[Lower-semicontinuous envelope of the Monge \(p\)-cost]\label{cor-wasserstein-lsc-envelope-monge-distance}
+\index{Monge!distance relaxation}% strictindex
 \index{Monge!distance}% strictindex
 \index{lower semicontinuous envelope}% strictindex
 		Let $(\Xx,\dist)$ be a compact metric space and assume that atomless probability measures are dense in $\Pp(\Xx)$ for the $\Wass_p$ topology. Then $(\al,\be)\mapsto\Wass_p(\al,\be)^p$ is the lower-semicontinuous envelope, on $\Pp(\Xx)\times\Pp(\Xx)$ for the product $\Wass_p$ topology, of the extended Monge cost
@@ -489,25 +509,25 @@ At the level of endpoint measures, this gives the following literal lower-semico
 	Thus no larger lower-semicontinuous minorant exists.
 \end{proof}
 
-The extra density assumption in the corollary is essential. If $\al$ has atoms, the graph-density statement can fail dramatically: for instance a single source Dirac mass cannot be mapped to two target Dirac masses. On finite spaces, the topology is discrete and this obstruction cannot be removed by closure. In such cases the Kantorovich formulation is not merely a closure of existing maps with the same marginals; it genuinely adds the possibility of splitting atomic mass.
+The density assumption cannot simply be dropped. On a finite space with at least two points, the ground topology is discrete but the space of probability measures is a simplex. The feasible endpoint pairs form a closed set: they are the finite union, over all maps $T:\Xx\to\Xx$, of the graphs of the continuous maps $\al\mapsto T_\sharp\al$. Thus a Dirac source and a target with two atoms cannot even be approximated by feasible pairs, although their Kantorovich cost is finite.
 \index{mass!splitting}% strictindex
 
 
 %%%%
 \section{Topology and Applications}
 \label{sec-wasserstein-topology-applications}
-\index{Wasserstein!distance}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
 
 This section shifts from metric axioms to topology and uses. Wasserstein distances metrize weak convergence under moment control, sit between weak and strong topologies, and provide quantitative estimates in probability and robust optimization.
-\index{weak!convergence}% strictindex
+\index{weak convergence}% strictindex
 
 \paragraph{Convergence in law topology.}
-\index{convergence!law}% strictindex
+\index{convergence!in law}% strictindex
 
 On a bounded metric space, all $\Wass_p$ distances define the same topology, although their comparison is generally H\"older rather than bi-Lipschitz.
 
 \begin{prop}[Comparison of Wasserstein distances on bounded spaces]\label{prop-comp-wass-p}
-\index{Wasserstein!distance}% strictindex
+\index{Wasserstein!distance!comparison of orders}% strictindex
 		Let $(\Xx,\dist)$ be a bounded Polish metric space, let $1\leq p\leq q<\infty$, and let $\al,\be\in\Pp_q(\Xx)$. If $p<q$, then
 		\eq{
 			\Wass_p(\al,\be) \leq \Wass_q(\al,\be) \leq \operatorname{diam}(\Xx)^{\frac{q-p}{q}} \Wass_p(\al,\be)^{\frac{p}{q}},
@@ -530,11 +550,11 @@ On a bounded metric space, all $\Wass_p$ distances define the same topology, alt
 		\end{proof}
 
 The Wasserstein distance $\Wass_p$ is a weak distance: it compares singular distributions, such as discrete measures, and quantifies spatial shifts between supports. Its topology is studied in detail in~\cite{Villani09,SantambrogioBook,gigli2011user}, while empirical rates are quantified in~\cite{dudley1969speed,fournier2015rate,weed2017sharp,boissard2015distribution,bolley2007quantitative}.
-\index{Wasserstein!distance}% strictindex
+\index{Wasserstein!distance!comparison of orders}% strictindex
 
 \Needspace{11\baselineskip}
 \begin{defn}[Weak, or narrow, topology]\label{dfn-weak-conv}
-\index{topology!weak}% strictindex
+\index{weak convergence}% strictindex
 		A sequence $(\al_k)_k$ converges weakly, or narrowly, to $\al$ in $\Mm_+^1(\Xx)$, denoted $\al_k \rightharpoonup \al$, if and only if
 		\[
 			\int_\Xx f\d\al_k\longrightarrow\int_\Xx f\d\al
@@ -546,7 +566,7 @@ The Wasserstein distance $\Wass_p$ is a weak distance: it compares singular dist
 
 \begin{rem}[A Riemann-sum weak limit]\label{rem-riemann-weak-limit}
 \index{Riemann sum}% strictindex
-\index{weak!limit}% strictindex
+\index{weak convergence}% strictindex
 	On $\Xx=\RR$, the empirical measures on a regular grid satisfy
 \index{empirical!measure}% strictindex
 	$n^{-1}\sum_{k=1}^n\de_{k/n}\rightharpoonup\Uu_{[0,1]}$.
@@ -558,29 +578,30 @@ The Wasserstein distance $\Wass_p$ is a weak distance: it compares singular dist
 \end{rem}
 
 \begin{rem}[Weak convergence for discrete measures]\label{rem-weak-conv-disc}
-\index{weak!convergence}% strictindex
-\index{discrete!measure}% strictindex
+\index{weak convergence}% strictindex
+\index{measure!discrete}% strictindex
 	In the special case of a single Dirac, $\de_{x^{(n)}} \rightharpoonup \de_x$ is equivalent to $\int f \d\de_{x^{(n)}} = f(x^{(n)}) \rightarrow \int f \d\de_{x} = f(x)$ for any continuous $f$. This in turn is equivalent to $x^{(n)} \rightarrow x$.
 	For a fixed number of atoms, if $\al_n=\sum_{i=1}^N a_i^{(n)}\de_{x_i^{(n)}}$ and, after extracting a subsequence and relabeling, $a_i^{(n)}\to a_i$ and $x_i^{(n)}\to x_i$, then $\al_n$ converges weakly to $\sum_i a_i\de_{x_i}$, with atoms at identical limits merged. Without a uniform bound on the number of atoms, weak limits of discrete measures can be non-discrete; empirical measures are the standard example.
-\index{weak!limit}% strictindex
+\index{weak convergence}% strictindex
 \index{empirical!measure}% strictindex
 \end{rem}
 
 \paragraph{Strong versus weak topology.}
-\index{topology!strong}% strictindex
-\index{topology!weak}% strictindex
+\index{convergence!strong}% strictindex
+\index{weak convergence}% strictindex
 The total variation norm was introduced in Definition~\ref{defn-total-variation} and Proposition~\ref{prop-tv-dual-measure}. Its induced topology is often called the ``strong'' topology on measures. In the present section we only use the recall that, for a signed difference $\al-\be$,
 \index{total variation}% strictindex
 \[
 	\norm{\al-\be}_{\TV}=|\al-\be|(\Xx),
 \]
 so densities give an $L^1$ norm and discrete signed measures give an $\ell^1$ norm of the signed weights.
-\index{signed!measure}% strictindex
+\index{signed measure}% strictindex
 
 The following proposition identifies the TV norm with a Kantorovich value for the measurable $0/1$ cost. It is a genuine Wasserstein distance when this cost defines a Polish ground metric, notably on countable discrete spaces.
-\index{Wasserstein!distance}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
 
 \begin{prop}[Total variation as a $0/1$-cost transport value]\label{prop-rel-wass-tv}
+\index{coupling!diagonal}% strictindex
 \index{total variation}% strictindex
 		Let $\Xx$ be a standard Borel space, let $\al$ and $\be$ be probability measures on $\Xx$, and define the measurable cost $d_0(x,x)=0$ and $d_0(x,y)=1$ for $x\neq y$. Then
 		\eq{
@@ -620,10 +641,10 @@ The following proposition identifies the TV norm with a Kantorovich value for th
 
 Probability theory gives weak convergence its most direct interpretation: it compares distributions rather than samplewise realizations. In terms of random vectors, if $X_n \sim \al_n$ and $X \sim \al$ (not necessarily defined on the same probability space), then $\al_n\rightharpoonup\al$ means precisely that $X_n$ converges in law to $X$.
 \index{convergence!in law}% strictindex
-\index{weak!convergence}% strictindex
+\index{weak convergence}% strictindex
 
 \index{random variable}% strictindex
-\index{convergence!mode}% strictindex
+\index{convergence!in probability}% strictindex
 Convergence in law should be distinguished from stronger notions that compare random variables on a common probability space. In that setting, $X_n\to X$ almost surely means pointwise convergence outside a null set, while convergence in probability means
 \index{convergence!in probability}% strictindex
 \[
@@ -634,15 +655,14 @@ Almost-sure convergence implies convergence in probability, which in turn implie
 
 Convergence in law should also be distinguished from strong convergence of measures. Total variation convergence controls the mass assigned to every measurable set, not only averages against continuous test functions, and therefore implies weak convergence. The converse fails, notably for empirical approximations of continuous laws.
 \index{convergence!in law}% strictindex
-\index{probability measure}% strictindex
-\index{weak!convergence}% strictindex
+\index{weak convergence}% strictindex
 \index{total variation}% strictindex
 
 \paragraph{Central limit theorem and OT.}
 
 Limit theorems produce canonical convergent sequences of probability measures, and Wasserstein distances turn their qualitative conclusions into metric error bounds. The central limit theorem concerns sums of independent random variables; because sums of independent variables correspond to convolutions of their laws, we first introduce this operation.
 \begin{defn}[Convolution of measures]\label{def-measure-convolution}
-\index{convolution!of measures}% strictindex
+\index{convolution}% strictindex
 	For probability measures $\al,\be$ on $\RR^d$, their convolution is
 	\[
 		\al*\be\eqdef\operatorname{add}_\sharp(\al\otimes\be),
@@ -665,6 +685,7 @@ Thus $\al*\be$ is the law of $X+Y$ when $X$ and $Y$ are independent with laws $\
 \]
 
 \begin{rem}[Central limit theorem]\label{rem-clt}
+\index{convolution!central limit theorem}% strictindex
 \index{central limit theorem}% strictindex
 	The central limit theorem states that if $(X_i)_{i\geq1}$ are i.i.d.\ random vectors with finite second moments, $\EE(X_i)=0$, and $\EE(X_i X_i^\top)=\Id$, then the normalized sum
 	\[
@@ -673,14 +694,14 @@ Thus $\al*\be$ is the law of $X+Y$ when $X$ and $Y$ are independent with laws $\
 	converges in law toward the standard Gaussian $\Gaussian(0,\Id)$. In the terminology recalled above, this means that the measure $\al_n$ representing the law of $Z_n$ converges weakly toward the centered Gaussian measure $\al=\Gaussian(0,\Id)$.
 
 	Equivalently, this is a statement about the convolution of Definition~\ref{def-measure-convolution}.
-\index{measure convolution}% strictindex
+\index{convolution}% strictindex
 	If $\al$ is the common law of the variables $X_i$, writing $\al^{*n}$ for the $n$-fold convolution of $\al$ with itself, and denoting by $D_a(x)=a x$ the dilation map, the law of $Z_n$ is
 	\[
 		\al_n=(D_{1/\sqrt n})_\sharp\al^{*n}.
 	\]
 	The CLT therefore says that the normalized $n$-fold convolution $(D_{1/\sqrt n})_\sharp\al^{*n}$ converges weakly to the Gaussian $\Gaussian(0,\Id)$.
-\index{measure convolution}% strictindex
-\index{rescaled convolution}% strictindex
+\index{convolution}% strictindex
+\index{convolution!central limit theorem}% strictindex
 \end{rem}
 
 Figure~\ref{fig:matching-quantitative-clt} makes this qualitative weak convergence visible in the elementary Bernoulli case: every finite-$n$ law is discrete, yet the normalized atom heights approach the Gaussian density.
@@ -697,15 +718,15 @@ Figure~\ref{fig:matching-quantitative-clt} makes this qualitative weak convergen
 \end{tabular}
 \caption{\emph{Central-limit theorem for normalized Bernoulli sums.} Starting from $\al_0=\frac12(\delta_{-1}+\delta_1)$, the law of $Z_n=n^{-1/2}\sum_{i=1}^n X_i$ remains discrete, but its rescaled atom heights approach the standard Gaussian density shown in gray. Proposition~\ref{prop-berry-esseen-w1} later quantifies this weak convergence in $\Wass_1$.}
 \index{central limit theorem}% strictindex
-\index{weak!convergence}% strictindex
+\index{weak convergence}% strictindex
 \label{fig:matching-quantitative-clt}
 \end{figure}
 
 \begin{rem}[A quantitative CLT in Wasserstein form]\label{rem-wasserstein-berry-esseen-pointer}
-\index{Berry-Esseen@Berry--Esseen!theorem}% strictindex
+\index{Berry-Esseen bound@Berry--Esseen bound}% strictindex
 \index{central limit theorem!quantitative}% strictindex
-\index{Wasserstein!distance}% strictindex
-	The metric viewpoint on weak convergence is not only topological. It also turns some classical limit theorems into quantitative metric estimates. For instance, the Berry--Esseen theorem can be stated as a bound on the \(\Wass_1\) distance between the law of the normalized sum \(n^{-1/2}\sum_i X_i\) and the limiting Gaussian. By Kantorovich--Rubinstein duality, this is exactly a uniform control of the CLT error over all \(1\)-Lipschitz test functions. This application is developed later in Section~\ref{sec-law-large-numbers-clt}, see in particular Proposition~\ref{prop-berry-esseen-w1}.
+\index{Wasserstein!distance!central limit theorem}% strictindex
+	The metric viewpoint on weak convergence is not only topological. It also turns some classical limit theorems into quantitative metric estimates. For instance, the Berry--Esseen theorem can be stated as a bound on the \(\Wass_1\) distance between the law of the normalized sum \(n^{-1/2}\sum_i X_i\) and the limiting Gaussian. By Kantorovich--Rubinstein duality, established later in~\eqref{eq-w1-metric}, this is exactly a uniform control of the CLT error over all \(1\)-Lipschitz test functions. This application is developed later in Section~\ref{sec-law-large-numbers-clt}, see in particular Proposition~\ref{prop-berry-esseen-w1}.
 \index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!duality}% strictindex
 \index{Lipschitz!test function}% strictindex
 	\end{rem}
@@ -713,21 +734,22 @@ Figure~\ref{fig:matching-quantitative-clt} makes this qualitative weak convergen
 
 
 \paragraph{Wasserstein metrizes weak convergence.}
-\index{Wasserstein!topology}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
 
 As explained in Remark~\ref{rem-weak-conv-disc}, in the special case of Diracs, $\de_{x_n} \rightharpoonup \de_x$  is equivalent to $x_n \rightarrow x$. One can then contrast the strong topology with the Wasserstein distance if $x_n \neq x$,
-\index{topology!strong}% strictindex
-\index{Wasserstein!distance}% strictindex
+\index{convergence!strong}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
 \eq{
 	\norm{\de_{x_n}-\de_x}_{\TV}=2
 	\qandq
 	\Wass_p(\de_{x_n},\de_x) = d(x_n,x).
 }
 Thus a moving Dirac sequence can converge in total variation only if it is eventually stationary, whereas it converges in Wasserstein distance whenever its locations converge. On an unbounded space, weak convergence alone does not prevent a vanishing amount of mass from escaping to infinity. Wasserstein convergence is exactly weak convergence supplemented by control of this moment tail.
-\index{weak!convergence}% strictindex
+\index{weak convergence}% strictindex
 
 \begin{prop}[Wasserstein convergence on Polish spaces]\label{prop-wass-topology-polish}
-\index{Wasserstein!topology}% strictindex
+\index{uniform integrability}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
 	Let $(\Xx,d)$ be a Polish metric space, let $1\leq p<+\infty$, and let $\al_k,\al\in\Pp_p(\Xx)$. For any reference point $x_0\in\Xx$, the following are equivalent:
 	\begin{enumerate}
 		\item $\Wass_p(\al_k,\al)\to0$;
@@ -769,17 +791,32 @@ Thus a moving Dirac sequence can converge in total variation only if it is event
 	\]
 
 	It remains to compare (ii) and (iii). The preceding Skorokhod argument shows that (ii) makes $d(X_k,x_0)^p$ uniformly integrable, which is exactly the tail condition in (iii). Conversely, assume (iii) and define the bounded continuous truncation $h_R(x)=\min\{d(x,x_0)^p,R^p\}$. Weak convergence gives $\int h_R\d\al_k\to\int h_R\d\al$ for every $R$. The uniform tail bound in (iii), together with the integrability of $d(\cdot,x_0)^p$ under $\al$, then lets $R\to+\infty$ and proves convergence of the untruncated moments. This establishes all three equivalences. Since (i) is independent of the reference point, so are (ii) and (iii)~\cite{Villani09,SantambrogioBook,ambrosio2006gradient}.
-\index{Wasserstein!distance}% strictindex
-\index{weak!convergence}% strictindex
+\index{Wasserstein!distance!convergence}% strictindex
+\index{weak convergence}% strictindex
 \index{uniform integrability}% strictindex
 \index{moment!convergence}% strictindex
 \end{proof}
 
-On a compact metric space, the moment function $d(\cdot,x_0)^p$ is bounded and continuous, so weak convergence automatically implies moment convergence. Proposition~\ref{prop-wass-topology-polish} therefore recovers the familiar fact that $\Wass_p$ metrizes weak convergence on $\Pp(\Xx)$. In particular, for compact $\Xx$ and $1\leq p<\infty$, this Wasserstein space is itself compact, by weak compactness of probability measures. Thus every sequence has a convergent subsequence and every lower-semicontinuous objective attains its minimum. Together with continuity, this also supports stability arguments for optimization and measure-valued maps. Proposition~\ref{prop-density-wasserstein-polynomials} will use this compactness to approximate continuous functionals uniformly.
+Beyond convergence of sequences, Wasserstein geometry preserves the completeness and separability of the ground space. This will allow measures themselves to serve as points of a new transport space in Section~\ref{sec-wasserstein-over-wasserstein}.
+
+\begin{prop}[Wasserstein spaces as ground spaces]\label{prop-wasserstein-space-polish}
+\index{Wasserstein!over Wasserstein}% strictindex
+	Let $1\leq p<\infty$. If $(\X,\dist)$ is Polish, then $(\Pp_p(\X),\Wass_p)$ is Polish. If $\X$ is compact, then $\Pp_p(\X)=\Pp(\X)$ and this space is compact for $\Wass_p$. Consequently, one may iterate the construction, with the corresponding finite-moment condition at every level.
+\index{Wasserstein!distance!convergence}% strictindex
+\end{prop}
+\begin{proof}
+	This structural theorem is proved in~\cite{Villani09,SantambrogioBook,ambrosio2006gradient}. For completeness, extract from a $\Wass_p$-Cauchy sequence a subsequence $(\alpha_k)_k$ such that $\sum_k\Wass_p(\alpha_k,\alpha_{k+1})<\infty$. Gluing optimal couplings of consecutive terms produces random variables $(X_k)_k$ with laws $\alpha_k$ and $\sum_k\norm{\dist(X_k,X_{k+1})}_{L^p}<\infty$. The sum of the successive distances is almost surely finite, so completeness of $\X$ gives an almost-sure limit $X$. Moreover, $\norm{\dist(X_k,X)}_{L^p}\leq\sum_{j\geq k}\norm{\dist(X_j,X_{j+1})}_{L^p}\to0$. Its law has finite $p$th moment and is the $\Wass_p$ limit of the subsequence; the Cauchy property gives convergence of the original sequence. Separability follows by approximating measures with finitely supported measures on a countable dense subset and rational weights. If $\X$ is compact, Prokhorov's theorem gives compactness of $\Pp(\X)$ for weak convergence, and Proposition~\ref{prop-wass-topology-polish} identifies this topology with the $\Wass_p$ topology.
+\index{countable dense subset}% strictindex
+\index{Wasserstein!space}% strictindex
+\index{rational weights}% strictindex
+\index{weak convergence}% strictindex
+\end{proof}
+
+On a compact metric space, the moment function $d(\cdot,x_0)^p$ is bounded and continuous, so weak convergence automatically implies moment convergence. Proposition~\ref{prop-wass-topology-polish} therefore recovers the familiar fact that $\Wass_p$ metrizes weak convergence on $\Pp(\Xx)$. In particular, for compact $\Xx$ and $1\leq p<\infty$, this Wasserstein space is itself compact, by weak compactness of probability measures. Thus every sequence has a convergent subsequence and every lower-semicontinuous objective attains its minimum. Together with continuity, this also supports stability arguments for optimization and measure-valued maps.\OTedition{ Proposition~\ref{prop-density-wasserstein-polynomials} will use this compactness to approximate continuous functionals uniformly.}{}
 
 On a finite metric space, the strong and weak topologies coincide. If the space is a singleton, all probability measures coincide and every distance below vanishes. The following quantitative comparison handles the nontrivial case.
-\index{Wasserstein!distance}% strictindex
-\index{topology!weak}% strictindex
+\index{Wasserstein!space}% strictindex
+\index{weak convergence}% strictindex
 
 \begin{prop}[Comparison with total variation on finite spaces]
 \index{total variation}% strictindex
@@ -810,7 +847,7 @@ The constants are optimal: for $\al=\de_x$ and $\be=\de_y$ with $x\neq y$, the c
 }
 %
 Choosing pairs that attain $d_{\min}$ or $d_{\max}$ gives equality in the corresponding bound. The comparison deteriorates as $d_{\max}/d_{\min}$ grows. On spaces with arbitrarily close distinct points, $d_{\min}=0$ and no such two-sided equivalence is possible, consistently with the difference between strong and weak convergence.
-\index{topology!weak}% strictindex
+\index{weak convergence}% strictindex
 
 \section{Distributional Robustness and \texorpdfstring{$\Wass_\infty$}{W-infinity}}
 \index{distributional robustness}% strictindex
@@ -821,60 +858,63 @@ The preceding sections developed $\Wass_p$ for $1\leq p<\infty$, where transport
 \paragraph{DRO ambiguity sets.}
 \index{distributional robustness}% strictindex
 
-Wasserstein distances are also used to define ambiguity sets around an empirical law. Given samples $z_i$ and $\widehat{\al}_n=\frac1n\sum_i\delta_{z_i}$, a distributionally robust optimization (DRO) problem replaces the empirical risk $\frac1n\sum_i \ell_\theta(z_i)$ by
-\index{Wasserstein!distance}% strictindex
-\index{empirical!law}% strictindex
+Wasserstein distances are also used to define ambiguity sets around an empirical law. For a fixed model parameter $\theta$, let $\ell_\theta(z)$ be the loss on observation $z$. Given samples $z_i$ and $\widehat{\al}_n=\frac1n\sum_i\delta_{z_i}$, a distributionally robust optimization (DRO) problem replaces the empirical risk $\frac1n\sum_i \ell_\theta(z_i)$ by
+\index{distributional robustness!ambiguity sets}% strictindex
+\index{empirical!measure}% strictindex
 \[
 	\sup_{\be:\,\Wass_p(\be,\widehat{\al}_n)\leq \rho}
 	\int \ell_\theta(z)\d\be(z),
 \]
 or, in Lagrangian penalized form, by $\sup_\be \int \ell_\theta\d\be-\lambda\Wass_p(\be,\widehat{\al}_n)^p$. The constrained and penalized formulations are linked by the choice of multiplier $\lambda$, but are not the same problem for an arbitrary fixed $\lambda$. Both ask for performance against distributions that can be reached by transporting the empirical mass within a budget. The radius $\rho$ is expressed in the geometry of the data space, so it can encode feature perturbations, domain shift or model misspecification~\cite{esfahani2018data,BlanchetMurthy2019,GaoKleywegt2016}.
 
-The basic computational reason for the popularity of Wasserstein DRO is a one-dimensional dual reformulation. The following positive-radius statement separates strong duality from the additional assumptions needed for a worst-case distribution or pointwise maximizers to exist.
+The basic computational reason for the popularity of Wasserstein DRO is a one-dimensional dual reformulation. The model is fixed in the inner problem, so write $\ell=\ell_\theta$ until we return to training. The following positive-radius statement separates strong duality from the additional assumptions needed for a worst-case distribution or pointwise maximizers to exist.
 
 \begin{prop}[Duality for empirical Wasserstein DRO]\label{prop-empirical-wasserstein-dro-duality}
 \index{distributional robustness!duality}% strictindex
-	Let $(\Zz,d)$ be a Polish metric space, let $1\leq p<\infty$ and $\rho>0$, and let $\widehat{\al}_n=n^{-1}\sum_{i=1}^n\delta_{z_i}$. Let $\ell_\theta:\Zz\to\RR$ be Borel measurable and integrable with respect to $\widehat{\al}_n$. Assume that it has finite upper $p$-growth: for some $z_0\in\Zz$ and $A,B\geq0$,
+	Let $(\Zz,d)$ be a Polish metric space, let $1\leq p<\infty$ and $\rho>0$, and let $\widehat{\al}_n=n^{-1}\sum_{i=1}^n\delta_{z_i}$. Let $\ell:\Zz\to\RR$ be Borel measurable and integrable with respect to $\widehat{\al}_n$. Assume that it has finite upper $p$-growth: for some $z_0\in\Zz$ and $A,B\geq0$,
 	\[
-		\ell_\theta(z)-\ell_\theta(z_0)
+		\ell(z)-\ell(z_0)
 		\leq A d(z,z_0)^p+B
 		\qquad\text{for every }z\in\Zz.
 	\]
 	Then the robust value is finite and
 	\begin{equation}\label{eq-dro-dual-envelope}
 		\sup_{\substack{\be\in\Pp_p(\Zz)\\\Wass_p(\be,\widehat{\al}_n)^p\leq \rho^p}}
-		\int \ell_\theta\d\be
+		\int \ell\d\be
 		=
 		\min_{\lambda\geq0}
 		\left\{
 		\lambda\rho^p
 		+
 		\frac1n\sum_{i=1}^n
-		\sup_{z\in\Zz}\bigl[\ell_\theta(z)-\lambda d(z,z_i)^p\bigr]
+		\sup_{z\in\Zz}\bigl[\ell(z)-\lambda d(z,z_i)^p\bigr]
 		\right\}.
 	\end{equation}
 \end{prop}
 \begin{proof}
-	Orient a coupling so that its first marginal is $\widehat{\al}_n$. It then disintegrates as $\pi=n^{-1}\sum_i\delta_{z_i}\otimes\nu_i$, its second marginal is $n^{-1}\sum_i\nu_i$, and its transport cost is $n^{-1}\sum_i\int d(z,z_i)^p\d\nu_i(z)$. Lagranging this single budget constraint with $\lambda\geq0$ gives weak duality and separates the maximization over the $\nu_i$ into the pointwise suprema in~\eqref{eq-dro-dual-envelope}. The reverse inequality is the strong-duality theorem for Wasserstein ambiguity sets under finite upper $p$-growth~\cite{GaoKleywegt2016}.
+	Orient a coupling so that its first marginal is $\widehat{\al}_n$. It then disintegrates as $\pi=n^{-1}\sum_i\delta_{z_i}\otimes\nu_i$, its second marginal is $n^{-1}\sum_i\nu_i$, and its transport cost is $n^{-1}\sum_i\int d(z,z_i)^p\d\nu_i(z)$. Relaxing this budget constraint with a multiplier $\lambda\geq0$ gives weak duality and separates the maximization over the $\nu_i$ into the pointwise suprema in~\eqref{eq-dro-dual-envelope}. For the reverse inequality~\cite{GaoKleywegt2016}, let $V(s)$ be the supremum for a budget $s$ on the $p$th power of the distance. Mixing couplings shows that $V$ is concave, and it is nondecreasing and finite by the growth bound. At the interior point $s=\rho^p$ take a supporting slope $\lambda\geq0$. For any choices of destinations $w_i$, the supporting-line inequality gives
+\[
+ \frac1n\sum_i\bigl[\ell(w_i)-\lambda d(w_i,z_i)^p\bigr]
+ \leq V(\rho^p)-\lambda\rho^p.
+\]
+Taking the suprema independently gives equality in the dual formula and exhibits an optimal multiplier.
 
-	It remains to justify the minimum notation. The growth bound and
-	$d(z,z_0)^p\leq2^{p-1}\bigl(d(z,z_i)^p+d(z_i,z_0)^p\bigr)$ show that every pointwise supremum is finite for all sufficiently large $\lambda$. The dual objective is lower semicontinuous and convex because it is a sum of suprema of affine functions of $\lambda$. Choosing $z=z_i$ in each supremum bounds the full objective from below by
-	$\lambda\rho^p+n^{-1}\sum_i\ell_\theta(z_i)$, so it is coercive because $\rho>0$. It therefore attains a finite minimum.
+In particular, no compactness of the set of destinations is required.
 \end{proof}
 
-The positive-radius hypothesis is deliberate. At $\rho=0$, the primal value is $n^{-1}\sum_i\ell_\theta(z_i)$. If $\ell_\theta$ is upper semicontinuous and satisfies the same growth bound, then~\eqref{eq-dro-dual-envelope} remains valid with the minimum replaced by an infimum: each penalized envelope decreases to $\ell_\theta(z_i)$ as $\lambda\to+\infty$. The infimum need not be attained. For a merely measurable loss, even equality can fail. Indeed, on $\Zz=\RR$ with $n=1$, $z_1=0$, $p=1$, $\ell(0)=0$, and $\ell(z)=1$ for $z\neq0$, the primal value is zero whereas every finite-$\lambda$ envelope has supremum one. The inner suprema in~\eqref{eq-dro-dual-envelope} are penalized envelopes. Only when such a supremum is attained does one of its maximizers define a worst penalized perturbation of the corresponding sample; existence of a worst-case distribution is a separate issue. For $p=1$ and an $L_\theta$-Lipschitz loss, the Kantorovich--Rubinstein dual gives the transparent upper bound
+The positive-radius hypothesis is deliberate. At $\rho=0$, the primal value is $n^{-1}\sum_i\ell(z_i)$. If $\ell$ is upper semicontinuous and satisfies the same growth bound, then~\eqref{eq-dro-dual-envelope} remains valid with the minimum replaced by an infimum: each penalized envelope decreases to $\ell(z_i)$ as $\lambda\to+\infty$. The infimum need not be attained. For a merely measurable loss, even equality can fail. Indeed, on $\Zz=\RR$ with $n=1$, $z_1=0$, $p=1$, $\ell(0)=0$, and $\ell(z)=1$ for $z\neq0$, the primal value is zero whereas every finite-$\lambda$ envelope has supremum one. The inner suprema in~\eqref{eq-dro-dual-envelope} are penalized envelopes. Only when such a supremum is attained does one of its maximizers define a worst penalized perturbation of the corresponding sample; existence of a worst-case distribution is a separate issue. For $p=1$ and an $L$-Lipschitz loss, the Kantorovich--Rubinstein dual gives the transparent upper bound
 \[
 	\sup_{\be:\,\Wass_1(\be,\widehat{\al}_n)\leq \rho}
-	\int \ell_\theta\d\be
+	\int \ell\d\be
 	\leq
-	\frac1n\sum_i\ell_\theta(z_i)+\rho L_\theta,
+	\frac1n\sum_i\ell(z_i)+\rho L,
 \]
 which exhibits Wasserstein robustness as a Lipschitz regularizer. The bound is sharp for worst-case optimization over a full Lipschitz ball of losses, while a fixed loss may not realize all extremal Lipschitz directions.
 
 In machine learning, the inner supremum in~\eqref{eq-dro-dual-envelope} has the form of an adversarial perturbation problem: the adversary moves each datum away from $z_i$ but pays a transport penalty. This connects Wasserstein DRO to adversarial training and certified robustness~\cite{sinha2018certifying,NIPS2015_5745}. In sequential decision problems, the same idea places Wasserstein ambiguity sets around transition kernels or rewards, producing robust Bellman operators and robust reinforcement-learning models~\cite{xu2012distributionallyrobustmdp,yang2017convex}.
 \index{adversarial!perturbation}% strictindex
 
-Figure~\ref{fig:kantorovich-dro-ambiguity} gives a geometric illustration for nonlinear binary classification. The score belongs to the reproducing-kernel Hilbert space of the Laplacian kernel $k_h(x,z)=e^{-\norm{x-z}/h}$. The two classes form noisy interlocking crescents whose opposing tips overlap locally. The robust panels are produced by a projected deterministic adversarial-training heuristic with one perturbed location per observation, alternating perturbation and classifier updates. The displayed pointwise coupling has root-mean-square cost $\rho$, hence certifies that the adversarial empirical law lies in the $\Wass_2$ ball; it need not be an optimal coupling, and the heuristic is not a solution certificate for the unrestricted inner DRO problem.
+Figure~\ref{fig:kantorovich-dro-ambiguity} gives a geometric illustration for nonlinear binary classification. The score belongs to the reproducing-kernel Hilbert space of the Laplacian kernel $k_h(x,z)=e^{-\norm{x-z}/h}$\OTedition{}{ (see Section~\ref{sec-rkhs-mmd})}. The two classes form noisy interlocking crescents whose opposing tips overlap locally. The robust panels are produced by a projected deterministic adversarial-training heuristic with one perturbed location per observation, alternating perturbation and classifier updates. The displayed pointwise coupling has root-mean-square cost $\rho$, hence certifies that the adversarial empirical law lies in the $\Wass_2$ ball; it need not be an optimal coupling, and the heuristic is not a solution certificate for the unrestricted inner DRO problem.
 
 \begin{figure}[htbp]
 \centering
@@ -887,6 +927,7 @@ Figure~\ref{fig:kantorovich-dro-ambiguity} gives a geometric illustration for no
 {\small $\rho=0.11$}
 \end{tabular}
 \caption{\emph{A deterministic adversarial-training heuristic reshapes the separator between two noisy interlocking moons.} Filled dots are the observed classes, the black curve is the learned zero-score boundary, and the background encodes the logistic probability. The opposing tips of the red and blue crescents overlap locally, forcing the nominal classifier to wind through a narrow nonlinear channel. In the robust panels, the dashed gray curve recalls this nominal boundary; hollow dots show all adversarial locations, while violet segments display a representative half of their transports. As $\rho$ increases, the separator moves away from the most fragile overlap regions and trades clean fit for wider margins. Under the displayed pointwise coupling, the root-mean-square displacement equals $\rho$, and therefore the empirical $\Wass_2$ distance is at most $\rho$.}
+\index{adversarial!perturbation}% strictindex
 \label{fig:kantorovich-dro-ambiguity}
 \end{figure}
 
@@ -897,7 +938,7 @@ Applied to $c=d^p$, Proposition~\ref{prop-kantorovich-value-curvature} shows tha
 which is strictly concave for $p>1$.
 \index{metric!learning}% strictindex
 
-This convexity is useful when distributions themselves are decision variables. In the usual DRO problem, however, the ambiguity set is fixed once the data are fixed. Therefore, if $z\mapsto\ell_\theta(z)$ is measurable and $\theta\mapsto\ell_\theta(z)$ is convex for every $z$, then
+This convexity is useful when distributions themselves are decision variables. For training, restore the dependence of the loss on $\theta$. In the usual DRO problem, however, the ambiguity set is fixed once the data are fixed. Therefore, if $z\mapsto\ell_\theta(z)$ is measurable and $\theta\mapsto\ell_\theta(z)$ is convex for every $z$, then
 \[
 	\theta\mapsto
 	\sup_{\be:\,\Wass_p(\be,\widehat{\al}_n)\leq\rho}
@@ -907,7 +948,7 @@ is convex as a supremum of convex functions of $\theta$. This explains why Wasse
 \index{convex!function}% strictindex
 
 \paragraph{\texorpdfstring{$\Wass_\infty$}{W-infinity} robustness.}
-\index{Wasserstein!infinity distance@$\Wass_\infty$ distance}% strictindex
+\index{Wasserstein!distance!infinity@$\Wass_\infty$}% strictindex
 \index{Wasserstein!infinity robustness@$\Wass_\infty$ robustness}% strictindex
 
 Worst-case displacement requires an essential-supremum counterpart of the finite-$p$ Wasserstein distances.
@@ -924,6 +965,7 @@ with value $+\infty$ if no finite-displacement coupling exists.
 
 The endpoint inherits the metric structure and is the large-exponent limit of finite-order Wasserstein distances.
 \begin{prop}[Metric and endpoint properties of $\Wass_\infty$]\label{prop-wasserstein-infinity-metric}
+\index{Wasserstein!distance!infinity@$\Wass_\infty$}% strictindex
 \index{extended metric}% strictindex
 	For every $\al,\be\in\Pp(\Xx)$ and every $r\geq0$,
 	\[
@@ -939,6 +981,7 @@ The endpoint inherits the metric structure and is the large-exponent limit of fi
 \end{prop}
 \begin{proof}
 	If $\Wass_\infty(\al,\be)\leq r$, choose $\pi_k\in\Couplings(\al,\be)$ with essential displacement at most $r+1/k$. The coupling set is tight and weakly closed, hence weakly compact by Prokhorov's theorem. Along a subsequence, $\pi_k\rightharpoonup\pi$. For every $m\geq1$, the closed set $F_m=\{d(x,y)\leq r+1/m\}$ has $\pi_k(F_m)=1$ eventually, so Portmanteau gives $\pi(F_m)=1$. Thus $\pi(\cap_mF_m)=1$, proving the nontrivial implication and attainment. The converse is immediate.
+\index{Portmanteau theorem}% strictindex
 
 	Symmetry is inherited from transposing couplings, while a zero-cost coupling is supported on the diagonal and therefore has equal marginals. The triangle inequality is immediate if either term on its right-hand side is infinite. Otherwise, glue the attaining couplings of $(\al,\be)$ and $(\be,\ga)$ using Lemma~\ref{lem-gluing-general}; their $(x,z)$ marginal is supported where $d(x,z)\leq\Wass_\infty(\al,\be)+\Wass_\infty(\be,\ga)$. This proves the extended metric claim.
 
@@ -956,7 +999,7 @@ This limit concerns the distances, not the linear objectives defining $\Wass_p^p
 Thus $\Wass_\infty$ can be approached by threshold search over support-constrained coupling problems. It remains less convenient than a single linear OT problem, but it is natural in robust formulations where every transported sample must stay within a prescribed perturbation radius.
 
 \begin{prop}[$\Wass_\infty$ robust envelope around an empirical law]\label{prop-wasserstein-infty-dro}
-\index{empirical!law}% strictindex
+\index{empirical!measure}% strictindex
 \index{robust!envelope}% strictindex
 		Let $(\Zz,d)$ be a Polish metric space and let $\rho\geq0$. Let $\widehat{\al}=\sum_{i=1}^n a_i\delta_{z_i}$ with distinct $z_i$, positive $a_i$, and $\sum_i a_i=1$, and assume that the closed balls $\overline B(z_i,\rho)$ are compact. Repeated atoms can always be merged to meet this convention. For any real-valued upper-semicontinuous loss $\ell$,
 	\[
@@ -979,6 +1022,7 @@ Thus $\Wass_\infty$ can be approached by threshold search over support-constrain
 	The reverse inequality follows by choosing, for each $i$, a maximizer $z_i^\star\in\overline B(z_i,\rho)$ and setting $\be=\sum_i a_i\delta_{z_i^\star}$. The coupling $\sum_i a_i\delta_{(z_i,z_i^\star)}$ has essential displacement at most $\rho$, so this $\be$ is feasible and attains the displayed value.
 \end{proof}
 
+\ifOTfull
 \section{Measure-to-Vector Maps on Wasserstein Space}\label{sec-measure-to-vector-maps}
 \index{measure-to-vector map}% strictindex
 \index{functional!on Wasserstein space}% strictindex
@@ -1025,13 +1069,15 @@ The endpoint \(\eta=1\) is Wasserstein--Lipschitz regularity. It is the natural 
 \index{Kullback-Leibler@Kullback--Leibler!divergence!regularity}% strictindex
 
 Basic OT quantities already provide useful examples. For a fixed \(\be\in\Pp(\Xx)\), the triangle inequality shows that \(\al\mapsto\Wass_p(\al,\be)\) is \(1\)-Lipschitz. More generally, \(\al\mapsto\Wass_p(\al,\be)^\eta\) is \(\eta\)-H\"older with constant one, since \(|r^\eta-s^\eta|\leq|r-s|^\eta\) for \(r,s\geq0\). If \(V:\Xx\to\RR\) is \(L\)-Lipschitz, then Kantorovich--Rubinstein duality~\eqref{eq-w1-metric} and the comparison \(\Wass_1\leq\Wass_p\) from Proposition~\ref{prop-comp-wass-p} give
+\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!duality}% strictindex
 \[
 	f(\al)=\int_{\Xx} V\,\d\al,
 	\qquad
 	|f(\al)-f(\be)|\leq L\Wass_p(\al,\be).
 \]
-Pointwise mass is a simple non-example. If \(x_0\) is a non-isolated point of \(\Xx\), choose \(x_n\to x_0\) with \(x_n\neq x_0\). Although \(\de_{x_n}\to\de_{x_0}\) in every \(\Wass_p\), the functional \(\al\mapsto\al(\{x_0\})\) jumps from zero to one. Relative entropy fails even more sharply on the full Wasserstein space. If \(\be\) is nonatomic and \(\widehat\be_n\) is its empirical measure, then \(\widehat\be_n\to\be\) in \(\Wass_p\) almost surely, whereas \(\KL(\widehat\be_n|\be)=+\infty\). Density-based functionals therefore require additional regularity assumptions or smoothing before one can expect Wasserstein--H\"older control.
+Pointwise mass is a simple non-example. If \(x_0\) is a non-isolated point of \(\Xx\), choose \(x_n\to x_0\) with \(x_n\neq x_0\). Although \(\de_{x_n}\to\de_{x_0}\) in every \(\Wass_p\), the functional \(\al\mapsto\al(\{x_0\})\) jumps from zero to one. Relative entropy fails even more sharply on the full Wasserstein space. If \(\be\in\Pp_p(\Xx)\) is nonatomic and \(\widehat\be_n\) is its empirical measure, then \(\widehat\be_n\to\be\) in \(\Wass_p\) almost surely, whereas \(\KL(\widehat\be_n|\be)=+\infty\) by singularity, in contrast to \(\KL(\be|\be)=0\). Density-based functionals therefore require additional regularity assumptions or smoothing before one can expect Wasserstein--H\"older control.
 
+\Needspace{10\baselineskip}
 \paragraph{Interaction polynomials.}
 \index{interaction polynomial}% strictindex
 \index{Wasserstein!polynomial}% strictindex
@@ -1039,7 +1085,7 @@ Pointwise mass is a simple non-example. If \(x_0\) is a non-isolated point of \(
 Finite-body interactions provide the natural polynomial functions of a measure.
 
 \begin{defn}[Wasserstein polynomial]\label{def-wasserstein-polynomial}
-	For an integer \(m\geq1\), a functional on \(\Pp(\Xx)\) is a \emph{Wasserstein polynomial of order at most \(m\)} if it can be written, for some bounded continuous symmetric kernel \(\varphi_m:\Xx^m\to\RR\), as
+	For \(m\geq1\) and a bounded continuous symmetric kernel \(\varphi_m:\Xx^m\to\RR\), the associated \emph{Wasserstein polynomial of order at most \(m\)} is
 	\begin{equation}\label{eq-wasserstein-interaction-polynomial}
 		\mathsf P_{\varphi_m}(\al)
 		\eqdef
@@ -1047,15 +1093,17 @@ Finite-body interactions provide the natural polynomial functions of a measure.
 		\,\d\al(x_1)\cdots\d\al(x_m).
 	\end{equation}
 \end{defn}
-Any kernel can be symmetrized without changing this functional. The order counts the number of particles jointly inspected by \(\varphi_m\); it is unrelated to an ordinary spatial polynomial degree. Order one recovers linear observables \(\int V\,\d\al\). Order two includes pairwise interaction energies and, after expansion around a fixed target, the squared MMD of Definition~\ref{def-kernel-mmd-norm}.
+Symmetrizing the kernel does not change the integral. The order counts particles, not spatial degree. For bounded continuous kernels, examples include linear observables at order one and pairwise energies at order two, such as the squared MMD against a fixed target (Definition~\ref{def-kernel-mmd-norm}).
 
 \paragraph{Empirical particle approximation.}
-\index{Bernstein--Schnabl operator}% strictindex
+\index{Bernstein-Schnabl operator@Bernstein--Schnabl operator}% strictindex
 \index{empirical!measure}% strictindex
 
 A natural first question is whether Wasserstein polynomials can approximate an arbitrary continuous functional of a probability measure. On a compact ground space, the answer follows from the Stone--Weierstrass theorem.
 
 \begin{prop}[Density of Wasserstein polynomials]\label{prop-density-wasserstein-polynomials}
+\index{Stone-Weierstrass@Stone--Weierstrass theorem}% strictindex
+\index{Wasserstein!polynomial approximation}% strictindex
 	Let \(\Xx\) be a compact metric space and \(p\geq1\). For every \(\Wass_p\)-continuous functional \(f:\Pp(\Xx)\to\RR\) and every \(\varepsilon>0\), there exists a Wasserstein polynomial \(\mathsf P\) such that
 	\[
 		\norm{f-\mathsf P}_{\infty}
@@ -1103,6 +1151,8 @@ On a finite \(\Xx\), \(\mathsf B_n\) is the multivariate Bernstein operator on t
 By Proposition~\ref{prop-empirical-lln-wasserstein}, \(\widehat\al_n\to\al\) in \(\Wass_p\) almost surely; bounded continuity and dominated convergence therefore give \(\mathsf B_n f(\al)=\EE f(\widehat\al_n)\to f(\al)\) pointwise. Wasserstein--H\"older regularity upgrades this qualitative law of large numbers to the following uniform rate.
 
 \begin{prop}[Particle-polynomial approximation of H\"older functionals]\label{prop-holder-particle-polynomial}
+\index{empirical!OT}% strictindex
+\index{particle polynomial}% strictindex
 	Let \(\Xx\subset\RR^d\) be compact and let \(f:\Pp(\Xx)\to\RR\) be \(\eta\)-H\"older for \(\Wass_p\), with \(p\geq1\), \(0<\eta\leq1\) and constant \(L\). Then, for every $n\geq1$ and every \(\al\in\Pp(\Xx)\),
 	\begin{equation}\label{eq-holder-particle-polynomial-general}
 		\left|\mathsf B_n f(\al)-f(\al)\right|
@@ -1144,6 +1194,8 @@ By Proposition~\ref{prop-empirical-lln-wasserstein}, \(\widehat\al_n\to\al\) in 
 
 In particular, \(\mathsf B_n f\to f\) uniformly. The rate cleanly separates the H\"older exponent from the empirical Wasserstein scale, but it does not capture the full computational complexity of the approximation. Indeed, implementing a generic polynomial of order \(m\) also requires approximating its kernel \(\varphi_m\) by a finite-dimensional model with, say, \(M\) parameters. Without additional tensor, sparsity or low-dimensional structure, approximating a function on the product space \(\Xx^m\) typically requires \(M\) to grow exponentially with \(m\). Thus \(m\) grows at best logarithmically with the parameter budget, and a rate that is polynomial in \(m\) becomes only an inverse power of \(\log M\). This extremely slow worst-case behavior reflects the infinite-dimensional nature of Wasserstein space; useful practical rates require additional structure on either the functional or its interaction kernels.
 
+\fi
+\ifOTfull
 \section{Measure-to-Measure Maps on Wasserstein Space}\label{sec-measure-to-measure-maps}
 \index{measure-to-measure map}% strictindex
 \index{Wasserstein!space}% strictindex
@@ -1194,7 +1246,7 @@ Approximating a particle-preserving map \(\Phi\) can therefore be separated into
 	L\Wass_p(\al,\be)^\eta.
 \]
 At the ambient Euclidean level, applying \(\mathsf B_n\) to \(\al\mapsto\Gamma(\al,x)\) then gives an error bounded uniformly in \(x\) by the right-hand side of~\eqref{eq-holder-particle-polynomial-general}. The additional variable \(x\) still requires a spatial approximation; once an \(\Xx\)-valued representative has been constructed, stability of its push-forward is controlled by Proposition~\ref{prop-measure-map-wass-lipschitz}.
-\index{particle method}% strictindex
+\index{particle!method}% strictindex
 \index{atom-preserving map}% strictindex
 
 \paragraph{Wasserstein stability.}
@@ -1206,7 +1258,7 @@ Regularity of $\Phi$ is a stability requirement: small perturbations of the inpu
 \begin{prop}[Wasserstein stability of transport representations]\label{prop-measure-map-wass-lipschitz}
 \index{Wasserstein!Lipschitz map}% strictindex
 \index{transport!representation}% strictindex
-		Let $(\Xx,d)$ be Polish, let $p\geq1$, let $E\subset\Xx$, and assume that, for all $\al,\be\in\Pp_p(\Xx)$ supported in $E$, the maps $T[\al]:E\to\Xx$ satisfy
+		Let $(\Xx,d)$ be Polish, let $1\leq p<+\infty$, let $E\subset\Xx$ be Borel, and assume that, for all $\al,\be\in\Pp_p(\Xx)$ supported in $E$, the maps $T[\al]:E\to\Xx$ satisfy
 	\[
 		d(T[\al](x),T[\al](y)) \leq L_x d(x,y)
 		\quad\text{for all }x,y\in E,
@@ -1250,7 +1302,8 @@ This is the metric counterpart of the elementary push-forward operation introduc
 \index{push-forward!measure}% strictindex
 
 \paragraph{Mean-field attention.}\label{par-mean-field-attention}
-\index{attention!map}% strictindex
+\index{transformer!self-attention}% strictindex
+\index{attention!mean-field map}% strictindex
 \index{token measure}% strictindex
 \index{attention!self-attention}% strictindex
 \index{many-token regime}% strictindex
@@ -1271,8 +1324,7 @@ Consider one attention head with parameters \(\theta=(Q,K,V)\), suppressing bias
 	{\sum_{\ell=1}^n\exp(\dotp{Qx_i}{Kx_\ell})},
 \end{equation}
 Thus every query token may attend to every key token. Causal attention instead masks future indices; the resulting order dependence is deliberately omitted here. The conventional factor \(1/\sqrt r\) in the score can be absorbed into \(Q\) or \(K\).
-\index{attention!non-causal}% strictindex
-\index{attention!causal}% strictindex
+\index{attention!causal and non-causal}% strictindex
 \index{attention!masking}% strictindex
 
 The map~\eqref{eq-discrete-self-attention} is permutation equivariant. Indeed, if \(\sigma\) is a permutation and \(x_i^\sigma=x_{\sigma(i)}\), reindexing the denominator gives \(a_{i,j}(x_1^\sigma,\ldots,x_n^\sigma)=a_{\sigma(i),\sigma(j)}(x_1,\ldots,x_n)\), and therefore
@@ -1282,7 +1334,7 @@ The map~\eqref{eq-discrete-self-attention} is permutation equivariant. Indeed, i
 	\operatorname{Att}^{(n)}_\theta(x_1,\ldots,x_n)_{\sigma(i)}.
 \]
 Relabeling the input tokens therefore only relabels the outputs. This statement concerns the already encoded token vectors: a causal mask or external position labels break this plain symmetry unless the position is retained as part of the token state. In the unmasked setting, permutation equivariance suggests replacing the ordered tuple by its empirical measure \(\al=n^{-1}\sum_{i=1}^n\de_{x_i}\).
-\index{permutation!equivariance}% strictindex
+\index{permutation equivariance}% strictindex
 \index{empirical!token measure}% strictindex
 
 \Needspace{20\baselineskip}
@@ -1320,7 +1372,7 @@ These integrability conditions are automatic on compact supports. For an empiric
 	\de_{\operatorname{Att}^{(n)}_\theta(x_1,\ldots,x_n)_i}.
 \]
 For a nonuniform discrete law, the same formula gives weighted attention. Beyond discrete inputs, it defines a continuum extension to arbitrary token distributions satisfying the stated integrability conditions. This viewpoint underlies analyses of attention as a Lipschitz or interacting-particle operator~\cite{Vuckovic2020MathematicalAttention,Geshkovski2023MathematicalPerspective}, as well as recent mean-field and token-sampling results~\cite{Castin2025DynamicsTransformers,Bohbot2025TokenSampleComplexity}. The next proposition gives the stability needed to pass from converging empirical token laws to this continuum operator.
-\index{attention!operator}% strictindex
+\index{attention!mean-field map}% strictindex
 \index{mean-field limit}% strictindex
 \index{token limit}% strictindex
 
@@ -1407,14 +1459,14 @@ for some $x_0\in\Xx$. The associated linear map is defined weakly by
 	\int_{\Xx}\int_{\Xx} f(x)\,K(y,\d x)\,\d\al(y).
 \end{equation}
 Integrating the moment bound against $\al$ shows that $\Psi_K$ maps $\Pp_p(\Xx)$ into itself. Unless $K(y,\cdot)$ is a Dirac mass, it does not preserve particles: $\Psi_K(\de_y)=K(y,\cdot)$ is generally diffuse. Heat flows, noising steps in diffusion models and other smoothing mechanisms belong to this mass-splitting class.
-\index{heat flow}% strictindex
+\index{heat!flow}% strictindex
 \index{diffusion model}% strictindex
 \index{mass!splitting}% strictindex
 
 The Wasserstein regularity of the output kernel propagates directly to the induced map on laws.
 
 \begin{prop}[Wasserstein stability of Markov maps]\label{prop-markov-map-wasserstein-stability}
-\index{Markov!kernel!Wasserstein stability}% strictindex
+\index{Markov!kernel stability}% strictindex
 \index{Wasserstein!Lipschitz map}% strictindex
 	Let $(\Xx,d)$ be Polish, let $p\geq1$, and let $K$ satisfy the preceding moment bound. If
 	\[
@@ -1457,6 +1509,7 @@ The Wasserstein regularity of the output kernel propagates directly to the induc
 \end{proof}
 
 \begin{example}[Convolution is Wasserstein non-expansive]\label{ex-convolution-wasserstein-nonexpansive}
+\index{Kantorovich-Rubinstein@Kantorovich--Rubinstein!duality}% strictindex
 \index{convolution!Wasserstein contraction}% strictindex
 	Let $\Xx=\RR^d$ and let $\kappa\in\Pp_p(\RR^d)$. With $\tau_y(z)=y+z$, set $K(y,\cdot)=(\tau_y)_\sharp\kappa$. Then $\Psi_K(\al)=\al*\kappa$, with convolution as in Definition~\ref{def-measure-convolution}. Coupling the translates $y+Z$ and $y'+Z$ with the same $Z\sim\kappa$ gives
 	\[
@@ -1470,4 +1523,5 @@ The Wasserstein regularity of the output kernel propagates directly to the induc
 \end{example}
 
 
+\fi
 The Wasserstein viewpoint developed in this chapter turns transport costs into a geometry with meaningful notions of interpolation, convergence and stability. The next chapter adds the complementary dual description, in which marginal constraints are represented by Kantorovich potentials.
